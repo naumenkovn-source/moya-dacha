@@ -110,6 +110,24 @@
   .sh-tile-lbl { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
   .sh-tile-val { font-size: 17.5px; font-weight: 800; color: #fff; margin-top: 3px; line-height: 1.25; }
   .sh-tile-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.38; }
+  .sensor-mgr-box {
+    margin-top: 10px; padding: 9px 10px; border-radius: 11px;
+    background: #0f172a; border: 1px solid #263452;
+  }
+  .sensor-mgr-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    padding: 6px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); font-size: 13px;
+  }
+  .sensor-mgr-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .sensor-mgr-name { color: #e2e8f0; font-weight: 600; flex: 1 1 auto; }
+  .sensor-mgr-name.paused { color: #94a3b8; text-decoration: line-through; }
+  .sensor-mgr-btns { display: flex; gap: 5px; flex: 0 0 auto; }
+  .sm-btn {
+    background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
+    border-radius: 7px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .sm-btn.paused { border-color: #38bdf8; color: #7dd3fc; }
+  .sm-btn.del:hover { border-color: #f87171; color: #fca5a5; }
   .sh-demo-box {
     margin-top: 10px; padding: 10px 11px; border-radius: 12px;
     background: rgba(15, 23, 42, 0.75); border: 1px dashed rgba(56, 189, 248, 0.45);
@@ -447,14 +465,15 @@
 <div class="sh-card" id="smartHomeInvite" style="display:none;">
   <div class="sh-head" style="margin-bottom:6px;">
     <div class="sh-title">🏠 Умный дом и защита участка</div>
-    <button type="button" class="sh-close-btn" onclick="dismissSmartHomeInvite()" title="Скрыть подсказку">✕</button>
+    <button type="button" class="sh-demo-off-btn" onclick="dismissSmartHomeInvite()" title="Скрыть блок">✕ Скрыть</button>
   </div>
   <div class="sh-invite-text">
-    Подключите датчики для дома и дачи: контроль 220 В, температуры, дыма и CO₂, протечек воды и полива. Это поможет уберечь здоровье близких, спасти дом от аварии и сохранить урожай.
+    Подключите простые умные датчики: они предупредят о протечке воды, падении температуры в доме, дыме, открытии двери или отключении света. Нажмите <b>«Тест»</b>, чтобы узнать о преимуществах умных датчиков на примерах.
   </div>
   <div class="sh-invite-actions">
-    <button type="button" class="sh-invite-btn-main" onclick="openSensorsSetup()">➕ Подключить / тест</button>
-    <button type="button" class="sh-invite-btn-sec" onclick="openSensorsGuide()">🛒 Подобрать датчики</button>
+    <button type="button" class="sh-invite-btn-main" style="flex:1 1 95px;" onclick="startQuickDemo()">🧪 Тест</button>
+    <button type="button" class="sh-invite-btn-sec" style="flex:1 1 115px;" onclick="openSensorsSetup()">➕ Подключить</button>
+    <button type="button" class="sh-invite-btn-sec" style="flex:1 1 115px;" onclick="openSensorsGuide()">🛒 Подобрать</button>
   </div>
 </div>
 
@@ -466,7 +485,12 @@
     </div>
     <div class="sh-pill ok" id="shStatusPill">🟢 На связи</div>
   </div>
-  <div class="sh-demo-banner" id="shDemoBanner" style="display:none;">🧪 ДЕМО-РЕЖИМ: учебный пример, реальные датчики не подключены</div>
+    <div class="sh-demo-banner" id="shDemoBanner" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span>🧪 ДЕМО-РЕЖИМ: пример работы умных датчиков</span>
+      <button type="button" class="sh-demo-off-btn" style="border-color:#38bdf8;color:#fff;" onclick="stopQuickDemo()">✕ Закрыть тест</button>
+    </div>
+  </div>
   <div class="sh-grid" id="shGrid"></div>
 </div>
 
@@ -600,21 +624,15 @@
       <div class="toggle-row"><span>☀️ Показывать Солнце и Луну</span><input type="checkbox" id="chkAstro" onchange="saveExtra()"></div>
       <div class="toggle-row"><span>🌪 Открытая местность / у большой воды</span><input type="checkbox" id="chkOpenTerrain" onchange="saveExtra()"></div>
       <div style="margin-top:12px;">
-        <div style="font-size:13.5px;font-weight:700;">🏠 Умный дом, датчики и контроль 220 В</div>
+        <div style="font-size:13.5px;font-weight:700;">🏠 Датчики умного дома</div>
         <select class="select-input" id="powerMode" onchange="saveExtra()">
-          <option value="none">Без датчиков (только по координатам)</option>
+          <option value="none">➕ Подключить датчик</option>
           <option value="community">Общий канал посёлка / СНТ</option>
           <option value="json">Личный датчик (по прямой ссылке)</option>
           <option value="smart_home">Умный дом (Tuya / Smart Life / Яндекс)</option>
-          <option value="demo_on">Демо: всё в норме (220 В, вода, дом)</option>
-          <option value="demo_off">Демо: пропадание 220 В!</option>
-          <option value="demo_heat">Демо: жара в доме и высокое давление</option>
-          <option value="demo_cold">Демо: холод в доме (+5°C) и скачки сети</option>
-          <option value="demo_water_sched">Демо: подача воды по расписанию</option>
-          <option value="demo_leak">Демо: протечка воды!</option>
-          <option value="demo_safety">Демо: печь/камин (CO₂, дым, охрана)</option>
-          <option value="demo_offline">Демо: нет связи с датчиком</option>
+          <option value="disabled">🚫 Отключить все датчики</option>
         </select>
+        <div id="individualSensorsBox" class="sensor-mgr-box" style="display:none;"></div>
 
         <div id="smartHomeCloudBox" class="sh-cloud-box" style="display:none;">
           <div><b>Облако Умного дома:</b> выберите платформу для синхронизации датчиков температуры, 220 В, воды и протечек.</div>
@@ -713,6 +731,9 @@
         placesState = rawPlaces;
         const found = placesState.items.find(function(p) { return p.id === placesState.activeId; }) || placesState.items[0];
         placesState.activeId = found.id;
+        if (found.powerMode && String(found.powerMode).startsWith('demo_')) {
+          found.powerMode = (found._prevPowerMode && !String(found._prevPowerMode).startsWith('demo_')) ? found._prevPowerMode : 'none';
+        }
         cfg = found;
         return;
       }
@@ -789,6 +810,7 @@
   function startAddNewPlace() {
     isAddingNewPlace = true;
     renderPlacesManageUI();
+    renderIndividualSensorsManager();
     const inp = document.getElementById('cityInput');
     if (inp) {
       inp.value = '';
@@ -813,6 +835,7 @@
     persistPlaces();
     applyConfig();
     renderPlacesManageUI();
+    renderIndividualSensorsManager();
     loadAllData();
   }
 
@@ -925,9 +948,38 @@
   }
 
   function quickDemoSensor(mode) {
+    if (!cfg) return;
+    if (mode === 'none') {
+      stopQuickDemo();
+      return;
+    }
+    if (!String(cfg.powerMode || '').startsWith('demo_')) {
+      cfg._prevPowerMode = cfg.powerMode || 'none';
+    }
+    cfg.powerMode = mode;
+    persistPlaces();
+    closeSettings();
+    applyConfig();
+  }
+
+  function startQuickDemo() {
+    if (!cfg) return;
+    if (!String(cfg.powerMode || '').startsWith('demo_')) {
+      cfg._prevPowerMode = cfg.powerMode || 'none';
+    }
+    cfg.powerMode = 'demo_on';
+    persistPlaces();
+    applyConfig();
+  }
+
+  function stopQuickDemo() {
+    if (!cfg) return;
+    cfg.powerMode = (cfg._prevPowerMode && !String(cfg._prevPowerMode).startsWith('demo_')) ? cfg._prevPowerMode : 'none';
     const sel = document.getElementById('powerMode');
-    if (sel) sel.value = mode;
-    saveExtra();
+    if (sel) sel.value = cfg.powerMode;
+    togglePowerBoxes(cfg.powerMode);
+    persistPlaces();
+    applyConfig();
   }
 
   function closeSettings() {
@@ -1205,6 +1257,7 @@
     document.getElementById('modalSub').textContent = 'Смените координаты участка, добавьте второй дом/дачу или настройте датчики.';
     document.getElementById('extraSettings').style.display = 'block';
     renderPlacesManageUI();
+    renderIndividualSensorsManager();
     if (cfg) {
       document.getElementById('customNameInput').value = cfg.customName || '';
       const rInp = document.getElementById('regionInput'); if (rInp) rInp.value = cfg.region || '';
@@ -1213,7 +1266,7 @@
       document.getElementById('chkBirds').checked = cfg.birds !== false;
       document.getElementById('chkAstro').checked = cfg.astro !== false;
       document.getElementById('chkOpenTerrain').checked = !!cfg.openTerrain;
-      const pMode = cfg.powerMode || 'none';
+      const pMode = String(cfg.powerMode || '').startsWith('demo_') ? (cfg._prevPowerMode || 'none') : (cfg.powerMode || 'none');
       document.getElementById('powerMode').value = pMode;
       document.getElementById('powerUrlInput').value = cfg.powerUrl || '';
       const wSel = document.getElementById('waterModeSelect');
@@ -1326,6 +1379,8 @@
     cfg.astro = document.getElementById('chkAstro').checked;
     cfg.openTerrain = document.getElementById('chkOpenTerrain').checked;
     cfg.powerMode = document.getElementById('powerMode').value;
+    if (cfg.powerMode === 'disabled') cfg.hideSensorInvite = true;
+    else if (cfg.powerMode === 'none') cfg.hideSensorInvite = false;
     const urlInp = document.getElementById('powerUrlInput');
     if (urlInp) cfg.powerUrl = urlInp.value.trim();
     const wSel = document.getElementById('waterModeSelect');
@@ -1741,126 +1796,262 @@
     return { wide: true, status: status, label: '⚡ Электричество 220 В', value: val, sub: notes.join(' ') };
   }
 
+  let lastDetectedSensors = [];
+
+  function getSensorPrefs() {
+    if (!cfg) return { paused: {}, deleted: {} };
+    if (!cfg.sensorPrefs) cfg.sensorPrefs = { paused: {}, deleted: {} };
+    if (!cfg.sensorPrefs.paused) cfg.sensorPrefs.paused = {};
+    if (!cfg.sensorPrefs.deleted) cfg.sensorPrefs.deleted = {};
+    return cfg.sensorPrefs;
+  }
+
+  function isSensorSkipped(key) {
+    const prefs = getSensorPrefs();
+    return Boolean(prefs.paused[key] || prefs.deleted[key]);
+  }
+
+  function togglePauseSensor(key) {
+    const prefs = getSensorPrefs();
+    if (prefs.paused[key]) delete prefs.paused[key];
+    else prefs.paused[key] = true;
+    persistPlaces();
+    renderIndividualSensorsManager();
+    applyConfig();
+  }
+
+  function deleteSingleSensor(key) {
+    const prefs = getSensorPrefs();
+    prefs.deleted[key] = true;
+    delete prefs.paused[key];
+    persistPlaces();
+    renderIndividualSensorsManager();
+    applyConfig();
+  }
+
+  function restoreDeletedSensors() {
+    const prefs = getSensorPrefs();
+    prefs.deleted = {};
+    persistPlaces();
+    renderIndividualSensorsManager();
+    applyConfig();
+  }
+
+  function renderIndividualSensorsManager() {
+    const box = document.getElementById('individualSensorsBox');
+    if (!box) return;
+    const prefs = getSensorPrefs();
+    const visibleList = lastDetectedSensors.filter(function(s) { return !prefs.deleted[s.key]; });
+    const deletedCount = Object.keys(prefs.deleted).length;
+
+    if (!visibleList.length && !deletedCount) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+
+    box.style.display = 'block';
+    let html = '<div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">Подключённые датчики (пауза или удаление при поломке):</div>';
+    visibleList.forEach(function(s) {
+      const isPaused = !!prefs.paused[s.key];
+      const nameCls = 'sensor-mgr-name' + (isPaused ? ' paused' : '');
+      const pauseBtnCls = 'sm-btn' + (isPaused ? ' paused' : '');
+      const pauseLabel = isPaused ? '▶️ Включить' : '⏸ Пауза';
+      html += '<div class="sensor-mgr-row">' +
+        '<span class="' + nameCls + '">' + s.title + '</span>' +
+        '<div class="sensor-mgr-btns">' +
+          '<button type="button" class="' + pauseBtnCls + '" onclick="togglePauseSensor(\'' + s.key + '\')">' + pauseLabel + '</button>' +
+          '<button type="button" class="sm-btn del" onclick="deleteSingleSensor(\'' + s.key + '\')">🗑 Удалить</button>' +
+        '</div>' +
+      '</div>';
+    });
+
+    if (deletedCount > 0) {
+      html += '<div style="margin-top:7px;text-align:right;">' +
+        '<button type="button" class="sm-btn" style="color:#7dd3fc;border-color:#38bdf8;" onclick="restoreDeletedSensors()">↩️ Вернуть удалённые (' + deletedCount + ')</button>' +
+      '</div>';
+    }
+    box.innerHTML = html;
+  }
+
   function buildTelemetryTiles(tel, isStale, staleLimit) {
     const tiles = [];
     const extraAlerts = [];
+    const detected = [];
     const pressMm = getAmbientPressureMm(tel);
 
     if (tel.power !== null || tel.voltage !== null) {
-      tiles.push(buildPowerTile(tel, isStale, staleLimit));
+      detected.push({ key: 'power', title: '⚡ Электричество 220 В' });
+      if (!isSensorSkipped('power')) {
+        tiles.push(buildPowerTile(tel, isStale, staleLimit));
+      }
     }
 
     if (tel.temp !== null && tel.temp !== undefined && !isNaN(Number(tel.temp))) {
-      const outEval = evaluateOutdoorTemp(Number(tel.temp), pressMm);
-      tiles.push({ status: outEval.status, label: '🌡 Улица (датчик)', value: outEval.value, sub: outEval.sub });
+      detected.push({ key: 'outdoor_temp', title: '🌡 Улица (датчик)' });
+      if (!isSensorSkipped('outdoor_temp')) {
+        const outEval = evaluateOutdoorTemp(Number(tel.temp), pressMm);
+        tiles.push({ status: outEval.status, label: '🌡 Улица (датчик)', value: outEval.value, sub: outEval.sub });
+      }
     }
 
     if (tel.homeTemp !== null && tel.homeTemp !== undefined && !isNaN(Number(tel.homeTemp))) {
-      const inEval = evaluateIndoorTemp(Number(tel.homeTemp), pressMm);
-      if (inEval.alertText) extraAlerts.push(inEval.alertText);
-      const humNote = (tel.homeHum !== null && tel.homeHum !== undefined) ? (' Влажность в доме: ' + Math.round(Number(tel.homeHum)) + '%.') : '';
-      tiles.push({ status: inEval.status, label: '🏡 Дом (внутри)', value: inEval.value, sub: inEval.sub + humNote });
+      detected.push({ key: 'home_temp', title: '🏡 Дом (внутри)' });
+      if (!isSensorSkipped('home_temp')) {
+        const inEval = evaluateIndoorTemp(Number(tel.homeTemp), pressMm);
+        if (inEval.alertText) extraAlerts.push(inEval.alertText);
+        const humNote = (tel.homeHum !== null && tel.homeHum !== undefined) ? (' Влажность в доме: ' + Math.round(Number(tel.homeHum)) + '%.') : '';
+        tiles.push({ status: inEval.status, label: '🏡 Дом (внутри)', value: inEval.value, sub: inEval.sub + humNote });
+      }
     }
 
     if (tel.hum !== null && tel.hum !== undefined && !isNaN(Number(tel.hum))) {
-      const h = Math.round(Number(tel.hum));
-      tiles.push({
-        status: 'ok',
-        label: '💧 Влажность сейчас',
-        value: h + '%',
-        sub: h > 85 ? 'Высокая влажность воздуха' : (h < 30 ? 'Сухой воздух' : 'Показания датчика')
-      });
+      detected.push({ key: 'hum', title: '💧 Влажность сейчас' });
+      if (!isSensorSkipped('hum')) {
+        const h = Math.round(Number(tel.hum));
+        tiles.push({
+          status: 'ok',
+          label: '💧 Влажность сейчас',
+          value: h + '%',
+          sub: h > 85 ? 'Высокая влажность воздуха' : (h < 30 ? 'Сухой воздух' : 'Показания датчика')
+        });
+      }
     }
 
     if (tel.press !== null && tel.press !== undefined && !isNaN(Number(tel.press))) {
-      const p = Math.round(Number(tel.press));
-      const pWarn = p >= 758 || p <= 734;
-      tiles.push({
-        status: pWarn ? 'warn' : 'ok',
-        label: '🧭 Давление сейчас',
-        value: p + ' мм',
-        sub: p >= 758 ? 'Повышенное давление — берегите себя и близких' : (p <= 734 ? 'Пониженное давление — возможна сонливость' : 'Барометр на участке')
-      });
+      detected.push({ key: 'press', title: '🧭 Давление сейчас' });
+      if (!isSensorSkipped('press')) {
+        const p = Math.round(Number(tel.press));
+        const pWarn = p >= 758 || p <= 734;
+        tiles.push({
+          status: pWarn ? 'warn' : 'ok',
+          label: '🧭 Давление сейчас',
+          value: p + ' мм',
+          sub: p >= 758 ? 'Повышенное давление — берегите себя и близких' : (p <= 734 ? 'Пониженное давление — возможна сонливость' : 'Барометр на участке')
+        });
+      }
     }
 
     if (tel.bat !== null && tel.bat !== undefined && !isNaN(Number(tel.bat))) {
-      const b = Math.round(Number(tel.bat));
-      tiles.push({
-        status: b <= 20 ? 'warn' : 'ok',
-        label: (b <= 20 ? '🪫' : '🔋') + ' Батарея датчика',
-        value: b + '%',
-        sub: b <= 20 ? 'Низкий заряд! Пора заменить батарейку.' : 'Заряд достаточный'
-      });
+      detected.push({ key: 'bat', title: '🔋 Батарея датчика' });
+      if (!isSensorSkipped('bat')) {
+        const b = Math.round(Number(tel.bat));
+        tiles.push({
+          status: b <= 20 ? 'warn' : 'ok',
+          label: (b <= 20 ? '🪫' : '🔋') + ' Батарея датчика',
+          value: b + '%',
+          sub: b <= 20 ? 'Низкий заряд! Пора заменить батарейку.' : 'Заряд достаточный'
+        });
+      }
     }
 
     if (tel.waterPressure !== null && tel.waterPressure !== undefined && !isNaN(Number(tel.waterPressure))) {
-      const wEval = evaluateWaterTile(Number(tel.waterPressure), cfg ? cfg.waterMode : 'always');
-      if (wEval.alertText) extraAlerts.push(wEval.alertText);
-      tiles.push({ status: wEval.status, label: '🚰 Водопровод', value: wEval.value, sub: wEval.sub });
+      detected.push({ key: 'water', title: '🚰 Водопровод' });
+      if (!isSensorSkipped('water')) {
+        const wEval = evaluateWaterTile(Number(tel.waterPressure), cfg ? cfg.waterMode : 'always');
+        if (wEval.alertText) extraAlerts.push(wEval.alertText);
+        tiles.push({ status: wEval.status, label: '🚰 Водопровод', value: wEval.value, sub: wEval.sub });
+      }
     }
 
     if (tel.leak || tel.waterPressure !== null) {
-      tiles.push({
-        status: tel.leak ? 'err' : 'ok',
-        label: '💦 Датчик протечки',
-        value: tel.leak ? 'ТРЕВОГА!' : 'Сухо',
-        sub: tel.leak ? 'Обнаружена вода — срочно перекройте кран!' : 'Пол под контролем'
-      });
+      detected.push({ key: 'leak', title: '💦 Датчик протечки' });
+      if (!isSensorSkipped('leak')) {
+        if (tel.leak) extraAlerts.push('💧 ТРЕВОГА: Сработал датчик протечки воды! Перекройте водоснабжение.');
+        tiles.push({
+          status: tel.leak ? 'err' : 'ok',
+          label: '💦 Датчик протечки',
+          value: tel.leak ? 'ТРЕВОГА!' : 'Сухо',
+          sub: tel.leak ? 'Обнаружена вода — срочно перекройте кран!' : 'Пол под контролем'
+        });
+      }
     }
 
     if (tel.smoke || tel.coAlarm) {
-      extraAlerts.push('🚨 ОПАСНОСТЬ: Сработал датчик дыма или угарного газа! Срочно откройте окна, выйдите на свежий воздух и проверьте печь/камин!');
-      tiles.push({
-        status: 'err',
-        label: '🔥 Дым / угарный газ',
-        value: 'ТРЕВОГА!',
-        sub: 'Обнаружено задымление или CO — срочно проветрите дом и проверьте печь!'
-      });
+      detected.push({ key: 'smoke', title: '🔥 Дым / угарный газ' });
+      if (!isSensorSkipped('smoke')) {
+        extraAlerts.push('🚨 ОПАСНОСТЬ: Сработал датчик дыма или угарного газа! Срочно откройте окна, выйдите на свежий воздух и проверьте печь/камин!');
+        tiles.push({
+          status: 'err',
+          label: '🔥 Дым / угарный газ',
+          value: 'ТРЕВОГА!',
+          sub: 'Обнаружено задымление или CO — срочно проветрите дом и проверьте печь!'
+        });
+      }
     }
 
     if (tel.co2 !== null && tel.co2 !== undefined && !isNaN(Number(tel.co2))) {
-      const cVal = Math.round(Number(tel.co2));
-      let cSt = 'ok';
-      let cValTxt = cVal + ' ppm • Свежо';
-      let cSub = 'Чистый воздух, комфортно для сна и отдыха.';
-      if (cVal > 1200) {
-        cSt = 'err';
-        cValTxt = cVal + ' ppm • Душно!';
-        cSub = 'Высокий уровень CO₂ — срочно проветрите комнату, возможна головная боль и усталость.';
-      } else if (cVal >= 800) {
-        cSt = 'warn';
-        cValTxt = cVal + ' ppm • Становится душно';
-        cSub = 'Пора приоткрыть форточку или включить приточную вентиляцию.';
+      detected.push({ key: 'co2', title: '💨 Углекислый газ (CO₂)' });
+      if (!isSensorSkipped('co2')) {
+        const cVal = Math.round(Number(tel.co2));
+        let cSt = 'ok';
+        let cValTxt = cVal + ' ppm • Свежо';
+        let cSub = 'Чистый воздух, комфортно для сна и отдыха.';
+        if (cVal > 1200) {
+          cSt = 'err';
+          cValTxt = cVal + ' ppm • Душно!';
+          cSub = 'Высокий уровень CO₂ — срочно проветрите комнату, возможна головная боль и усталость.';
+        } else if (cVal >= 800) {
+          cSt = 'warn';
+          cValTxt = cVal + ' ppm • Становится душно';
+          cSub = 'Пора приоткрыть форточку или включить приточную вентиляцию.';
+        }
+        tiles.push({ status: cSt, label: '💨 Углекислый газ (CO₂)', value: cValTxt, sub: cSub });
       }
-      tiles.push({ status: cSt, label: '💨 Углекислый газ (CO₂)', value: cValTxt, sub: cSub });
     }
 
     if (tel.wellTemp !== null && tel.wellTemp !== undefined && !isNaN(Number(tel.wellTemp))) {
-      const wt = Number(tel.wellTemp);
-      const wSign = wt > 0 ? '+' : '';
-      const wSt = wt < 1 ? 'err' : (wt < 3 ? 'warn' : 'ok');
-      const wSub = wt < 1 ? 'Опасность перемерзания ввода воды! Включите греющий кабель.' : (wt < 3 ? 'Близко к нулю — проверьте утепление кессона/погреба.' : 'Температура в норме, ввод воды защищён.');
-      tiles.push({ status: wSt, label: '🧊 Кессон / погреб', value: wSign + wt.toFixed(1) + '°C', sub: wSub });
+      detected.push({ key: 'well_temp', title: '🧊 Кессон / погреб' });
+      if (!isSensorSkipped('well_temp')) {
+        const wt = Number(tel.wellTemp);
+        const wSign = wt > 0 ? '+' : '';
+        const wSt = wt < 1 ? 'err' : (wt < 3 ? 'warn' : 'ok');
+        const wSub = wt < 1 ? 'Опасность перемерзания ввода воды! Включите греющий кабель.' : (wt < 3 ? 'Близко к нулю — проверьте утепление кессона/погреба.' : 'Температура в норме, ввод воды защищён.');
+        tiles.push({ status: wSt, label: '🧊 Кессон / погреб', value: wSign + wt.toFixed(1) + '°C', sub: wSub });
+      }
     }
 
     if (tel.doorOpen !== null && tel.doorOpen !== undefined) {
-      tiles.push({
-        status: tel.doorOpen ? 'warn' : 'ok',
-        label: '🚪 Дверь / охрана',
-        value: tel.doorOpen ? 'Открыта' : 'Закрыта',
-        sub: tel.doorOpen ? 'Зафиксировано открытие двери на участке.' : 'Периметр дома закрыт.'
-      });
+      detected.push({ key: 'door', title: '🚪 Дверь / охрана' });
+      if (!isSensorSkipped('door')) {
+        tiles.push({
+          status: tel.doorOpen ? 'warn' : 'ok',
+          label: '🚪 Дверь / охрана',
+          value: tel.doorOpen ? 'Открыта' : 'Закрыта',
+          sub: tel.doorOpen ? 'Зафиксировано открытие двери на участке.' : 'Периметр дома закрыт.'
+        });
+      }
     }
 
     if (tel.sensors && tel.sensors.length) {
-      tel.sensors.forEach(function(s) {
-        const sName = String(s.name || 'Датчик');
+      tel.sensors.forEach(function(s, idx) {
+        const sName = String(s.name || ('Датчик ' + (idx + 1)));
+        const sKey = 'extra_' + idx + '_' + sName.toLowerCase().replace(/[^a-zа-я0-9]/gi, '');
+        detected.push({ key: sKey, title: '📡 ' + sName });
+        if (isSensorSkipped(sKey)) return;
+
         const lowName = sName.toLowerCase();
         if ((lowName.includes('дом') || lowName.includes('комнат') || lowName.includes('спальн')) && s.temp !== undefined && s.temp !== null) {
           const inEv = evaluateIndoorTemp(Number(s.temp), pressMm);
           if (inEv.alertText) extraAlerts.push(inEv.alertText);
           const hPart = (s.hum !== undefined && s.hum !== null) ? (' Влажность: ' + Math.round(Number(s.hum)) + '%.') : '';
           tiles.push({ status: inEv.status, label: '🏡 ' + sName, value: inEv.value, sub: inEv.sub + hPart });
+          return;
+        }
+        if (lowName.includes('теплиц') && s.temp !== undefined && s.temp !== null) {
+          const gt = Number(s.temp);
+          const gSign = gt > 0 ? '+' : '';
+          const smPart = (s.soil_moisture !== undefined && s.soil_moisture !== null) ? (' • Почва ' + Math.round(Number(s.soil_moisture)) + '%') : '';
+          let gSt = 'ok';
+          let gSub = 'Температура в норме';
+          if (gt >= 30) {
+            gSt = 'warn';
+            gSub = 'Жарко в теплице — рекомендуется проветрить!';
+          } else if (gt < 5) {
+            gSt = 'warn';
+            gSub = 'Холодно в теплице — риск для рассады и посадок!';
+          }
+          tiles.push({ status: gSt, label: '🌱 ' + sName, value: gSign + gt.toFixed(1) + '°C' + smPart, sub: gSub });
           return;
         }
         if (lowName.includes('погреб') && s.temp !== undefined && s.temp !== null) {
@@ -1886,35 +2077,10 @@
       });
     }
 
+    lastDetectedSensors = detected;
+    renderIndividualSensorsManager();
     return { tiles: tiles, extraAlerts: extraAlerts };
   }
-
-  function dismissSmartHomeInvite() {
-    if (!cfg) return;
-    cfg.hideSensorInvite = true;
-    persistPlaces();
-    const inv = document.getElementById('smartHomeInvite');
-    if (inv) inv.style.display = 'none';
-  }
-
-  function openSensorsSetup() {
-    openSettings();
-    setTimeout(function() {
-      const sel = document.getElementById('powerMode');
-      if (sel) sel.focus();
-    }, 100);
-  }
-
-  function openSensorsGuide() {
-    const m = document.getElementById('sensorsGuideModal');
-    if (m) m.classList.add('open');
-  }
-
-  function closeSensorsGuide() {
-    const m = document.getElementById('sensorsGuideModal');
-    if (m) m.classList.remove('open');
-  }
-
   function renderSmartHomeUI(st) {
     const badge = document.getElementById('badge220');
     const sec = document.getElementById('smartHomeSection');
@@ -1964,7 +2130,7 @@
 
     const alerts = [];
     if (st.kind === 'power_off') alerts.push('⚡ ВНИМАНИЕ: Отключено электричество 220 В на участке! Проверьте отопление и насосы.');
-    if (st.leak) alerts.push('💧 ТРЕВОГА: Сработал датчик протечки воды! Перекройте водоснабжение.');
+    if (st.leak && !isSensorSkipped('leak')) alerts.push('💧 ТРЕВОГА: Сработал датчик протечки воды! Перекройте водоснабжение.');
     if (st.extraAlerts && st.extraAlerts.length) {
       st.extraAlerts.forEach(function(a) { alerts.push(a); });
     }
@@ -1981,8 +2147,17 @@
       return;
     }
 
+    const normalTiles = tiles.filter(function(t) { return !t.wide; });
+    const makeLastWide = (normalTiles.length % 2 === 1);
+    let normalSeen = 0;
+
     gridEl.innerHTML = tiles.map(function(t) {
-      const cls = 'sh-tile' + (t.wide ? ' wide' : '') + (t.status ? ' ' + t.status : '');
+      let isWide = !!t.wide;
+      if (!isWide) {
+        normalSeen++;
+        if (makeLastWide && normalSeen === normalTiles.length) isWide = true;
+      }
+      const cls = 'sh-tile' + (isWide ? ' wide' : '') + (t.status ? ' ' + t.status : '');
       return '<div class="' + cls + '">' +
         '<div class="sh-tile-lbl">' + t.label + '</div>' +
         '<div class="sh-tile-val">' + t.value + '</div>' +
@@ -1995,7 +2170,9 @@
     if (powerTimer) clearInterval(powerTimer);
     const mode = cfg.powerMode || 'none';
 
-    if (mode === 'none') {
+    if (mode === 'none' || mode === 'disabled') {
+      lastDetectedSensors = [];
+      renderIndividualSensorsManager();
       renderSmartHomeUI({ hidden: true });
       return;
     }
@@ -2003,13 +2180,14 @@
     if (mode === 'demo_on') {
       renderSmartHomeUI({
         title: '🏠 Мои датчики (Демо-режим)',
-        meta: 'Обновлено только что • Все системы в норме',
+        meta: 'Обновлено только что • Пример работы умных датчиков',
         kind: 'ok',
         leak: false,
         tiles: [
           { wide: true, status: 'ok', label: '⚡ Электричество 220 В', value: 'Есть (228 В)', sub: 'Последнее отключение: 12.12 в 02:10 → включилось 12.12 в 05:45 (не было 3 ч 35 мин).' },
-          { status: 'ok', label: '🌡 Улица (датчик)', value: '-5.9°C', sub: 'Показания с участка' },
           { status: 'ok', label: '🏡 Дом (внутри)', value: '+21.5°C', sub: 'Комфортный микроклимат. Влажность: 42%.' },
+          { status: 'warn', label: '🚪 Двери и форточки', value: 'Форточка открыта', sub: 'Дверь закрыта: 17.12 в 19:40 • Форточка открыта: 17.12 в 18:15' },
+          { status: 'ok', label: '🌱 Теплица', value: '+24.5°C • Почва 58%', sub: 'Температура и влажность почвы в норме' },
           { status: 'ok', label: '🚰 Водопровод', value: '2.8 бар • Норма', sub: 'Давление стабильное (1.5–4.5 бар).' },
           { status: 'ok', label: '💦 Датчик протечки', value: 'Сухо', sub: 'Пол под контролем' }
         ]
@@ -2129,12 +2307,7 @@
     const modeTitle = mode === 'community' ? '🏘 Датчики посёлка / СНТ' : '🏠 Мои датчики';
 
     if (!url) {
-      renderSmartHomeUI({
-        title: modeTitle,
-        meta: 'Откройте настройки ⚙️ и укажите ссылку на данные датчика',
-        kind: 'waiting',
-        tiles: []
-      });
+      renderSmartHomeUI({ hidden: true });
       return;
     }
 
@@ -3736,24 +3909,24 @@
     </p>
 
     <div class="guide-item">
-      <div class="guide-item-title">🔥 Датчик дыма и угарного газа (CO)</div>
-      <div class="guide-item-desc">Спасает жизнь в домах с печью, камином, газовым котлом и в бане. Сразу поднимет тревогу при задымлении или утечке угарного газа.</div>
+      <div class="guide-item-title">💦 Датчик протечки воды</div>
+      <div class="guide-item-desc">Самый популярный датчик для дома и дачи: ставится под бойлер, раковину или стиральную машину и сразу предупредит о протечке, спасая пол и ремонт.</div>
     </div>
     <div class="guide-item">
-      <div class="guide-item-title">⚡ Контроль сети 220 В и реле напряжения</div>
-      <div class="guide-item-desc">Сообщит об отключении света, покажет время аварии и предупредит о скачках напряжения, опасных для холодильника и котла.</div>
+      <div class="guide-item-title">🏡 Датчик температуры в доме и на участке</div>
+      <div class="guide-item-desc">Предупредит зимой, если дом начал остывать (ниже +4°C, риск разморозки труб), а летом напомнит включить кондиционер в жару для заботы о здоровье близких.</div>
     </div>
     <div class="guide-item">
-      <div class="guide-item-title">🏡 Термометр в дом и кессон скважины</div>
-      <div class="guide-item-desc">Защитит трубы от разморозки зимой (предупредит при падении ниже +4°C), а летом напомнит включить кондиционер в жару для защиты сердца пожилых.</div>
+      <div class="guide-item-title">🔥 Датчик дыма и угарного газа</div>
+      <div class="guide-item-desc">Незаменим в домах с печью, камином, баней или газовым котлом — мгновенно поднимет тревогу при задымлении.</div>
     </div>
     <div class="guide-item">
-      <div class="guide-item-title">💨 Датчик углекислого газа (CO₂)</div>
-      <div class="guide-item-desc">Подскажет, когда в закрытом доме стало душно и пора проветрить — убирает сонливость и головную боль.</div>
+      <div class="guide-item-title">🚪 Датчик открытия двери / окна (охрана)</div>
+      <div class="guide-item-desc">Сообщит, если кто-то открыл дверь или калитку в ваше отсутствие, либо подскажет, что родители благополучно приехали на дачу.</div>
     </div>
     <div class="guide-item">
-      <div class="guide-item-title">💦 Датчик протечки и давления воды</div>
-      <div class="guide-item-desc">Убережёт пол и ремонт от потопа под бойлером или раковиной, а на летнем водопроводе сообщит, когда дали воду для полива.</div>
+      <div class="guide-item-title">⚡ Контроль электричества 220 В и полива</div>
+      <div class="guide-item-desc">Покажет, когда отключался и включался свет (чтобы не разморозился холодильник и работал котёл), а на летнем водопроводе сообщит о подаче воды.</div>
     </div>
 
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
