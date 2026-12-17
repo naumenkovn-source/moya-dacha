@@ -1,0 +1,3549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1120">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Моя Дача">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Моя Дача — Погода, участок и природа</title>
+<meta name="theme-color" content="#0b1120">
+<style>
+  :root {
+    --bg: #0b1120; --card: #131c31; --card-border: #1e293b;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+    --green: #34d399; --amber: #facc15; --orange: #fb923c; --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  * {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input, textarea, select {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+  html, body {
+    overscroll-behavior-y: contain;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    padding: 12px 12px 44px; max-width: 560px; margin: 0 auto; line-height: 1.45;
+  }
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px 12px; gap: 8px; }
+  .place-title { font-size: 19px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .place-sub { font-size: 12.5px; color: var(--muted); }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .badge-220 {
+    font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35);
+    display: none;
+  }
+  .badge-220.off { background: rgba(248, 113, 113, 0.16); color: var(--red); border-color: rgba(248, 113, 113, 0.4); }
+  .badge-220.warn { background: rgba(250, 204, 21, 0.15); color: var(--amber); border-color: rgba(250, 204, 21, 0.42); }
+  .places-bar {
+    display: none; gap: 7px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .places-bar::-webkit-scrollbar { display: none; }
+  .places-bar.show { display: flex; }
+  .place-tab {
+    flex: 0 0 auto; background: #141d31; border: 1px solid #263452; color: #cbd5e1;
+    border-radius: 12px; padding: 8px 13px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .place-tab.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.15));
+    border-color: var(--accent); color: #fff;
+  }
+  .place-tab-add {
+    flex: 0 0 auto; background: transparent; border: 1px dashed #3b4d70; color: var(--accent);
+    border-radius: 12px; padding: 8px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .places-manage-box {
+    background: #0f172a; border: 1px solid #263452; border-radius: 12px;
+    padding: 10px; margin-bottom: 12px;
+  }
+  .places-manage-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .pm-chip {
+    background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
+    border-radius: 9px; padding: 6px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .pm-chip.active { border-color: var(--accent); color: #fff; background: rgba(56, 189, 248, 0.18); }
+
+  .sensor-alert-banner {
+    display: none; background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.65);
+    color: #fee2e2; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; font-weight: 700;
+    margin-bottom: 12px; line-height: 1.4;
+  }
+  .sensor-alert-banner.show { display: block; }
+  .sh-card {
+    background: linear-gradient(155deg, #16233b 0%, #10192d 100%);
+    border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 18px;
+    padding: 14px 15px; margin-bottom: 12px;
+  }
+  .sh-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sh-title { font-size: 16px; font-weight: 800; color: #fff; }
+  .sh-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .sh-pill { font-size: 12.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; border: 1px solid transparent; }
+  .sh-pill.ok { background: rgba(52, 211, 153, 0.14); color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
+  .sh-pill.warn { background: rgba(250, 204, 21, 0.15); color: var(--amber); border-color: rgba(250, 204, 21, 0.42); }
+  .sh-pill.err { background: rgba(248, 113, 113, 0.18); color: var(--red); border-color: rgba(248, 113, 113, 0.5); }
+  .sh-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .sh-tile {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 12px; padding: 9px 11px; transition: border-color 0.2s, background 0.2s;
+  }
+  .sh-tile.wide { grid-column: 1 / -1; }
+  .sh-tile.ok { border-color: rgba(52, 211, 153, 0.35); background: rgba(6, 78, 59, 0.16); }
+  .sh-tile.warn { border-color: rgba(250, 204, 21, 0.5); background: rgba(120, 53, 15, 0.2); }
+  .sh-tile.err { border-color: rgba(248, 113, 113, 0.65); background: rgba(127, 29, 29, 0.26); }
+  .sh-tile-lbl { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .sh-tile-val { font-size: 17.5px; font-weight: 800; color: #fff; margin-top: 3px; line-height: 1.25; }
+  .sh-tile-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.38; }
+  .sh-demo-box {
+    margin-top: 10px; padding: 10px 11px; border-radius: 12px;
+    background: rgba(15, 23, 42, 0.75); border: 1px dashed rgba(56, 189, 248, 0.45);
+  }
+  .sh-demo-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12.5px; font-weight: 700; color: #7dd3fc; margin-bottom: 6px;
+  }
+  .sh-demo-off-btn {
+    background: transparent; border: 1px solid #475569; color: #cbd5e1;
+    border-radius: 7px; padding: 2px 8px; font-size: 11.5px; cursor: pointer;
+  }
+  .sh-demo-off-btn:hover { border-color: #f87171; color: #fca5a5; }
+  .sh-demo-banner {
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #bae6fd; border-radius: 10px; padding: 7px 10px; font-size: 12.5px;
+    font-weight: 700; margin-bottom: 9px; line-height: 1.35;
+  }
+  .tick-banner {
+    display: none; border-radius: 16px; padding: 11px 14px; margin-bottom: 12px;
+    background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.36);
+    font-size: 13.5px; line-height: 1.42; color: #e2e8f0;
+  }
+  .tick-banner.high {
+    background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.45);
+  }
+  .tick-banner-title { font-weight: 800; font-size: 14px; color: #fef08a; margin-bottom: 3px; }
+  .tick-banner.high .tick-banner-title { color: #fecaca; }
+  .sh-demo-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .sh-demo-btn {
+    background: #0f172a; border: 1px solid #334155; color: #e2e8f0;
+    border-radius: 9px; padding: 6px 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .sh-demo-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .sh-cloud-box {
+    background: #0f172a; border: 1px solid #334155; border-radius: 11px;
+    padding: 10px; margin-top: 8px; font-size: 12.5px; color: #cbd5e1;
+  }
+  .sh-cloud-btns { display: flex; gap: 6px; margin: 7px 0; flex-wrap: wrap; }
+  .sh-invite-text {
+    font-size: 13.5px; color: #e2e8f0; line-height: 1.45; margin-bottom: 10px;
+  }
+  .sh-invite-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sh-invite-btn-main {
+    flex: 1 1 150px; background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none;
+    color: #fff; border-radius: 11px; padding: 9px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .sh-invite-btn-sec {
+    flex: 1 1 150px; background: #1e293b; border: 1px solid #3b4d70;
+    color: #e2e8f0; border-radius: 11px; padding: 9px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .sh-close-btn {
+    background: transparent; border: none; color: #94a3b8; font-size: 17px;
+    cursor: pointer; padding: 2px 6px; line-height: 1;
+  }
+  .sh-close-btn:hover { color: #fff; }
+  .guide-item {
+    background: #0f172a; border: 1px solid #263452; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .guide-item-title { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+  .guide-item-desc { font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+  .sh-cloud-btn {
+    flex: 1 1 130px; background: #1e293b; border: 1px solid #475569; color: #fff;
+    border-radius: 9px; padding: 7px 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn-icon {
+    background: var(--card); border: 1px solid var(--card-border); color: var(--text);
+    width: 38px; height: 38px; border-radius: 11px; font-size: 19px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .storm-banner {
+    display: none; background: rgba(248, 113, 113, 0.16); border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #fecaca; border-radius: 14px; padding: 11px 13px; font-size: 13.5px; margin-bottom: 12px;
+  }
+  .storm-banner.warn { background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.45); color: #fef08a; }
+
+  /* Главная карточка */
+  .hero {
+    background: linear-gradient(145deg, #16233b 0%, #0f172a 100%);
+    border: 1px solid var(--card-border); border-radius: 20px; padding: 16px;
+    margin-bottom: 14px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .temp-now { font-size: 52px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
+  .norm-box { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .norm-tag {
+    font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 9px;
+    background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.28);
+  }
+  .norm-tag.warm1 { background: rgba(251, 113, 133, 0.14); color: #fda4af; border-color: rgba(251, 113, 133, 0.28); }
+  .norm-tag.warm2 { background: rgba(244, 63, 94, 0.20); color: #fb7185; border-color: rgba(244, 63, 94, 0.40); }
+  .norm-tag.warm3 { background: rgba(225, 29, 72, 0.28); color: #fecdd3; border-color: rgba(244, 63, 94, 0.65); }
+  .norm-tag.cold1 { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.28); }
+  .norm-tag.cold2 { background: rgba(14, 165, 233, 0.22); color: #38bdf8; border-color: rgba(14, 165, 233, 0.42); }
+  .norm-tag.cold3 { background: rgba(2, 132, 199, 0.30); color: #bae6fd; border-color: rgba(56, 189, 248, 0.65); }
+  .usually-line { font-size: 14px; color: #cbd5e1; font-weight: 500; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .m-tile {
+    background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 14px; padding: 10px 6px; text-align: center;
+  }
+  .m-title { font-size: 13.5px; color: var(--muted); margin-bottom: 3px; }
+  .m-val { font-size: 19px; font-weight: 800; color: #fff; line-height: 1.2; }
+  .m-sub { font-size: 13.5px; margin-top: 3px; line-height: 1.25; }
+
+  .fact-pills { display: flex; flex-direction: column; gap: 7px; }
+  .temp-mmm, .temp-rec { background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 11px; padding: 9px 12px; font-size: 14.5px; color: #e2e8f0; line-height: 1.45; }
+  .temp-rec { color: #cbd5e1; background: rgba(15, 23, 42, 0.52); }
+  .st-ok { color: var(--green); font-weight: 700; }
+  .st-warn { color: var(--amber); font-weight: 700; }
+  .st-danger { color: var(--orange); font-weight: 700; }
+  .st-crit { color: var(--red); font-weight: 700; }
+
+  /* Карточки Воздуха и Давления */
+  .health-card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 15px; margin-bottom: 12px;
+  }
+  .hc-head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
+  .hc-main { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+  .aqi-bar {
+    position: relative; height: 8px; border-radius: 999px; margin: 12px 0 10px;
+    background: linear-gradient(90deg, #34d399 0%, #a3e635 25%, #facc15 50%, #fb923c 75%, #ef4444 100%);
+  }
+  .aqi-knob {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 15px; height: 15px; border-radius: 50%; background: #fff;
+    border: 3px solid #0b1120; box-shadow: 0 0 6px rgba(0,0,0,0.65); left: 15%;
+  }
+  .hc-desc { font-size: 13.5px; color: #cbd5e1; line-height: 1.4; }
+
+  .chart-title {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14.5px; font-weight: 700; color: #e2e8f0; margin: 16px 4px 8px;
+  }
+  .model-tag { font-size: 11.5px; font-weight: 600; color: var(--muted); background: #1e293b; padding: 3px 9px; border-radius: 999px; }
+  .info-card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 14px; margin-bottom: 10px;
+  }
+
+  /* Прогноз на 10 дней */
+  .day-block { border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+  .day-block:last-child { border-bottom: none; }
+  .day-row {
+    display: grid; grid-template-columns: 88px 1fr 68px 86px; gap: 8px; align-items: center;
+    padding: 12px 2px; cursor: pointer;
+  }
+  .day-row.past { cursor: default; opacity: 0.85; }
+  .day-name { font-size: 15px; font-weight: 700; color: #f1f5f9; line-height: 1.2; }
+  .day-date { font-size: 12.5px; color: #94a3b8; margin-top: 2px; }
+  .day-mid { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .day-temps { font-size: 14.5px; font-weight: 700; color: #fff; }
+  .day-wind { font-size: 12.5px; color: #94a3b8; }
+  .day-sub { font-size: 12px; font-weight: 600; }
+  .day-ico-box { text-align: center; line-height: 1.15; }
+  .day-ico { font-size: 24px; display: block; }
+  .day-ico-lbl { font-size: 11px; color: #cbd5e1; margin-top: 2px; display: block; }
+  .day-ico-lbl.hail { color: #fda4af; font-weight: 700; }
+  .precip-pill {
+    font-size: 12px; font-weight: 700; padding: 5px 6px; border-radius: 999px;
+    width: 100%; display: inline-block; text-align: center; white-space: nowrap;
+  }
+  .precip-none { background: rgba(148, 163, 184, 0.12); color: #64748b; font-weight: 500; }
+  .precip-rain { background: #2563eb; color: #fff; }
+  .precip-snow { background: #e2e8f0; color: #0f172a; }
+  .precip-hail { background: #e11d48; color: #fff; }
+
+  .hourly-strip {
+    display: none; overflow-x: auto; gap: 8px; padding: 10px 6px 12px;
+    background: #0f172a; border-radius: 12px; margin-bottom: 10px;
+  }
+  .hourly-strip.open { display: flex; }
+  .h-cell {
+    min-width: 78px; text-align: center; font-size: 12px;
+    padding: 8px 6px; border-radius: 10px; background: #131c31; border: 1px solid #1e293b; flex-shrink: 0;
+  }
+
+  /* Кнопка и блок графиков */
+  .chart-toggle-btn {
+    width: 100%; background: #162238; border: 1.5px solid #2e405e; color: #e2e8f0;
+    padding: 13px 14px; border-radius: 14px; font-size: 14.5px; font-weight: 700;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin: 12px 0;
+  }
+  .tabs { display: flex; gap: 7px; margin-bottom: 10px; }
+  .tab { flex: 1; padding: 9px 6px; border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab[data-m="temp"] { border: 1.5px solid rgba(251, 113, 133, 0.55); background: rgba(225, 29, 72, 0.10); color: #fecdd3; }
+  .tab[data-m="temp"].cold { border: 1.5px solid rgba(56, 189, 248, 0.55); background: rgba(2, 132, 199, 0.12); color: #bae6fd; }
+  .tab[data-m="temp"].active { background: #e11d48; color: #fff; border-color: #fb7185; }
+  .tab[data-m="temp"].cold.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .tab[data-m="press"] { border: 1.5px solid rgba(167, 139, 250, 0.55); background: rgba(124, 58, 237, 0.10); color: #ddd6fe; }
+  .tab[data-m="press"].active { background: #7c3aed; color: #fff; border-color: #a78bfa; }
+  .tab[data-m="light"] { border: 1.5px solid rgba(250, 204, 21, 0.55); background: rgba(217, 119, 6, 0.10); color: #fef08a; }
+  .tab[data-m="light"].active { background: #d97706; color: #fff; border-color: #facc15; }
+
+  .period-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .p-tab {
+    flex: 1; min-width: 56px; background: #172136; border: 1px solid #2e3c54; color: #cbd5e1;
+    padding: 7px 4px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .p-tab.active { background: #059669; color: #fff; border-color: #34d399; }
+  .year-bar { display: none; gap: 6px; margin-bottom: 10px; align-items: center; font-size: 12.5px; color: #cbd5e1; }
+  .year-bar.show { display: flex; }
+  .y-btn { background: #172136; border: 1px solid #334155; color: #cbd5e1; padding: 4px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .y-btn.active { color: #0b1120; border-color: #38bdf8; background: #38bdf8; font-weight: 700; }
+
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: #0f172a; border: 1px solid #263349; border-radius: 11px;
+    padding: 8px 10px; font-size: 13px; margin-bottom: 10px; color: #e2e8f0; text-align: center;
+  }
+  .st-when { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; font-weight: 500; }
+  .chart-wrap { position: relative; height: 215px; width: 100%; }
+  canvas#mainCanvas { width: 100%; height: 100%; display: block; }
+
+  /* Остальные карточки */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .stat-val { font-size: 19px; font-weight: 800; margin-top: 4px; color: #fff; }
+  .stat-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }
+  .advice-item { font-size: 14px; line-height: 1.5; color: #f1f5f9; padding: 10px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+  .advice-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .bio-subcard {
+    display: flex; gap: 14px; align-items: center; background: #0f172a; border: 1px solid #1e293b;
+    border-radius: 14px; padding: 11px; margin-bottom: 10px; cursor: zoom-in;
+  }
+  .bio-img { width: 74px; height: 74px; border-radius: 12px; object-fit: cover; background: #131c31; flex-shrink: 0; border: 1px solid #334155; }
+  .bio-tag-day { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #fb7185; margin-bottom: 3px; }
+  .bio-tag-day.fish { color: #38bdf8; }
+  .bio-tag-week { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #facc15; margin-bottom: 3px; }
+  .bio-name { font-size: 18px; font-weight: 800; color: #fff; line-height: 1.2; }
+  .bio-desc { font-size: 13px; color: #94a3b8; margin-top: 3px; line-height: 1.3; }
+  .bio-more { font-size: 13.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.45; }
+
+  .astro-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+  .astro-top.no-events { padding-bottom: 0; border-bottom: none; }
+  .astro-col { background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.12); border-radius: 12px; padding: 10px; }
+
+  .photo-modal {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); display: none;
+    flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 200; cursor: zoom-out;
+  }
+  .photo-modal.open { display: flex; }
+  .photo-modal img { max-width: 100%; max-height: 75vh; border-radius: 16px; border: 1px solid #334155; object-fit: contain; }
+  .photo-modal-title { margin-top: 12px; font-size: 18px; font-weight: 800; color: #fff; text-align: center; }
+  .photo-modal-sub { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #131c31; border: 1px solid #334155; border-radius: 20px; padding: 20px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+  .modal h2 { font-size: 19px; margin-bottom: 6px; }
+  .modal p { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+  .btn-primary { width: 100%; padding: 12px; border-radius: 12px; border: none; background: var(--accent); color: #0b1120; font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 10px; }
+  .btn-secondary { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 600; font-size: 13.5px; cursor: pointer; margin-bottom: 10px; }
+  .search-box { display: flex; gap: 6px; margin-bottom: 8px; }
+  .search-box input, .txt-input { flex: 1; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
+  .search-box button { padding: 0 14px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+  .results-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .res-item { text-align: left; padding: 9px 11px; border-radius: 10px; background: #0f172a; border: 1px solid #1e293b; color: #f1f5f9; font-size: 13.5px; cursor: pointer; }
+  .divider { height: 1px; background: #1e293b; margin: 14px 0; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 7px 0; gap: 10px; }
+  select.select-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 13.5px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="places-bar" id="placesBar"></div>
+
+<div class="header">
+  <div>
+    <div class="place-title">🏡 <span id="placeName">Моя Дача</span></div>
+    <div class="place-sub" id="placeRegion" style="display:none;"></div>
+  </div>
+  <div class="header-right">
+    <div class="badge-220" id="badge220">220 В • ОК</div>
+    <button class="btn-icon" onclick="openSettings()" title="Настройки участка">⚙️</button>
+  </div>
+</div>
+<div class="sensor-alert-banner" id="sensorAlertBanner"></div>
+<div class="storm-banner" id="stormBanner"></div>
+
+<div class="hero">
+  <div class="hero-top" style="justify-content:space-between;align-items:center;gap:12px;">
+    <div style="font-size:26px;font-weight:700;color:#cbd5e1;letter-spacing:-0.3px;">Сейчас</div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="temp-now" id="tempNow" style="font-size:58px;display:flex;align-items:flex-start;line-height:1;">--<span style="font-size:28px;font-weight:700;margin-top:4px;margin-left:2px;">°C</span></div>
+      <div class="norm-box" style="text-align:left;">
+        <span class="norm-tag" id="tempNormTag" style="font-size:13.5px;padding:5px 11px;">норма</span>
+        <div class="usually-line" id="usuallyLine" style="font-size:14.5px;margin-top:5px;">обычно --°C</div>
+      </div>
+    </div>
+  </div>
+  <div class="metrics-grid">
+    <div class="m-tile">
+      <div class="m-title">💧 Влажность</div>
+      <div class="m-val" id="humVal">--%</div>
+      <div class="m-sub" id="humSub">--</div>
+    </div>
+    <div class="m-tile">
+      <div class="m-title">🌬 Ветер</div>
+      <div class="m-val" id="windVal">--</div>
+      <div class="m-sub" id="windSub">--</div>
+    </div>
+    <div class="m-tile">
+      <div class="m-title">☀️ Свет</div>
+      <div class="m-val" id="lightVal">--</div>
+      <div class="m-sub" id="lightSub">--</div>
+    </div>
+  </div>
+  <div class="fact-pills">
+    <div class="temp-mmm" id="tempMMM">Сегодня: Мин --°C • Средняя --°C • Макс --°C</div>
+    <div class="temp-rec" id="tempRecords">Рекорды даты (30 лет): загрузка...</div>
+  </div>
+</div>
+
+<div class="sh-card" id="smartHomeInvite" style="display:none;">
+  <div class="sh-head" style="margin-bottom:6px;">
+    <div class="sh-title">🏠 Умный дом и защита участка</div>
+    <button type="button" class="sh-close-btn" onclick="dismissSmartHomeInvite()" title="Скрыть подсказку">✕</button>
+  </div>
+  <div class="sh-invite-text">
+    Подключите датчики для дома и дачи: контроль 220 В, температуры, дыма и CO₂, протечек воды и полива. Это поможет уберечь здоровье близких, спасти дом от аварии и сохранить урожай.
+  </div>
+  <div class="sh-invite-actions">
+    <button type="button" class="sh-invite-btn-main" onclick="openSensorsSetup()">➕ Подключить / тест</button>
+    <button type="button" class="sh-invite-btn-sec" onclick="openSensorsGuide()">🛒 Подобрать датчики</button>
+  </div>
+</div>
+
+<div class="sh-card" id="smartHomeSection" style="display:none;">
+  <div class="sh-head">
+    <div>
+      <div class="sh-title" id="shTitle">🏠 Мои датчики</div>
+      <div class="sh-meta" id="shMeta">Ожидание данных…</div>
+    </div>
+    <div class="sh-pill ok" id="shStatusPill">🟢 На связи</div>
+  </div>
+  <div class="sh-demo-banner" id="shDemoBanner" style="display:none;">🧪 ДЕМО-РЕЖИМ: учебный пример, реальные датчики не подключены</div>
+  <div class="sh-grid" id="shGrid"></div>
+</div>
+
+<div class="health-card">
+  <div class="hc-head"><span>Качество воздуха</span><span id="aqiBadge" style="font-weight:700;color:#34d399;">Индекс AQI: --</span></div>
+  <div class="hc-main"><span id="aqiDot" style="color:#34d399;">●</span><span id="aqiTitle">Загрузка...</span></div>
+  <div class="aqi-bar"><div class="aqi-knob" id="aqiKnob"></div></div>
+  <div class="hc-desc" id="aqiDesc">Определение состава воздуха...</div>
+</div>
+
+<div class="health-card">
+  <div class="hc-head"><span>Атмосферное давление</span><span id="pressTrend" style="font-weight:700;color:#34d399;">→ Стабильное</span></div>
+  <div class="hc-main"><span>🧭</span><span id="pressBig">-- мм рт. ст.</span></div>
+  <div class="hc-desc" id="pressAdvice">Расчёт комфортного диапазона для вашего участка...</div>
+</div>
+
+<div class="chart-title"><span>Погода: факт и прогноз</span><span class="model-tag" style="color:#38bdf8;background:rgba(56,189,248,0.14);">почасовой прогноз по нажатию</span></div>
+<div class="info-card" id="forecastBox">Загрузка прогноза...</div>
+
+<button class="chart-toggle-btn" id="chartToggleBtn" onclick="toggleChartsSection()">
+  <span>📊 Показать графики (Температура, Давление, Свет)</span>
+  <span id="chartToggleArrow">▾</span>
+</button>
+<div id="chartsCollapsible" style="display:none;">
+  <div class="chart-title"><span>График: архив и прогноз</span><span class="model-tag" id="chartTag">Сегодня (0:00-24:00)</span></div>
+  <div class="info-card">
+    <div class="tabs">
+      <button class="tab active" data-m="temp" onclick="switchMetric('temp', this)">Температура</button>
+      <button class="tab" data-m="press" onclick="switchMetric('press', this)">Давление</button>
+      <button class="tab" data-m="light" onclick="switchMetric('light', this)">Свет</button>
+    </div>
+    <div class="period-tabs">
+      <button class="p-tab active" onclick="switchPeriod('day', this)">День</button>
+      <button class="p-tab" onclick="switchPeriod('3d', this)">3 дня</button>
+      <button class="p-tab" onclick="switchPeriod('week', this)">Неделя</button>
+      <button class="p-tab" onclick="switchPeriod('month', this)">Месяц</button>
+      <button class="p-tab" onclick="switchPeriod('year', this)">Год</button>
+    </div>
+    <div class="year-bar" id="yearBar">
+      <span>Календарный год:</span>
+      <button class="y-btn active" onclick="selectYear(2026, this)">2026</button>
+      <button class="y-btn" onclick="selectYear(2025, this)">2025</button>
+      <button class="y-btn" onclick="selectYear(2024, this)">2024</button>
+    </div>
+    <div class="stats-strip">
+      <div>Мин: <b id="stMin">--</b><span class="st-when" id="stMinWhen"></span></div>
+      <div>Средняя: <b id="stAvg">--</b><span class="st-when" id="stAvgWhen">до этого часа</span></div>
+      <div>Макс: <b id="stMax">--</b><span class="st-when" id="stMaxWhen"></span></div>
+    </div>
+    <div class="chart-wrap"><canvas id="mainCanvas"></canvas></div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:12px;">
+  <div class="info-card">
+    <div class="stat-label">🌱 Почва (0–7 см)</div>
+    <div class="stat-val" id="soilVal">--°C</div>
+    <div class="stat-sub" id="soilSub">Влажность: --%</div>
+  </div>
+  <div class="info-card">
+    <div class="stat-label" id="snowLabel">❄️ Снежный покров</div>
+    <div class="stat-val" id="snowVal">-- см</div>
+    <div class="stat-sub" id="snowSub">--</div>
+  </div>
+</div>
+
+<div class="chart-title"><span>Чем заняться на участке</span><span class="model-tag">по погоде и почве</span></div>
+<div class="info-card" id="gardenBox">Анализ условий участка...</div>
+
+<div id="fishingSection">
+  <div class="chart-title"><span>Рыбалка рядом</span><span class="model-tag">по давлению, ветру и сезону</span></div>
+  <div class="info-card" id="fishBox">Анализ клёва...</div>
+</div>
+
+<div id="foragingSection">
+  <div class="chart-title"><span>Грибы и ягоды</span><span class="model-tag">участок и лес рядом</span></div>
+  <div class="info-card" id="foragingBox">Анализ сезона...</div>
+</div>
+
+<div id="birdsSection">
+  <div class="chart-title"><span>Птицы рядом</span><span class="model-tag">радиус 15 км • iNaturalist</span></div>
+  <div class="info-card" id="birdsBox">Поиск наблюдений рядом...</div>
+</div>
+
+<div id="astroSection">
+  <div class="chart-title"><span>Солнце, Луна и ночное небо</span><span class="model-tag">невооружённым глазом</span></div>
+  <div class="info-card" id="astroBox">Расчёт светового дня, Луны и видимости неба...</div>
+</div>
+<div class="photo-modal" id="photoModal" onclick="this.classList.remove('open')">
+  <img id="photoModalImg" src="" alt="">
+  <div class="photo-modal-title" id="photoModalTitle"></div>
+  <div class="photo-modal-sub">Нажмите в любом месте, чтобы закрыть</div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2 id="modalTitle">Где находится ваша дача?</h2>
+    <p id="modalSub">Укажите местоположение — мы сразу покажем погоду, советы для теплиц и полива, состояние почвы и природу вокруг.</p>
+    <div id="modalCoordsInfo" style="font-size:12.5px;color:#94a3b8;margin:-6px 0 10px;"></div>
+
+    <div class="places-manage-box" id="placesManageBox" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:13px;font-weight:700;color:#fff;">🏡 Ваши участки и дома</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="sh-demo-btn" style="border-color:var(--accent);color:var(--accent);" onclick="startAddNewPlace()">➕ Добавить ещё</button>
+          <button type="button" class="sh-demo-btn" id="btnDeletePlace" style="display:none;border-color:#f87171;color:#fca5a5;" onclick="deleteCurrentPlace()">🗑 Удалить</button>
+        </div>
+      </div>
+      <div class="places-manage-list" id="placesManageList"></div>
+      <div id="addingPlaceHint" style="display:none;margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(56,189,248,0.14);color:#7dd3fc;font-size:12.5px;">
+        Выберите место для нового участка ниже (по GPS, через поиск или из списка) — он добавится отдельной вкладкой.
+      </div>
+    </div>
+    <button class="btn-primary" onclick="detectGPS()">📍 Определить по GPS</button>
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Город, деревня или СНТ..." onkeydown="if(event.key==='Enter') searchCity()">
+      <button onclick="searchCity()">Найти</button>
+    </div>
+    <div class="results-list" id="searchResults"></div>
+    <button class="btn-secondary" onclick="selectPlace('КП Прибрежный парк', 55.145692, 38.504903)">🏡 Выбрать КП «Прибрежный парк»</button>
+
+    <div id="extraSettings" style="display:none;">
+      <div class="divider"></div>
+      <div style="margin-bottom:10px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:5px;">🏷 Название вашего участка</div>
+        <input type="text" class="txt-input" id="customNameInput" placeholder="Например: Моя дача" onchange="saveExtra()">
+      </div>
+      <div class="toggle-row"><span>🎣 Показывать рыбалку</span><input type="checkbox" id="chkFishing" onchange="saveExtra()"></div>
+      <div class="toggle-row"><span>🍄 Показывать грибы и ягоды</span><input type="checkbox" id="chkForaging" onchange="saveExtra()"></div>
+      <div class="toggle-row"><span>🐦 Показывать птиц рядом</span><input type="checkbox" id="chkBirds" onchange="saveExtra()"></div>
+      <div class="toggle-row"><span>☀️ Показывать Солнце и Луну</span><input type="checkbox" id="chkAstro" onchange="saveExtra()"></div>
+      <div class="toggle-row"><span>🌪 Открытая местность / у большой воды</span><input type="checkbox" id="chkOpenTerrain" onchange="saveExtra()"></div>
+      <div style="margin-top:12px;">
+        <div style="font-size:13.5px;font-weight:700;">🏠 Умный дом, датчики и контроль 220 В</div>
+        <select class="select-input" id="powerMode" onchange="saveExtra()">
+          <option value="none">Без датчиков (только по координатам)</option>
+          <option value="community">Общий канал посёлка / СНТ</option>
+          <option value="json">Личный датчик (по прямой ссылке)</option>
+          <option value="smart_home">Умный дом (Tuya / Smart Life / Яндекс)</option>
+          <option value="demo_on">Демо: всё в норме (220 В, вода, дом)</option>
+          <option value="demo_off">Демо: пропадание 220 В!</option>
+          <option value="demo_heat">Демо: жара в доме и высокое давление</option>
+          <option value="demo_cold">Демо: холод в доме (+5°C) и скачки сети</option>
+          <option value="demo_water_sched">Демо: подача воды по расписанию</option>
+          <option value="demo_leak">Демо: протечка воды!</option>
+          <option value="demo_safety">Демо: печь/камин (CO₂, дым, охрана)</option>
+          <option value="demo_offline">Демо: нет связи с датчиком</option>
+        </select>
+
+        <div id="smartHomeCloudBox" class="sh-cloud-box" style="display:none;">
+          <div><b>Облако Умного дома:</b> выберите платформу для синхронизации датчиков температуры, 220 В, воды и протечек.</div>
+          <div class="sh-cloud-btns">
+            <button type="button" class="sh-cloud-btn" onclick="alert('Авторизация через облако Яндекс Умный Дом появится в релизе для RuStore / Google Play / App Store. Сейчас можно подключить свой датчик по ссылке ниже или нажать Демо-тест.')">🟡 Яндекс Умный Дом</button>
+            <button type="button" class="sh-cloud-btn" onclick="alert('Прямое подключение Smart Life / Tuya появится вместе с облачным шлюзом приложения. Сейчас можно указать ссылку на поток данных датчика или нажать Демо-тест.')">🟠 Smart Life / Tuya</button>
+          </div>
+          <div style="color:#94a3b8;">Или укажите прямую ссылку на данные вашего датчика ниже:</div>
+        </div>
+
+        <div id="powerUrlBox" style="display:none; margin-top:8px;">
+          <input type="url" class="txt-input" id="powerUrlInput" placeholder="https://githubusercontent.com" onchange="saveExtra()">
+          <div style="font-size:12px;color:#94a3b8;margin-top:4px;line-height:1.35;">
+            Укажите ссылку на поток данных вашего датчика или посёлка.
+          </div>
+
+          <div style="margin-top:9px;">
+            <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:3px;">🚰 Режим датчика водопровода:</div>
+            <select class="select-input" id="waterModeSelect" style="margin-top:2px;" onchange="saveExtra()">
+              <option value="always">Круглогодичный (постоянное давление)</option>
+              <option value="schedule">Подача по расписанию / для полива</option>
+              <option value="winter_off">Законсервирован на зиму (вода слита)</option>
+            </select>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size:13px;">
+            <span style="color:#cbd5e1;">Считать потерей связи через (мин):</span>
+            <input type="number" class="txt-input" id="staleMinutesInput" min="5" max="1440" value="60" style="width:84px;padding:6px 8px;text-align:center;" onchange="saveExtra()">
+          </div>
+
+          <div class="toggle-row" style="padding-top:8px;">
+            <span style="font-size:12.5px;color:#cbd5e1;">Считать потерю связи отключением 220 В (если датчик от розетки)</span>
+            <input type="checkbox" id="offlineMeansPowerOff" onchange="saveExtra()">
+          </div>
+        </div>
+
+        <div class="sh-demo-box">
+          <div class="sh-demo-head">
+            <span>🧪 Проверить работу на примерах (демо)</span>
+            <button type="button" class="sh-demo-off-btn" onclick="quickDemoSensor('none')">✕ Выключить</button>
+          </div>
+          <div class="sh-demo-row">
+            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_on')">🟢 Норма</button>
+            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_off')">🔴 Нет 220 В</button>
+            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_heat')">🥵 Жара + давление</button>
+            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_cold')">🥶 Холод / скачки</button>
+            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_water_sched')">🚿 Полив по графику</button>
+            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_leak')">💧 Протечка</button>
+            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_safety')">🔥 Дым / CO₂ / Охрана</button>
+          </div>
+        </div>
+        <div class="toggle-row" style="padding-top:8px;">
+          <span style="font-size:12.5px;color:#cbd5e1;">Показывать подсказку про датчики, если они не подключены</span>
+          <input type="checkbox" id="chkShowSensorInvite" checked onchange="saveExtra()">
+        </div>
+      </div>
+            <div id="pwaInstallBox" style="display:none;margin-top:12px;">
+        <button type="button" class="sh-invite-btn-main" style="width:100%;padding:11px;" onclick="installPwaApp()">📲 Установить приложение на экран телефона</button>
+      </div>
+      <button class="btn-primary" style="margin-top:14px;" onclick="saveExtra(); closeSettings()">Готово</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>if(typeof Chart==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');}</script>
+<script>
+  const URL_ENSEMBLE = 'https://' + 'ensemble-api.' + 'open-meteo.com' + '/v1/ensemble';
+  const URL_AQI = 'https://' + 'air-quality-api.' + 'open-meteo.com' + '/v1/air-quality';
+  const URL_BIRDS = 'https://' + 'api.' + 'inaturalist.org' + '/v1/observations/species_counts';
+  const URL_OSM = 'https://' + 'overpass-api.de' + '/api/interpreter';
+
+  const STORAGE_KEY = 'moya_dacha_cfg_v4';
+  const NORM_CACHE_PREFIX = 'moya_dacha_norm30_';
+  const PLACES_KEY = 'moya_dacha_places_v1';
+  let placesState = { activeId: null, items: [] };
+  let isAddingNewPlace = false;
+  let cfg = null;
+
+  function persistPlaces() {
+    if (cfg && placesState.activeId) {
+      const idx = placesState.items.findIndex(function(p) { return p.id === placesState.activeId; });
+      if (idx >= 0) {
+        cfg.id = placesState.activeId;
+        placesState.items[idx] = cfg;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    }
+    localStorage.setItem(PLACES_KEY, JSON.stringify(placesState));
+  }
+
+  function loadPlacesState() {
+    try {
+      const rawPlaces = JSON.parse(localStorage.getItem(PLACES_KEY) || 'null');
+      if (rawPlaces && Array.isArray(rawPlaces.items) && rawPlaces.items.length) {
+        placesState = rawPlaces;
+        const found = placesState.items.find(function(p) { return p.id === placesState.activeId; }) || placesState.items[0];
+        placesState.activeId = found.id;
+        cfg = found;
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (legacy && legacy.lat && legacy.lon) {
+        legacy.id = legacy.id || ('place_' + Date.now());
+        placesState = { activeId: legacy.id, items: [legacy] };
+        cfg = legacy;
+        persistPlaces();
+      }
+    } catch (e) {}
+  }
+
+  function renderPlacesBar() {
+    const bar = document.getElementById('placesBar');
+    if (!bar) return;
+    if (!placesState.items || placesState.items.length < 2) {
+      bar.classList.remove('show');
+      bar.innerHTML = '';
+      return;
+    }
+    bar.classList.add('show');
+    let html = placesState.items.map(function(p) {
+      const title = (p.customName && p.customName.trim()) ? p.customName.trim() : (p.name || 'Участок');
+      const activeCls = p.id === placesState.activeId ? ' active' : '';
+      return '<button type="button" class="place-tab' + activeCls + '" onclick="switchPlace(\'' + p.id + '\')">' + title + '</button>';
+    }).join('');
+    html += '<button type="button" class="place-tab-add" onclick="openAddPlaceModal()">➕</button>';
+    bar.innerHTML = html;
+  }
+
+  function renderPlacesManageUI() {
+    const box = document.getElementById('placesManageBox');
+    const list = document.getElementById('placesManageList');
+    const delBtn = document.getElementById('btnDeletePlace');
+    const hint = document.getElementById('addingPlaceHint');
+    if (!box || !list) return;
+
+    if (!placesState.items || !placesState.items.length) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    if (delBtn) delBtn.style.display = placesState.items.length > 1 ? 'inline-block' : 'none';
+    if (hint) hint.style.display = isAddingNewPlace ? 'block' : 'none';
+
+    list.innerHTML = placesState.items.map(function(p) {
+      const title = (p.customName && p.customName.trim()) ? p.customName.trim() : (p.name || 'Участок');
+      const cls = 'pm-chip' + (p.id === placesState.activeId ? ' active' : '');
+      return '<button type="button" class="' + cls + '" onclick="switchPlaceInModal(\'' + p.id + '\')">' + title + '</button>';
+    }).join('');
+  }
+
+  function switchPlace(id) {
+    const found = placesState.items.find(function(p) { return p.id === id; });
+    if (!found) return;
+    placesState.activeId = found.id;
+    cfg = found;
+    archiveCache = {};
+    persistPlaces();
+    applyConfig();
+    loadAllData();
+  }
+
+  function switchPlaceInModal(id) {
+    isAddingNewPlace = false;
+    switchPlace(id);
+    openSettings();
+  }
+
+  function startAddNewPlace() {
+    isAddingNewPlace = true;
+    renderPlacesManageUI();
+    const inp = document.getElementById('cityInput');
+    if (inp) {
+      inp.value = '';
+      inp.focus();
+    }
+  }
+
+  function openAddPlaceModal() {
+    openSettings();
+    startAddNewPlace();
+  }
+
+  function deleteCurrentPlace() {
+    if (!placesState.items || placesState.items.length <= 1) return;
+    const title = (cfg && (cfg.customName || cfg.name)) || 'этот участок';
+    if (!confirm('Удалить участок «' + title + '»?')) return;
+    placesState.items = placesState.items.filter(function(p) { return p.id !== placesState.activeId; });
+    cfg = placesState.items[0];
+    placesState.activeId = cfg.id;
+    isAddingNewPlace = false;
+    archiveCache = {};
+    persistPlaces();
+    applyConfig();
+    renderPlacesManageUI();
+    loadAllData();
+  }
+
+  loadPlacesState();
+  let weatherCache = null;
+  let archiveCache = {};
+  let currentMetric = 'temp';
+  let currentPeriod = 'day';
+  let selectedYear = new Date().getFullYear();
+  let chartInstance = null;
+  let ensembleHourlyMap = {};
+  let ensembleDailyMap = {};
+
+  const URL_GEO = 'https://' + 'geocoding-api.' + 'open-meteo.com' + '/v1/search';
+  const URL_FORECAST = 'https://' + 'api.' + 'open-meteo.com' + '/v1/forecast';
+  const URL_ARCHIVE = 'https://' + 'archive-api.' + 'open-meteo.com' + '/v1/archive';
+
+  function fmtDate(dt) {
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+
+  async function fetchArchiveRange(startStr, endStr) {
+    const key = startStr + '_' + endStr;
+    if (archiveCache[key]) return archiveCache[key];
+    const url = URL_ARCHIVE + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&start_date=' + startStr + '&end_date=' + endStr + '&daily=temperature_2m_mean,surface_pressure_mean,shortwave_radiation_sum,daylight_duration&timezone=auto';
+    const res = await fetch(url);
+    const data = await res.json();
+    archiveCache[key] = data;
+    return data;
+  }
+
+  function selectYear(y, btn) {
+    selectedYear = y;
+    document.querySelectorAll('.y-btn').forEach(function(b) { b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    updateChartView();
+  }
+
+  function openPhoto(url, title) {
+    if (!url) return;
+    document.getElementById('photoModalImg').src = url;
+    document.getElementById('photoModalTitle').textContent = title;
+    document.getElementById('photoModal').classList.add('open');
+  }
+
+  async function detectWaterBody() {
+    if (!cfg) return;
+    const cacheKey = 'md_water_v6_' + cfg.lat.toFixed(2) + '_' + cfg.lon.toFixed(2);
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      cfg.waterInfo = JSON.parse(cached);
+      return;
+    }
+
+    // Проверка крупных речных коридоров + быстрый поиск ближайшего гидрообъекта через Open-Meteo Geo
+    let isRiver = false, waterName = '';
+    const lat = cfg.lat, lon = cfg.lon;
+
+    // Известные участки крупных рек (Волга, Ока, Москва-река, Нева, Дон, Кама и др.)
+    if (lat >= 57.45 && lat <= 57.62 && lon >= 38.20 && lon <= 38.45) { isRiver = true; waterName = 'Волга'; }
+    else if (lat >= 57.55 && lat <= 57.70 && lon >= 39.75 && lon <= 40.05) { isRiver = true; waterName = 'Волга'; }
+    else if (lat >= 56.80 && lat <= 56.92 && lon >= 35.80 && lon <= 36.05) { isRiver = true; waterName = 'Волга'; }
+    else if (lat >= 56.70 && lat <= 56.82 && lon >= 37.05 && lon <= 37.25) { isRiver = true; waterName = 'Волга'; }
+    else if (lat >= 56.25 && lat <= 56.38 && lon >= 43.85 && lon <= 44.15) { isRiver = true; waterName = 'Волга'; }
+    else if (lat >= 54.82 && lat <= 54.96 && lon >= 37.35 && lon <= 37.55) { isRiver = true; waterName = 'Ока'; }
+    else if (lat >= 55.05 && lat <= 55.14 && lon >= 38.70 && lon <= 38.90) { isRiver = true; waterName = 'Ока'; }
+
+    if (!waterName) {
+      try {
+        const res = await fetch(URL_GEO + '?name=' + encodeURIComponent(cfg.name) + '&count=5&language=ru&format=json');
+        const data = await res.json();
+        if (data && data.results) {
+          for (let i = 0; i < data.results.length; i++) {
+            const fc = data.results[i].feature_code || '';
+            if (fc.startsWith('STM')) { isRiver = true; waterName = data.results[i].name; break; }
+            if (fc.startsWith('LK') || fc.startsWith('RSV')) { isRiver = false; waterName = data.results[i].name; break; }
+          }
+        }
+      } catch (e) {}
+    }
+
+    cfg.waterInfo = { isRiver: isRiver, name: waterName };
+    localStorage.setItem(cacheKey, JSON.stringify(cfg.waterInfo));
+  }
+  window.addEventListener('DOMContentLoaded', function() {
+    if (localStorage.getItem('md_charts_open') === '1') {
+      const sec = document.getElementById('chartsCollapsible');
+      if (sec) {
+        sec.style.display = 'block';
+        document.getElementById('chartToggleBtn').firstElementChild.textContent = '📊 Скрыть графики';
+        document.getElementById('chartToggleArrow').textContent = '▴';
+      }
+    }
+    if (!cfg) {
+      document.getElementById('settingsModal').classList.add('open');
+    } else {
+      applyConfig();
+      loadAllData();
+    }
+  });
+
+  function togglePowerBoxes(mode) {
+    const urlBox = document.getElementById('powerUrlBox');
+    const cloudBox = document.getElementById('smartHomeCloudBox');
+    if (urlBox) urlBox.style.display = ['community', 'json', 'smart_home'].includes(mode) ? 'block' : 'none';
+    if (cloudBox) cloudBox.style.display = mode === 'smart_home' ? 'block' : 'none';
+  }
+
+  function quickDemoSensor(mode) {
+    const sel = document.getElementById('powerMode');
+    if (sel) sel.value = mode;
+    saveExtra();
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('open');
+  }
+
+  function detectGPS() {
+    const list = document.getElementById('searchResults');
+    if (!navigator.geolocation) {
+      list.innerHTML = '<div style="font-size:13px;color:#fb7185;">Геолокация не поддерживается браузером.</div>';
+      return;
+    }
+    list.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Определяем координаты…</div>';
+    navigator.geolocation.getCurrentPosition(
+      async function(pos) {
+        const lat = +pos.coords.latitude.toFixed(6);
+        const lon = +pos.coords.longitude.toFixed(6);
+        let placeTitle = 'Мой участок';
+        let placeReg = '';
+        try {
+          const r = await fetch('https://' + 'nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lon + '&accept-language=ru');
+          const j = await r.json();
+          if (j && j.address) {
+            placeTitle = j.address.village || j.address.town || j.address.city || j.address.hamlet || placeTitle;
+            placeReg = [j.address.county, j.address.state].filter(Boolean).join(', ');
+          }
+        } catch (e) {}
+        list.innerHTML = '';
+        selectPlace(placeTitle, lat, lon, placeReg);
+      },
+      function() {
+        list.innerHTML = '<div style="font-size:13px;color:#fb7185;">Не удалось получить GPS. Введите название города или СНТ вручную.</div>';
+      },
+      { timeout: 10000 }
+    );
+  }
+
+  async function searchCity() {
+    const q = document.getElementById('cityInput').value.trim();
+    const list = document.getElementById('searchResults');
+    if (!q) return;
+    list.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Поиск…</div>';
+    try {
+      const res = await fetch(URL_GEO + '?name=' + encodeURIComponent(q) + '&count=6&language=ru&format=json');
+      const data = await res.json();
+      if (!data || !data.results || !data.results.length) {
+        list.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Ничего не найдено. Попробуйте соседний город или посёлок.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      data.results.forEach(function(item) {
+        const btn = document.createElement('button');
+        btn.className = 'res-item';
+        const sub = [item.admin1, item.country].filter(Boolean).join(', ');
+        btn.innerHTML = '<b>' + item.name + '</b>' + (sub ? ' <span style="color:#94a3b8;font-size:12px;">(' + sub + ')</span>' : '');
+        btn.onclick = function() {
+          list.innerHTML = '';
+          const reg = [item.admin2, item.admin1].filter(Boolean).join(', ');
+          selectPlace(item.name, item.latitude, item.longitude, reg);
+        };
+        list.appendChild(btn);
+      });
+    } catch (e) {
+      list.innerHTML = '<div style="font-size:13px;color:#fb7185;">Ошибка поиска. Проверьте интернет.</div>';
+    }
+  }
+
+  function openSettings() {
+    isAddingNewPlace = false;
+    document.getElementById('modalTitle').textContent = 'Настройки участка';
+    document.getElementById('modalSub').textContent = 'Смените координаты участка, добавьте второй дом/дачу или настройте датчики.';
+    document.getElementById('extraSettings').style.display = 'block';
+    renderPlacesManageUI();
+    if (cfg) {
+      document.getElementById('customNameInput').value = cfg.customName || '';
+      const rInp = document.getElementById('regionInput'); if (rInp) rInp.value = cfg.region || '';
+      document.getElementById('chkFishing').checked = cfg.fishing !== false;
+      document.getElementById('chkForaging').checked = cfg.foraging !== false;
+      document.getElementById('chkBirds').checked = cfg.birds !== false;
+      document.getElementById('chkAstro').checked = cfg.astro !== false;
+      document.getElementById('chkOpenTerrain').checked = !!cfg.openTerrain;
+      const pMode = cfg.powerMode || 'none';
+      document.getElementById('powerMode').value = pMode;
+      document.getElementById('powerUrlInput').value = cfg.powerUrl || '';
+      const wSel = document.getElementById('waterModeSelect');
+      if (wSel) wSel.value = cfg.waterMode || 'always';
+      document.getElementById('staleMinutesInput').value = cfg.staleMinutes || 60;
+      document.getElementById('offlineMeansPowerOff').checked = !!cfg.offlineMeansPowerOff;
+      const invChk = document.getElementById('chkShowSensorInvite'); if (invChk) invChk.checked = cfg.hideSensorInvite !== true;
+      togglePowerBoxes(pMode);
+    }
+    document.getElementById('settingsModal').classList.add('open');
+  }
+
+  function formatShortRegion(reg) {
+    if (!reg) return '';
+    return String(reg)
+      .replace(/Московская область/gi, 'МО')
+      .replace(/область/gi, 'обл.')
+      .replace(/район/gi, 'р-н')
+      .replace(/городской округ/gi, 'г.о.')
+      .trim();
+  }
+
+  async function resolveRegionIfMissing(placeObj) {
+    if (!placeObj || !placeObj.lat || !placeObj.lon || placeObj.region !== undefined) return;
+    if (placeObj.name && placeObj.name.indexOf('Прибрежный') >= 0) {
+      placeObj.region = 'Коломенский р-н, МО';
+      persistPlaces();
+      applyConfig();
+      return;
+    }
+    try {
+      const nomUrl = 'https://' + 'nominatim.openstreetmap.org/reverse?format=json&lat=' + placeObj.lat + '&lon=' + placeObj.lon + '&accept-language=ru';
+      const r = await fetch(nomUrl);
+      const j = await r.json();
+      if (j && j.address) {
+        const parts = [];
+        if (j.address.county && j.address.state && j.address.state.indexOf('Московск') >= 0) {
+          parts.push(j.address.county);
+        }
+        if (j.address.state) parts.push(j.address.state);
+        placeObj.region = formatShortRegion(parts.join(', '));
+      }
+    } catch (e) {}
+
+    if (!placeObj.region && placeObj.name && typeof URL_GEO !== 'undefined') {
+      try {
+        const r2 = await fetch(URL_GEO + '?name=' + encodeURIComponent(placeObj.name) + '&count=1&language=ru&format=json');
+        const j2 = await r2.json();
+        if (j2 && j2.results && j2.results[0] && j2.results[0].admin1) {
+          placeObj.region = formatShortRegion(j2.results[0].admin1);
+        }
+      } catch (e2) {}
+    }
+
+    if (placeObj.region) {
+      persistPlaces();
+      if (cfg && cfg.id === placeObj.id) applyConfig();
+    }
+  }
+
+  function selectPlace(name, lat, lon, regionText) {
+    const isKP = name.indexOf('Прибрежный') >= 0;
+    const cleanReg = formatShortRegion(regionText || (isKP ? 'Коломенский р-н, МО' : ''));
+    if (isAddingNewPlace || !cfg || !placesState.items.length) {
+      const newId = 'place_' + Date.now();
+      cfg = {
+        id: newId,
+        name: name,
+        region: cleanReg,
+        customName: '',
+        lat: lat,
+        lon: lon,
+        fishing: true,
+        fishingManualOff: false,
+        foraging: true,
+        birds: true,
+        astro: true,
+        openTerrain: isKP,
+        powerMode: 'none',
+        powerUrl: '',
+        waterMode: 'always',
+        staleMinutes: 60,
+        offlineMeansPowerOff: false
+      };
+      placesState.items.push(cfg);
+      placesState.activeId = newId;
+      isAddingNewPlace = false;
+    } else {
+      cfg.name = name;
+      cfg.region = cleanReg;
+      cfg.lat = lat;
+      cfg.lon = lon;
+      if (isKP) cfg.openTerrain = true;
+    }
+    archiveCache = {};
+    persistPlaces();
+    closeSettings();
+    applyConfig();
+    loadAllData();
+  }
+
+  function saveExtra() {
+    if (!cfg) return;
+    cfg.customName = document.getElementById('customNameInput').value.trim();
+    const rInp = document.getElementById('regionInput'); if (rInp) cfg.region = rInp.value.trim();
+    cfg.fishing = document.getElementById('chkFishing').checked;
+    cfg.fishingManualOff = !cfg.fishing;
+    cfg.foraging = document.getElementById('chkForaging').checked;
+    cfg.birds = document.getElementById('chkBirds').checked;
+    cfg.astro = document.getElementById('chkAstro').checked;
+    cfg.openTerrain = document.getElementById('chkOpenTerrain').checked;
+    cfg.powerMode = document.getElementById('powerMode').value;
+    const urlInp = document.getElementById('powerUrlInput');
+    if (urlInp) cfg.powerUrl = urlInp.value.trim();
+    const wSel = document.getElementById('waterModeSelect');
+    if (wSel) cfg.waterMode = wSel.value;
+    const staleInp = document.getElementById('staleMinutesInput');
+    if (staleInp) {
+      const n = parseInt(staleInp.value, 10);
+      cfg.staleMinutes = (!isNaN(n) && n >= 5) ? n : 60;
+    }
+    const offMeansInp = document.getElementById('offlineMeansPowerOff');
+    if (offMeansInp) cfg.offlineMeansPowerOff = offMeansInp.checked;
+    const invChk = document.getElementById('chkShowSensorInvite'); if (invChk) cfg.hideSensorInvite = !invChk.checked;
+    togglePowerBoxes(cfg.powerMode);
+    persistPlaces();
+    applyConfig();
+    if (weatherCache) {
+      renderCurrent(weatherCache);
+      renderFishing(weatherCache);
+    }
+  }
+
+  let powerTimer = null;
+
+  function parseSensorTs(tsRaw) {
+    if (!tsRaw) return null;
+    const str = String(tsRaw).trim();
+    const iso = str.includes('T') ? str : str.replace(' ', 'T');
+    const dt = new Date(iso);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function formatSensorTs(dt, rawStr) {
+    if (!dt) return rawStr ? String(rawStr) : 'время не указано';
+    const dd = String(dt.getDate()).padStart(2, '0');
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const hh = String(dt.getHours()).padStart(2, '0');
+    const min = String(dt.getMinutes()).padStart(2, '0');
+    return dd + '.' + mm + ' в ' + hh + ':' + min;
+  }
+
+  function formatDurationRu(ms) {
+    if (!ms || ms < 60000) return 'менее 1 мин';
+    const totalMin = Math.round(ms / 60000);
+    const days = Math.floor(totalMin / 1440);
+    const hours = Math.floor((totalMin % 1440) / 60);
+    const mins = totalMin % 60;
+    const parts = [];
+    if (days > 0) parts.push(days + ' дн.');
+    if (hours > 0) parts.push(hours + ' ч');
+    if (mins > 0 && days === 0) parts.push(mins + ' мин');
+    return parts.join(' ');
+  }
+
+  function extractPowerBool(rec) {
+    if (!rec || typeof rec !== 'object') return null;
+    if (typeof rec.power === 'boolean') return rec.power;
+    if (rec.power === 1 || rec.power === 0) return Boolean(rec.power);
+    if (rec.status !== undefined) {
+      const st = String(rec.status).toLowerCase();
+      if (['ok', 'on', 'true', '1'].includes(st)) return true;
+      if (['off', 'false', '0', 'error', 'alarm'].includes(st)) return false;
+    }
+    return null;
+  }
+
+  function analyzePowerHistory(records) {
+    if (!Array.isArray(records) || !records.length) {
+      return { hasHistory: false, outageCount24h: 0, unstableVoltage: false };
+    }
+    const lastRec = records[records.length - 1];
+    const lastDt = parseSensorTs(lastRec.t || lastRec.updated_at || lastRec.timestamp || lastRec.time);
+    const refNow = lastDt ? lastDt.getTime() : Date.now();
+
+    let outageCount24h = 0;
+    let inOutageBlock = false;
+    let unstableVoltage = false;
+    let prevVolt = null;
+
+    for (let i = 0; i < records.length; i++) {
+      const r = records[i];
+      const rDt = parseSensorTs(r.t || r.updated_at || r.timestamp || r.time);
+      const isRecent24h = rDt ? ((refNow - rDt.getTime()) <= 86400000) : (i >= records.length - 48);
+      const p = extractPowerBool(r);
+      if (isRecent24h) {
+        if (p === false && !inOutageBlock) {
+          outageCount24h++;
+          inOutageBlock = true;
+        } else if (p === true) {
+          inOutageBlock = false;
+        }
+        const v = r.voltage !== undefined ? Number(r.voltage) : null;
+        if (v !== null && !isNaN(v)) {
+          if (v < 195 || v > 245) unstableVoltage = true;
+          if (prevVolt !== null && Math.abs(v - prevVolt) >= 18) unstableVoltage = true;
+          prevVolt = v;
+        }
+      }
+    }
+
+    let offEndIdx = -1;
+    for (let i = records.length - 1; i >= 0; i--) {
+      if (extractPowerBool(records[i]) === false) {
+        offEndIdx = i;
+        break;
+      }
+    }
+
+    if (offEndIdx === -1) {
+      return { hasHistory: true, neverOff: true, outageCount24h: outageCount24h, unstableVoltage: unstableVoltage };
+    }
+
+    let offStartIdx = offEndIdx;
+    while (offStartIdx > 0 && extractPowerBool(records[offStartIdx - 1]) === false) {
+      offStartIdx--;
+    }
+
+    const startRec = records[offStartIdx];
+    const startTs = startRec.t || startRec.updated_at || startRec.timestamp || startRec.time;
+    const startDt = parseSensorTs(startTs);
+
+    let onRec = null;
+    for (let j = offEndIdx + 1; j < records.length; j++) {
+      if (extractPowerBool(records[j]) === true) {
+        onRec = records[j];
+        break;
+      }
+    }
+
+    const isOngoing = (offEndIdx === records.length - 1) && !onRec;
+    let endDt = null;
+    let endTs = null;
+    if (onRec) {
+      endTs = onRec.t || onRec.updated_at || onRec.timestamp || onRec.time;
+      endDt = parseSensorTs(endTs);
+    } else if (isOngoing) {
+      endDt = new Date();
+    }
+
+    const durationMs = (startDt && endDt) ? Math.max(0, endDt.getTime() - startDt.getTime()) : null;
+
+    return {
+      hasHistory: true,
+      neverOff: false,
+      isOngoing: isOngoing,
+      offStr: formatSensorTs(startDt, startTs),
+      onStr: onRec ? formatSensorTs(endDt, endTs) : null,
+      durationStr: durationMs !== null ? formatDurationRu(durationMs) : null,
+      outageCount24h: outageCount24h,
+      unstableVoltage: unstableVoltage
+    };
+  }
+
+  function normalizeTelemetry(raw) {
+    let records = [];
+    let item = raw;
+    if (Array.isArray(raw)) {
+      if (!raw.length) return null;
+      records = raw;
+      item = raw[raw.length - 1];
+    } else if (raw && Array.isArray(raw.history) && raw.history.length) {
+      records = raw.history;
+      item = raw.history[raw.history.length - 1];
+    }
+    if (!item || typeof item !== 'object') return null;
+
+    const tsRaw = item.t || item.updated_at || item.timestamp || item.time || null;
+    const dt = parseSensorTs(tsRaw);
+    const ageMin = dt ? Math.round((Date.now() - dt.getTime()) / 60000) : null;
+    const power = extractPowerBool(item);
+    const leak = item.leak === true || item.leak === 1 || String(item.leak).toLowerCase() === 'true';
+
+    return {
+      source: item.source || item.name || '',
+      dt: dt,
+      tsRaw: tsRaw,
+      ageMin: ageMin,
+      power: power,
+      powerHistory: analyzePowerHistory(records),
+      voltage: item.voltage !== undefined ? item.voltage : null,
+      leak: leak,
+      waterPressure: item.water_pressure !== undefined ? item.water_pressure : (item.waterPressure !== undefined ? item.waterPressure : null),
+      temp: item.temp !== undefined ? item.temp : (item.temperature !== undefined ? item.temperature : null),
+      homeTemp: item.home_temp !== undefined ? item.home_temp : (item.indoor_temp !== undefined ? item.indoor_temp : null),
+      homeHum: item.home_hum !== undefined ? item.home_hum : (item.indoor_hum !== undefined ? item.indoor_hum : null),
+      hum: item.hum !== undefined ? item.hum : (item.humidity !== undefined ? item.humidity : null),
+      press: item.press !== undefined ? item.press : (item.pressure !== undefined ? item.pressure : null),
+      bat: item.bat !== undefined ? item.bat : (item.battery !== undefined ? item.battery : null),
+      co2: item.co2 !== undefined ? item.co2 : null,
+      smoke: item.smoke === true || item.smoke === 1 || String(item.smoke).toLowerCase() === 'true',
+      coAlarm: item.co === true || item.co_alarm === true || item.co === 1 || String(item.co).toLowerCase() === 'true',
+      doorOpen: item.door_open !== undefined ? Boolean(item.door_open) : (item.doorOpen !== undefined ? Boolean(item.doorOpen) : null),
+      wellTemp: item.well_temp !== undefined ? item.well_temp : (item.cellar_temp !== undefined ? item.cellar_temp : null),
+      sensors: Array.isArray(item.sensors) ? item.sensors : []
+    };
+  }
+
+  function getAmbientPressureMm(tel) {
+    if (tel && tel.press !== null && tel.press !== undefined && !isNaN(Number(tel.press))) {
+      return Number(tel.press);
+    }
+    if (weatherCache && weatherCache.current && weatherCache.current.surface_pressure) {
+      return Math.round(weatherCache.current.surface_pressure * 0.750062);
+    }
+    return null;
+  }
+
+  function evaluateIndoorTemp(tVal, pressMm) {
+    const sign = tVal > 0 ? '+' : '';
+    const valStr = sign + tVal.toFixed(1) + '°C';
+    const highPress = pressMm !== null && pressMm >= 756;
+
+    if (tVal < 4) {
+      return {
+        status: 'err',
+        value: valStr + ' • Холодно!',
+        sub: 'Опасность замерзания труб! Срочно проверьте отопление и котёл.',
+        alertText: '🥶 В доме ' + valStr + ' (ниже +4°C)! Есть риск разморозки водопровода — проверьте обогрев.'
+      };
+    }
+    if (tVal < 8) {
+      return {
+        status: 'warn',
+        value: valStr + ' • Прохладно',
+        sub: 'Низкая температура для дома — проверьте работу обогревателей.'
+      };
+    }
+    if (tVal < 18) {
+      return {
+        status: 'ok',
+        value: valStr + ' • Эконом-режим',
+        sub: 'Режим поддержания тепла в доме (норма).'
+      };
+    }
+    if (tVal < 26) {
+      return {
+        status: 'ok',
+        value: valStr,
+        sub: 'Комфортный микроклимат для отдыха и сна.'
+      };
+    }
+    if (tVal < 29) {
+      let advice = 'В доме жарко: проветрите комнаты, закройте шторы и пейте больше воды.';
+      if (highPress) {
+        advice += ' Высокое давление (' + Math.round(pressMm) + ' мм) усиливает нагрузку на сердце — берегите себя и включите кондиционер.';
+      } else {
+        advice += ' Рекомендуется включить кондиционер или вентилятор.';
+      }
+      return { status: 'warn', value: valStr + ' • Жарко', sub: advice };
+    }
+    let hotAdvice = 'Опасно для здоровья и сердца! Включите кондиционер или перейдите в прохладное место, пейте воду.';
+    if (highPress) {
+      hotAdvice += ' На фоне высокого давления (' + Math.round(pressMm) + ' мм) избегайте любых нагрузок!';
+    }
+    return {
+      status: 'err',
+      value: valStr + ' • Очень жарко!',
+      sub: hotAdvice,
+      alertText: '🥵 В доме очень жарко (' + valStr + ')! Включите кондиционер, пейте больше воды и берегите здоровье.'
+    };
+  }
+
+  function evaluateOutdoorTemp(tVal, pressMm) {
+    const sign = tVal > 0 ? '+' : '';
+    const valStr = sign + tVal.toFixed(1) + '°C';
+    const highPress = pressMm !== null && pressMm >= 756;
+
+    let forecastPart = '';
+    if (window._todayFactNow !== undefined && !isNaN(Number(window._todayFactNow))) {
+      const diff = (tVal - Number(window._todayFactNow)).toFixed(1);
+      const dSign = Number(diff) > 0 ? '+' : '';
+      forecastPart = 'Прогноз: ' + Math.round(window._todayFactNow) + '°C (' + dSign + diff + '°). ';
+    }
+
+    if (tVal <= -27) {
+      return {
+        status: 'err',
+        value: valStr + ' • Лютый мороз',
+        sub: forecastPart + 'Опасно переохлаждением! Оставайтесь в тепле и следите за отоплением.'
+      };
+    }
+    if (tVal <= -20) {
+      let sub = forecastPart + 'Сильный мороз: одевайтесь теплее, сократите время на улице.';
+      if (highPress) sub += ' При высоком давлении возможны спазмы сосудов — не выходите резко на холод.';
+      return { status: 'warn', value: valStr + ' • Сильный мороз', sub: sub };
+    }
+    if (tVal >= 31) {
+      let sub = forecastPart + 'Сильная жара! Не работайте на солнце, уйдите в прохладный дом с кондиционером и пейте воду.';
+      if (highPress) sub += ' Высокое давление (' + Math.round(pressMm) + ' мм) — повышенный риск для гипертоников!';
+      return { status: 'err', value: valStr + ' • Сильная жара!', sub: sub };
+    }
+    if (tVal >= 28) {
+      let sub = forecastPart + 'Жарко: работайте в саду только утром или вечером, надевайте головной убор.';
+      if (highPress) sub += ' При высоком давлении берегите сердце.';
+      return { status: 'warn', value: valStr + ' • Жарко', sub: sub };
+    }
+    return {
+      status: 'ok',
+      value: valStr,
+      sub: forecastPart ? forecastPart.trim() : 'Показания с участка'
+    };
+  }
+
+  function evaluateWaterTile(wp, waterMode) {
+    const mode = waterMode || (cfg && cfg.waterMode) || 'always';
+    if (mode === 'winter_off') {
+      if (wp <= 0.3) {
+        return { status: 'ok', value: 'Слит на зиму (норма)', sub: 'Водопровод законсервирован, давление 0 бар.' };
+      }
+      return {
+        status: 'warn',
+        value: wp.toFixed(1) + ' бар • Внимание!',
+        sub: 'В законсервированной на зиму трубе появилось давление — проверьте краны и насос!'
+      };
+    }
+    if (mode === 'schedule') {
+      if (wp <= 0.4) {
+        return {
+          status: 'ok',
+          value: 'Ожидание подачи',
+          sub: 'Подача воды по расписанию: сейчас труба пуста, как дадут — сообщим.'
+        };
+      }
+      return {
+        status: 'ok',
+        value: '🟢 ВОДУ ДАЛИ! (' + wp.toFixed(1) + ' бар)',
+        sub: 'Подача воды идёт — можно поливать огород и наполнять ёмкости!'
+      };
+    }
+    if (wp <= 0.5) {
+      return {
+        status: 'err',
+        value: wp.toFixed(1) + ' бар • НЕТ ДАВЛЕНИЯ!',
+        sub: 'Аварийное падение давления! Проверьте насос, реле или возможный прорыв.',
+        alertText: '🚰 В водопроводе пропало давление (' + wp.toFixed(1) + ' бар)! Проверьте насос и трубы.'
+      };
+    }
+    if (wp < 1.5) {
+      return {
+        status: 'warn',
+        value: wp.toFixed(1) + ' бар • Пониженное',
+        sub: 'Норма 1.5–4.5 бар. Проверьте фильтр грубой очистки или давление в гидробаке.'
+      };
+    }
+    if (wp > 4.5) {
+      return {
+        status: 'warn',
+        value: wp.toFixed(1) + ' бар • Повышенное',
+        sub: 'Выше нормы (1.5–4.5 бар). Проверьте редуктор давления и расширительный бак.'
+      };
+    }
+    return {
+      status: 'ok',
+      value: wp.toFixed(1) + ' бар • Норма',
+      sub: 'Давление стабильное (1.5–4.5 бар).'
+    };
+  }
+
+  function buildPowerTile(tel, isStale, staleLimit) {
+    const hist = tel.powerHistory || {};
+    const vStr = (tel.voltage !== null && tel.voltage !== undefined && !isNaN(Number(tel.voltage)))
+      ? ' (' + Math.round(Number(tel.voltage)) + ' В)'
+      : '';
+
+    if (tel.power === false) {
+      let sub = 'Электричество отключено! Проверьте отопление, котёл и насосы.';
+      if (hist.offStr) {
+        sub = 'Отключилось: ' + hist.offStr + (hist.durationStr ? ' (нет уже ' + hist.durationStr + ')' : '') + '.';
+      }
+      return { wide: true, status: 'err', label: '⚡ Электричество 220 В', value: 'ОТКЛЮЧЕНО!', sub: sub };
+    }
+
+    if (isStale) {
+      if (cfg && cfg.offlineMeansPowerOff) {
+        return {
+          wide: true, status: 'err', label: '⚡ Электричество 220 В',
+          value: 'НЕТ СИГНАЛА (возможно отключено)',
+          sub: 'Датчик не выходит на связь ' + tel.ageMin + ' мин (порог ' + staleLimit + ' мин).'
+        };
+      }
+      return {
+        wide: true, status: 'warn', label: '⚡ Электричество 220 В',
+        value: 'Нет связи с датчиком',
+        sub: 'Последний раз сеть была в норме ' + formatSensorTs(tel.dt, tel.tsRaw) + '. Возможно, перезагрузился роутер.'
+      };
+    }
+
+    let status = 'ok';
+    let val = 'Есть' + vStr;
+    const notes = [];
+
+    if (hist.unstableVoltage || (tel.voltage !== null && (Number(tel.voltage) < 195 || Number(tel.voltage) > 245))) {
+      status = 'warn';
+      val = 'Есть' + vStr + ' • Скачки напряжения!';
+      notes.push('⚠️ Зафиксированы перепады напряжения — проверьте стабилизатор и защиту холодильника/котла.');
+    } else if (hist.outageCount24h >= 2) {
+      status = 'warn';
+      val = 'Есть' + vStr + ' • Сеть нестабильна';
+      notes.push('⚠️ За сутки было ' + hist.outageCount24h + ' отключения — возможны скачки при включении.');
+    }
+
+    if (hist.hasHistory) {
+      if (hist.neverOff) {
+        notes.push('Отключений за период наблюдений не было.');
+      } else if (hist.offStr && hist.onStr) {
+        notes.push('Последнее отключение: ' + hist.offStr + ' → включилось ' + hist.onStr + (hist.durationStr ? ' (не было ' + hist.durationStr + ')' : '') + '.');
+      } else if (hist.offStr) {
+        notes.push('Последнее отключение зафиксировано: ' + hist.offStr + '.');
+      }
+    } else {
+      notes.push('Отключений не зафиксировано.');
+    }
+
+    return { wide: true, status: status, label: '⚡ Электричество 220 В', value: val, sub: notes.join(' ') };
+  }
+
+  function buildTelemetryTiles(tel, isStale, staleLimit) {
+    const tiles = [];
+    const extraAlerts = [];
+    const pressMm = getAmbientPressureMm(tel);
+
+    if (tel.power !== null || tel.voltage !== null) {
+      tiles.push(buildPowerTile(tel, isStale, staleLimit));
+    }
+
+    if (tel.temp !== null && tel.temp !== undefined && !isNaN(Number(tel.temp))) {
+      const outEval = evaluateOutdoorTemp(Number(tel.temp), pressMm);
+      tiles.push({ status: outEval.status, label: '🌡 Улица (датчик)', value: outEval.value, sub: outEval.sub });
+    }
+
+    if (tel.homeTemp !== null && tel.homeTemp !== undefined && !isNaN(Number(tel.homeTemp))) {
+      const inEval = evaluateIndoorTemp(Number(tel.homeTemp), pressMm);
+      if (inEval.alertText) extraAlerts.push(inEval.alertText);
+      const humNote = (tel.homeHum !== null && tel.homeHum !== undefined) ? (' Влажность в доме: ' + Math.round(Number(tel.homeHum)) + '%.') : '';
+      tiles.push({ status: inEval.status, label: '🏡 Дом (внутри)', value: inEval.value, sub: inEval.sub + humNote });
+    }
+
+    if (tel.hum !== null && tel.hum !== undefined && !isNaN(Number(tel.hum))) {
+      const h = Math.round(Number(tel.hum));
+      tiles.push({
+        status: 'ok',
+        label: '💧 Влажность сейчас',
+        value: h + '%',
+        sub: h > 85 ? 'Высокая влажность воздуха' : (h < 30 ? 'Сухой воздух' : 'Показания датчика')
+      });
+    }
+
+    if (tel.press !== null && tel.press !== undefined && !isNaN(Number(tel.press))) {
+      const p = Math.round(Number(tel.press));
+      const pWarn = p >= 758 || p <= 734;
+      tiles.push({
+        status: pWarn ? 'warn' : 'ok',
+        label: '🧭 Давление сейчас',
+        value: p + ' мм',
+        sub: p >= 758 ? 'Повышенное давление — берегите себя и близких' : (p <= 734 ? 'Пониженное давление — возможна сонливость' : 'Барометр на участке')
+      });
+    }
+
+    if (tel.bat !== null && tel.bat !== undefined && !isNaN(Number(tel.bat))) {
+      const b = Math.round(Number(tel.bat));
+      tiles.push({
+        status: b <= 20 ? 'warn' : 'ok',
+        label: (b <= 20 ? '🪫' : '🔋') + ' Батарея датчика',
+        value: b + '%',
+        sub: b <= 20 ? 'Низкий заряд! Пора заменить батарейку.' : 'Заряд достаточный'
+      });
+    }
+
+    if (tel.waterPressure !== null && tel.waterPressure !== undefined && !isNaN(Number(tel.waterPressure))) {
+      const wEval = evaluateWaterTile(Number(tel.waterPressure), cfg ? cfg.waterMode : 'always');
+      if (wEval.alertText) extraAlerts.push(wEval.alertText);
+      tiles.push({ status: wEval.status, label: '🚰 Водопровод', value: wEval.value, sub: wEval.sub });
+    }
+
+    if (tel.leak || tel.waterPressure !== null) {
+      tiles.push({
+        status: tel.leak ? 'err' : 'ok',
+        label: '💦 Датчик протечки',
+        value: tel.leak ? 'ТРЕВОГА!' : 'Сухо',
+        sub: tel.leak ? 'Обнаружена вода — срочно перекройте кран!' : 'Пол под контролем'
+      });
+    }
+
+    if (tel.smoke || tel.coAlarm) {
+      extraAlerts.push('🚨 ОПАСНОСТЬ: Сработал датчик дыма или угарного газа! Срочно откройте окна, выйдите на свежий воздух и проверьте печь/камин!');
+      tiles.push({
+        status: 'err',
+        label: '🔥 Дым / угарный газ',
+        value: 'ТРЕВОГА!',
+        sub: 'Обнаружено задымление или CO — срочно проветрите дом и проверьте печь!'
+      });
+    }
+
+    if (tel.co2 !== null && tel.co2 !== undefined && !isNaN(Number(tel.co2))) {
+      const cVal = Math.round(Number(tel.co2));
+      let cSt = 'ok';
+      let cValTxt = cVal + ' ppm • Свежо';
+      let cSub = 'Чистый воздух, комфортно для сна и отдыха.';
+      if (cVal > 1200) {
+        cSt = 'err';
+        cValTxt = cVal + ' ppm • Душно!';
+        cSub = 'Высокий уровень CO₂ — срочно проветрите комнату, возможна головная боль и усталость.';
+      } else if (cVal >= 800) {
+        cSt = 'warn';
+        cValTxt = cVal + ' ppm • Становится душно';
+        cSub = 'Пора приоткрыть форточку или включить приточную вентиляцию.';
+      }
+      tiles.push({ status: cSt, label: '💨 Углекислый газ (CO₂)', value: cValTxt, sub: cSub });
+    }
+
+    if (tel.wellTemp !== null && tel.wellTemp !== undefined && !isNaN(Number(tel.wellTemp))) {
+      const wt = Number(tel.wellTemp);
+      const wSign = wt > 0 ? '+' : '';
+      const wSt = wt < 1 ? 'err' : (wt < 3 ? 'warn' : 'ok');
+      const wSub = wt < 1 ? 'Опасность перемерзания ввода воды! Включите греющий кабель.' : (wt < 3 ? 'Близко к нулю — проверьте утепление кессона/погреба.' : 'Температура в норме, ввод воды защищён.');
+      tiles.push({ status: wSt, label: '🧊 Кессон / погреб', value: wSign + wt.toFixed(1) + '°C', sub: wSub });
+    }
+
+    if (tel.doorOpen !== null && tel.doorOpen !== undefined) {
+      tiles.push({
+        status: tel.doorOpen ? 'warn' : 'ok',
+        label: '🚪 Дверь / охрана',
+        value: tel.doorOpen ? 'Открыта' : 'Закрыта',
+        sub: tel.doorOpen ? 'Зафиксировано открытие двери на участке.' : 'Периметр дома закрыт.'
+      });
+    }
+
+    if (tel.sensors && tel.sensors.length) {
+      tel.sensors.forEach(function(s) {
+        const sName = String(s.name || 'Датчик');
+        const lowName = sName.toLowerCase();
+        if ((lowName.includes('дом') || lowName.includes('комнат') || lowName.includes('спальн')) && s.temp !== undefined && s.temp !== null) {
+          const inEv = evaluateIndoorTemp(Number(s.temp), pressMm);
+          if (inEv.alertText) extraAlerts.push(inEv.alertText);
+          const hPart = (s.hum !== undefined && s.hum !== null) ? (' Влажность: ' + Math.round(Number(s.hum)) + '%.') : '';
+          tiles.push({ status: inEv.status, label: '🏡 ' + sName, value: inEv.value, sub: inEv.sub + hPart });
+          return;
+        }
+        if (lowName.includes('погреб') && s.temp !== undefined && s.temp !== null) {
+          const pt = Number(s.temp);
+          const pSt = pt < 1 ? 'err' : (pt > 9 ? 'warn' : 'ok');
+          const pSub = pt < 1 ? 'Риск подмерзания запасов!' : (pt > 9 ? 'Тепло для погреба — проверьте вентиляцию.' : 'Оптимально для хранения (+2…+7°C).');
+          tiles.push({ status: pSt, label: '🥔 ' + sName, value: (pt > 0 ? '+' : '') + pt.toFixed(1) + '°C', sub: pSub });
+          return;
+        }
+        if (s.soil_moisture !== undefined && s.soil_moisture !== null) {
+          const sm = Math.round(Number(s.soil_moisture));
+          const smSt = sm < 30 ? 'warn' : (sm > 85 ? 'warn' : 'ok');
+          const smSub = sm < 30 ? 'Почва сухая — пора полить растения.' : (sm > 85 ? 'Переувлажнение почвы — сократите полив.' : 'Влажность почвы в норме (40–75%).');
+          tiles.push({ status: smSt, label: '🌱 ' + sName, value: 'Почва ' + sm + '%', sub: smSub });
+          return;
+        }
+        const parts = [];
+        if (s.temp !== undefined && s.temp !== null) parts.push((Number(s.temp) > 0 ? '+' : '') + Number(s.temp).toFixed(1) + '°C');
+        if (s.hum !== undefined && s.hum !== null) parts.push(Math.round(Number(s.hum)) + '%');
+        if (parts.length) {
+          tiles.push({ status: 'ok', label: '📡 ' + sName, value: parts.join(' • '), sub: s.note || 'Показания в норме' });
+        }
+      });
+    }
+
+    return { tiles: tiles, extraAlerts: extraAlerts };
+  }
+
+  function dismissSmartHomeInvite() {
+    if (!cfg) return;
+    cfg.hideSensorInvite = true;
+    persistPlaces();
+    const inv = document.getElementById('smartHomeInvite');
+    if (inv) inv.style.display = 'none';
+  }
+
+  function openSensorsSetup() {
+    openSettings();
+    setTimeout(function() {
+      const sel = document.getElementById('powerMode');
+      if (sel) sel.focus();
+    }, 100);
+  }
+
+  function openSensorsGuide() {
+    const m = document.getElementById('sensorsGuideModal');
+    if (m) m.classList.add('open');
+  }
+
+  function closeSensorsGuide() {
+    const m = document.getElementById('sensorsGuideModal');
+    if (m) m.classList.remove('open');
+  }
+
+  function renderSmartHomeUI(st) {
+    const badge = document.getElementById('badge220');
+    const sec = document.getElementById('smartHomeSection');
+    const inv = document.getElementById('smartHomeInvite');
+    const titleEl = document.getElementById('shTitle');
+    const metaEl = document.getElementById('shMeta');
+    const pillEl = document.getElementById('shStatusPill');
+    const gridEl = document.getElementById('shGrid');
+    const alertEl = document.getElementById('sensorAlertBanner');
+
+    if (!st || st.hidden) {
+      badge.style.display = 'none';
+      sec.style.display = 'none';
+      alertEl.classList.remove('show');
+      if (inv) inv.style.display = (cfg && cfg.hideSensorInvite) ? 'none' : 'block';
+      return;
+    }
+
+    if (inv) inv.style.display = 'none';
+    sec.style.display = 'block';
+    titleEl.textContent = st.title || '🏠 Мои датчики';
+    metaEl.textContent = st.meta || '';
+
+    if (st.kind === 'power_off') {
+      badge.style.display = 'inline-block';
+      badge.className = 'badge-220 off';
+      badge.textContent = '⚡ НЕТ 220 В';
+      pillEl.className = 'sh-pill err';
+      pillEl.textContent = '🔴 Авария 220 В';
+    } else if (st.kind === 'offline') {
+      badge.style.display = 'none';
+      pillEl.className = 'sh-pill warn';
+      pillEl.textContent = '🟡 Нет связи';
+    } else if (st.kind === 'waiting') {
+      badge.style.display = 'none';
+      pillEl.className = 'sh-pill warn';
+      pillEl.textContent = '🟡 Ждёт ссылку в ⚙️';
+    } else {
+      badge.style.display = 'none';
+      pillEl.className = 'sh-pill ok';
+      pillEl.textContent = '🟢 На связи';
+    }
+
+    const isDemo = cfg && String(cfg.powerMode || '').startsWith('demo_');
+    const demoBannerEl = document.getElementById('shDemoBanner');
+    if (demoBannerEl) demoBannerEl.style.display = isDemo ? 'block' : 'none';
+
+    const alerts = [];
+    if (st.kind === 'power_off') alerts.push('⚡ ВНИМАНИЕ: Отключено электричество 220 В на участке! Проверьте отопление и насосы.');
+    if (st.leak) alerts.push('💧 ТРЕВОГА: Сработал датчик протечки воды! Перекройте водоснабжение.');
+    if (st.extraAlerts && st.extraAlerts.length) {
+      st.extraAlerts.forEach(function(a) { alerts.push(a); });
+    }
+    if (alerts.length) {
+
+      alertEl.classList.add('show');
+    } else {
+      alertEl.classList.remove('show');
+    }
+
+    const tiles = st.tiles || [];
+    if (!tiles.length) {
+      gridEl.innerHTML = '<div class="sh-tile wide"><div class="sh-tile-lbl">Статус подключения</div><div class="sh-tile-val" style="font-size:14.5px;">' + (st.emptyNote || 'Ожидание показаний с датчиков') + '</div></div>';
+      return;
+    }
+
+    gridEl.innerHTML = tiles.map(function(t) {
+      const cls = 'sh-tile' + (t.wide ? ' wide' : '') + (t.status ? ' ' + t.status : '');
+      return '<div class="' + cls + '">' +
+        '<div class="sh-tile-lbl">' + t.label + '</div>' +
+        '<div class="sh-tile-val">' + t.value + '</div>' +
+        (t.sub ? '<div class="sh-tile-sub">' + t.sub + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function initPowerMonitor() {
+    if (powerTimer) clearInterval(powerTimer);
+    const mode = cfg.powerMode || 'none';
+
+    if (mode === 'none') {
+      renderSmartHomeUI({ hidden: true });
+      return;
+    }
+
+    if (mode === 'demo_on') {
+      renderSmartHomeUI({
+        title: '🏠 Мои датчики (Демо-режим)',
+        meta: 'Обновлено только что • Все системы в норме',
+        kind: 'ok',
+        leak: false,
+        tiles: [
+          { wide: true, status: 'ok', label: '⚡ Электричество 220 В', value: 'Есть (228 В)', sub: 'Последнее отключение: 12.12 в 02:10 → включилось 12.12 в 05:45 (не было 3 ч 35 мин).' },
+          { status: 'ok', label: '🌡 Улица (датчик)', value: '-5.9°C', sub: 'Показания с участка' },
+          { status: 'ok', label: '🏡 Дом (внутри)', value: '+21.5°C', sub: 'Комфортный микроклимат. Влажность: 42%.' },
+          { status: 'ok', label: '🚰 Водопровод', value: '2.8 бар • Норма', sub: 'Давление стабильное (1.5–4.5 бар).' },
+          { status: 'ok', label: '💦 Датчик протечки', value: 'Сухо', sub: 'Пол под контролем' }
+        ]
+      });
+      return;
+    }
+
+    if (mode === 'demo_off') {
+      renderSmartHomeUI({
+        title: '🏠 Мои датчики (Демо аварии 220 В)',
+        meta: 'Сигнал от резервного датчика на АКБ • 1 мин назад',
+        kind: 'power_off',
+        leak: false,
+        tiles: [
+          { wide: true, status: 'err', label: '⚡ Электричество 220 В', value: 'ОТКЛЮЧЕНО!', sub: 'Отключилось: 17.12 в 18:10 (нет уже 47 мин). Проверьте отопление и насосы.' },
+          { status: 'ok', label: '🏡 Дом (внутри)', value: '+18.2°C • Эконом-режим', sub: 'Температура постепенно снижается.' },
+          { status: 'ok', label: '🔋 Батарея датчика', value: '92%', sub: 'Связь по резервному питанию' }
+        ]
+      });
+      return;
+    }
+
+    if (mode === 'demo_heat') {
+      const heatEval = evaluateIndoorTemp(29.4, 761);
+      renderSmartHomeUI({
+        title: '🏠 Мои датчики (Демо: летняя жара)',
+        meta: 'Обновлено только что • Внимание к здоровью!',
+        kind: 'ok',
+        leak: false,
+        extraAlerts: heatEval.alertText ? [heatEval.alertText] : [],
+        tiles: [
+          { wide: true, status: 'ok', label: '⚡ Электричество 220 В', value: 'Есть (226 В)', sub: 'Отключений за период наблюдений не было.' },
+          { status: 'err', label: '🏡 Дом (внутри)', value: heatEval.value, sub: heatEval.sub },
+          { status: 'warn', label: '🌡 Улица (датчик)', value: '+30.2°C • Жарко', sub: 'Работайте в саду только утром или вечером, надевайте головной убор.' },
+          { status: 'warn', label: '🧭 Давление сейчас', value: '761 мм', sub: 'Повышенное давление — берегите себя и близких' }
+        ]
+      });
+      return;
+    }
+
+    if (mode === 'demo_cold') {
+      renderSmartHomeUI({
+        title: '🏠 Мои датчики (Демо: холод и скачки)',
+        meta: 'Обновлено 2 мин назад • Требуется проверка',
+        kind: 'ok',
+        leak: false,
+        tiles: [
+          { wide: true, status: 'warn', label: '⚡ Электричество 220 В', value: 'Есть (186 В) • Скачки напряжения!', sub: '⚠️ За сутки было 3 отключения и перепады напряжения — проверьте стабилизатор.' },
+          { status: 'warn', label: '🏡 Дом (внутри)', value: '+5.2°C • Прохладно', sub: 'Низкая температура для дома — проверьте работу обогревателей.' },
+          { status: 'ok', label: '🚰 Водопровод', value: '2.4 бар • Норма', sub: 'Давление в системе стабильное.' }
+        ]
+      });
+      return;
+    }
+
+    if (mode === 'demo_water_sched') {
+      const wSched = evaluateWaterTile(2.2, 'schedule');
+      renderSmartHomeUI({
+        title: '🏠 Мои датчики (Демо: полив по расписанию)',
+        meta: 'Обновлено только что • Режим подачи по графику',
+        kind: 'ok',
+        leak: false,
+        tiles: [
+          { status: wSched.status, label: '🚰 Водопровод (полив)', value: wSched.value, sub: wSched.sub },
+          { status: 'ok', label: '🌡 Улица (датчик)', value: '+23.4°C', sub: 'Комфортная погода для полива' }
+        ]
+      });
+      return;
+    }
+
+    if (mode === 'demo_leak') {
+      renderSmartHomeUI({
+        title: '🏠 Мои датчики (Демо протечки)',
+        meta: 'Обновлено только что • Внимание!',
+        kind: 'ok',
+        leak: true,
+        tiles: [
+          { status: 'err', label: '💦 Датчик протечки', value: 'ТРЕВОГА!', sub: 'Обнаружена вода — срочно перекройте кран!' },
+          { status: 'ok', label: '⚡ Электричество 220 В', value: 'Есть (228 В)', sub: 'Отключений не зафиксировано.' },
+          { status: 'ok', label: '🏡 Дом (внутри)', value: '+21.0°C', sub: 'Комфортный микроклимат' }
+        ]
+      });
+      return;
+    }
+
+    if (mode === 'demo_safety') {
+      renderSmartHomeUI({
+        title: '🏠 Мои датчики (Демо: камин и безопасность)',
+        meta: 'Обновлено только что • Рекомендация проветрить дом',
+        kind: 'ok',
+        leak: false,
+        tiles: [
+          { status: 'warn', label: '💨 Углекислый газ (CO₂)', value: '1080 ppm • Становится душно', sub: 'Пора приоткрыть форточку или включить приточную вентиляцию.' },
+          { status: 'ok', label: '🔥 Дым / угарный газ', value: 'Чисто • Норма', sub: 'Задымления и угарного газа у печи/камина нет.' },
+          { status: 'ok', label: '🧊 Кессон скважины', value: '+3.8°C', sub: 'Температура в норме, ввод воды защищён.' },
+          { status: 'ok', label: '🚪 Дверь / охрана', value: 'Закрыта', sub: 'Периметр дома закрыт.' }
+        ]
+      });
+      return;
+    }
+
+    if (mode === 'demo_offline') {
+      renderSmartHomeUI({
+        title: '🏠 Мои датчики (Демо потери связи)',
+        meta: 'Последний сигнал был 2 ч 15 мин назад',
+        kind: 'offline',
+        leak: false,
+        tiles: [
+          { wide: true, status: 'warn', label: '⚡ Электричество 220 В', value: 'Нет связи с датчиком', sub: 'Последний раз сеть была в норме сегодня в 16:40. Возможно, перезагрузился роутер.' },
+          { status: 'ok', label: '🌡 Последняя темп.', value: '-6.2°C', sub: 'На момент последнего сеанса' }
+        ]
+      });
+      return;
+    }
+
+    const url = (cfg.powerUrl || '').trim();
+    const modeTitle = mode === 'community' ? '🏘 Датчики посёлка / СНТ' : '🏠 Мои датчики';
+
+    if (!url) {
+      renderSmartHomeUI({
+        title: modeTitle,
+        meta: 'Откройте настройки ⚙️ и укажите ссылку на данные датчика',
+        kind: 'waiting',
+        tiles: []
+      });
+      return;
+    }
+
+    const checkJson = async function() {
+      try {
+        const controller = new AbortController();
+        const tId = setTimeout(function() { controller.abort(); }, 10000);
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(url + sep + '_t=' + Date.now(), { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(tId);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const raw = await res.json();
+        const tel = normalizeTelemetry(raw);
+        if (!tel) throw new Error('Нет данных');
+
+        const staleLimit = Math.max(5, Number(cfg.staleMinutes) || 60);
+        const isStale = tel.ageMin !== null && tel.ageMin > staleLimit;
+        const formattedTime = formatSensorTs(tel.dt, tel.tsRaw);
+
+        let kind = 'ok';
+        let metaText = 'Обновлено: ' + formattedTime;
+        if (tel.source) metaText = tel.source + ' • ' + metaText;
+
+        if (tel.power === false) {
+          kind = 'power_off';
+          metaText += ' • Отключено 220 В!';
+        } else if (isStale) {
+          if (cfg.offlineMeansPowerOff) {
+            kind = 'power_off';
+            metaText += ' • Нет сигнала ' + tel.ageMin + ' мин';
+          } else {
+            kind = 'offline';
+            metaText += ' • Нет связи ' + tel.ageMin + ' мин (возможно, роутер)';
+          }
+        }
+
+        const built = buildTelemetryTiles(tel, isStale, staleLimit);
+
+        renderSmartHomeUI({
+          title: modeTitle,
+          meta: metaText,
+          kind: kind,
+          leak: tel.leak,
+          extraAlerts: built.extraAlerts,
+          tiles: built.tiles
+        });
+      } catch (err) {
+        renderSmartHomeUI({
+          title: modeTitle,
+          meta: 'Не удалось получить данные датчика (проверьте интернет или ссылку в ⚙️)',
+          kind: cfg.offlineMeansPowerOff ? 'power_off' : 'offline',
+          tiles: []
+        });
+      }
+    };
+
+    checkJson();
+    powerTimer = setInterval(checkJson, 120000);
+  }
+  function applyConfig() {
+    renderPlacesBar();
+    document.getElementById('placeName').textContent = cfg.customName || cfg.name;
+    const regEl = document.getElementById('placeRegion');
+    if (regEl) {
+      if (cfg.region && cfg.region.trim()) {
+        regEl.textContent = cfg.region.trim();
+        regEl.style.display = 'block';
+      } else {
+        regEl.style.display = 'none';
+      }
+    }
+    if (cfg.region === undefined) resolveRegionIfMissing(cfg);
+    const mc = document.getElementById('modalCoordsInfo'); if (mc && cfg.lat && cfg.lon) mc.textContent = '📍 Координаты участка: ' + cfg.lat.toFixed(4) + ', ' + cfg.lon.toFixed(4);
+    if (!cfg.fishingManualOff && cfg.fishing === undefined) cfg.fishing = true;
+    document.getElementById('fishingSection').style.display = (cfg.fishing !== false) ? 'block' : 'none';
+    document.getElementById('foragingSection').style.display = (cfg.foraging !== false) ? 'block' : 'none';
+    document.getElementById('birdsSection').style.display = (cfg.birds !== false) ? 'block' : 'none';
+    document.getElementById('astroSection').style.display = (cfg.astro !== false) ? 'block' : 'none';
+
+    initPowerMonitor();
+  }
+
+  async function loadAllData() {
+    const params = 'latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure&hourly=temperature_2m,surface_pressure,shortwave_radiation,soil_temperature_0_to_7cm,soil_moisture_0_to_7cm,snow_depth,precipitation,wind_gusts_10m,cape,cloud_cover,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,shortwave_radiation_sum,daylight_duration,sunrise,sunset&past_days=14&forecast_days=10&timezone=auto';
+    try {
+      const res = await fetch(URL_FORECAST + '?' + params);
+      const json = await res.json();
+      if (json.error) {
+        document.getElementById('tempMMM').textContent = 'API: ' + (json.reason || 'ошибка параметров');
+        return;
+      }
+      weatherCache = json;
+      const steps = [
+        function() { renderCurrent(weatherCache); },
+        function() { loadClimateRecords(); },
+        function() { loadForecastAccuracy(); },
+        function() { loadAirQuality(); },
+        function() { updateChartView(); },
+        function() { renderGarden(weatherCache); },
+        function() { renderForaging(weatherCache); },
+        function() { renderFishing(weatherCache); },
+        function() { renderForecast(weatherCache); },
+        function() { loadBirds(); }
+      ];
+      steps.forEach(function(fn) {
+        try { fn(); } catch (err) { console.error(err); }
+      });
+    } catch (e) {
+      document.getElementById('tempMMM').textContent = 'Ошибка сети: ' + e.message;
+    }
+  }
+  function windDirWords(deg) {
+    const dirs = ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'];
+    return dirs[Math.round(((deg % 360) / 45)) % 8];
+  }
+
+  function getClimateNormTemp(monthIdx, lat) {
+    const base55 = [-7.5, -7.0, -1.5, 6.5, 13.5, 17.5, 19.5, 17.5, 11.5, 5.5, -1.0, -5.5];
+    return +(base55[monthIdx] + (55 - lat) * 0.55).toFixed(1);
+  }
+
+  function updateNormBadge(tempNow, normVal) {
+    const fmt = function(v) { return (v > 0 ? '+' : '') + v + '°C'; };
+    document.getElementById('usuallyLine').textContent = 'обычно ' + fmt(normVal);
+    const diff = tempNow - normVal;
+    const tag = document.getElementById('tempNormTag');
+    if (diff >= 8.0) { tag.textContent = 'значительно выше нормы'; tag.className = 'norm-tag warm3'; }
+    else if (diff >= 4.5) { tag.textContent = 'выше нормы'; tag.className = 'norm-tag warm2'; }
+    else if (diff >= 2.0) { tag.textContent = 'чуть выше нормы'; tag.className = 'norm-tag warm1'; }
+    else if (diff <= -8.0) { tag.textContent = 'значительно ниже нормы'; tag.className = 'norm-tag cold3'; }
+    else if (diff <= -4.5) { tag.textContent = 'ниже нормы'; tag.className = 'norm-tag cold2'; }
+    else if (diff <= -2.0) { tag.textContent = 'чуть ниже нормы'; tag.className = 'norm-tag cold1'; }
+    else { tag.textContent = 'норма'; tag.className = 'norm-tag'; }
+  }
+
+  async function loadClimateRecords() {
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const dateLabel = dd + '.' + mm;
+    const cacheKey = 'md_rec30_' + cfg.lat.toFixed(2) + '_' + cfg.lon.toFixed(2) + '_' + mm + dd;
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) { applyRecordsUI(JSON.parse(cached), dateLabel); return; }
+
+    const endYear = now.getFullYear() - 1;
+    const startYear = endYear - 29;
+    const url = URL_ARCHIVE + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&start_date=' + startYear + '-01-01&end_date=' + endYear + '-12-31&daily=temperature_2m_min,temperature_2m_max,temperature_2m_mean&timezone=auto';
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || !data.daily) return;
+      let recMin = 999, recMinYear = '', recMax = -999, recMaxYear = '', sumMean = 0, cnt = 0;
+      const suffix = '-' + mm + '-' + dd;
+      for (let i = 0; i < data.daily.time.length; i++) {
+        if (data.daily.time[i].endsWith(suffix)) {
+          const yr = data.daily.time[i].slice(0, 4);
+          const mn = data.daily.temperature_2m_min[i];
+          const mx = data.daily.temperature_2m_max[i];
+          const av = data.daily.temperature_2m_mean[i];
+          if (mn !== null && mn < recMin) { recMin = Math.round(mn); recMinYear = yr; }
+          if (mx !== null && mx > recMax) { recMax = Math.round(mx); recMaxYear = yr; }
+          if (av !== null) { sumMean += av; cnt++; }
+        }
+      }
+      if (cnt > 0) {
+        const obj = { norm: +(sumMean / cnt).toFixed(1), min: recMin, minYear: recMinYear, max: recMax, maxYear: recMaxYear };
+        localStorage.setItem(cacheKey, JSON.stringify(obj));
+        applyRecordsUI(obj, dateLabel);
+      }
+    } catch (e) { document.getElementById('tempRecords').style.display = 'none'; }
+  }
+
+  function applyRecordsUI(rec, dateLabel) {
+    const fmt = function(v) { return (v > 0 ? '+' : '') + v + '°C'; };
+    document.getElementById('tempRecords').textContent = 'Рекорды ' + dateLabel + ': Мин ' + fmt(rec.min) + ' (' + rec.minYear + ') • Макс ' + fmt(rec.max) + ' (' + rec.maxYear + ')';
+    if (window._todayFactNow !== undefined) updateNormBadge(window._todayFactNow, rec.norm);
+  }
+
+  function getTickRiskLevel(placeObj) {
+    const reg = ((placeObj && placeObj.region) || '').toLowerCase();
+    const name = ((placeObj && placeObj.name) || '').toLowerCase();
+    const lat = placeObj && placeObj.lat ? Number(placeObj.lat) : 55;
+    const lon = placeObj && placeObj.lon ? Number(placeObj.lon) : 37;
+
+    if (reg.includes('московск') || reg.includes(' мо') || reg === 'мо') {
+      if (reg.includes('дмитров') || reg.includes('талдом') || name.includes('дмитров') || name.includes('талдом')) {
+        return 'high';
+      }
+      return 'moderate';
+    }
+
+    const highRegions = [
+      'калининград', 'ленинград', 'санкт-петербург', 'карел', 'ярослав', 'тверск',
+      'костром', 'вологод', 'новгород', 'псков', 'архангел', 'коми', 'кировск',
+      'пермск', 'удмурт', 'башкортостан', 'татарстан', 'свердлов', 'челябин',
+      'тюмен', 'курган', 'омск', 'новосибир', 'томск', 'кемеров', 'алтай',
+      'краснояр', 'иркутск', 'бурят', 'забайкал', 'амурск', 'хабаров', 'примор', 'сахалин'
+    ];
+    for (let i = 0; i < highRegions.length; i++) {
+      if (reg.includes(highRegions[i])) return 'high';
+    }
+
+    if (lon < 23 && lat > 54) return 'high';
+    if (lon >= 56) return 'high';
+    if (lat >= 57.2) return 'high';
+
+    return 'moderate';
+  }
+
+  function renderTickBanner(d) {
+    const box = document.getElementById('tickBanner');
+    if (!box || !d) return;
+
+    const curT = (d.current && d.current.temperature_2m !== undefined) ? Number(d.current.temperature_2m) : -5;
+    const maxT = (d.daily && d.daily.temperature_2m_max && d.daily.temperature_2m_max[14] !== undefined)
+      ? Number(d.daily.temperature_2m_max[14]) : curT;
+    const hIdx = (typeof findCurrentHourIdx === 'function')
+      ? findCurrentHourIdx(d.hourly ? d.hourly.time : [], d.current ? d.current.time : '') : 0;
+    const snowCm = (d.hourly && d.hourly.snow_depth && d.hourly.snow_depth[hIdx] !== undefined)
+      ? Number(d.hourly.snow_depth[hIdx]) * 100 : 0;
+
+    if (snowCm > 1 || Math.max(curT, maxT) <= 3) {
+      box.style.display = 'none';
+      return;
+    }
+
+    const month = new Date().getMonth() + 1;
+    const risk = getTickRiskLevel(cfg);
+    box.style.display = 'block';
+    box.className = 'tick-banner' + (risk === 'high' ? ' high' : '');
+
+    let dogNote = '';
+    if (month === 4 || month === 3) {
+      dogNote = '<div style="margin-top:5px;color:#fde047;">🐕 <b>Владельцам собак (начало сезона!):</b> пора надеть <b>специальный ошейник от клещей</b>, нанести капли или дать защитную таблетку — весенние клещи очень опасны для питомцев (риск пироплазмоза).</div>';
+    } else {
+      dogNote = '<div style="margin-top:5px;color:#cbd5e1;">🐕 <b>Владельцам собак:</b> проверяйте срок действия специального ошейника от клещей, капель или таблетки и осматривайте питомца после травы.</div>';
+    }
+
+    if (risk === 'high') {
+      box.innerHTML =
+        '<div class="tick-banner-title">🕷 Опасный район по клещам (данные Роспотребнадзора)</div>' +
+        '<div>В вашем районе встречаются клещи — переносчики энцефалита и боррелиоза. В лес и высокую траву выходите в закрытой светлой одежде с репеллентом, осматривайте себя и детей после прогулки.</div>' +
+        dogNote;
+    } else {
+      box.innerHTML =
+        '<div class="tick-banner-title">🕷 Сезон клещей: есть риск для собак и прогулок в лесу</div>' +
+        '<div>По данным Роспотребнадзора, район благополучный по клещевому энцефалиту, но в траве и лесу есть клещи — переносчики боррелиоза. Выбирайте закрытую одежду, репеллент и осматривайте себя после прогулки.</div>' +
+        dogNote;
+    }
+  }
+
+  function renderCurrent(d) {
+    renderTickBanner(d);
+    const c = d.current;
+    const localTimeStr = (c && c.time) ? c.time : '';
+    const nowHour = localTimeStr.length >= 13 ? parseInt(localTimeStr.slice(11, 13), 10) : new Date().getHours();
+    const nowHm = localTimeStr.length >= 16 ? localTimeStr.slice(11, 16) : (String(nowHour).padStart(2, '0') + ':' + String(new Date().getMinutes()).padStart(2, '0'));
+    const hIdx = 14 * 24 + nowHour;
+
+    const t = Math.round(c.temperature_2m);
+    const tEl = document.getElementById('tempNow');
+    const isMinus = c.temperature_2m < 0;
+    tEl.style.color = isMinus ? '#38bdf8' : '#fb7185';
+    tEl.innerHTML = (t > 0 ? '+' : '') + t + '<span style="font-size:28px;font-weight:700;margin-top:4px;margin-left:2px;">°C</span>';
+    const tempBtn = document.querySelector('.tab[data-m="temp"]');
+    if (tempBtn) tempBtn.classList.toggle('cold', c.temperature_2m < 0);
+
+    const dayStartIdx = 14 * 24;
+    let tMinVal = 999, tMinTime = '', tMaxVal = -999, tMaxTime = '', sumT = 0, cntT = 0;
+    for (let i = dayStartIdx; i <= hIdx; i++) {
+      const val = d.hourly.temperature_2m[i];
+      if (val !== null && val !== undefined) {
+        const tm = (d.hourly.time[i] || '').slice(11, 16);
+        if (val < tMinVal) { tMinVal = val; tMinTime = tm; }
+        if (val > tMaxVal) { tMaxVal = val; tMaxTime = tm; }
+        sumT += val; cntT++;
+      }
+    }
+    if (!cntT) { tMinVal = tMaxVal = sumT = c.temperature_2m; cntT = 1; tMinTime = tMaxTime = ''; }
+    const tMin = +tMinVal.toFixed(1);
+    const tMax = +tMaxVal.toFixed(1);
+    const tAvg = +(sumT / cntT).toFixed(1);
+    window._todayFactNow = c.temperature_2m;
+    const fmtT = function(v) { return (v > 0 ? '+' : '') + v + '°C'; };
+    const minNote = tMinTime ? ' (' + tMinTime + ')' : '';
+    const maxNote = tMaxTime ? ' (' + tMaxTime + ')' : '';
+    document.getElementById('tempMMM').textContent = 'Сегодня: Мин ' + fmtT(tMin) + minNote + ' • Средняя ' + fmtT(tAvg) + ' • Макс ' + fmtT(tMax) + maxNote;
+
+    const normT = +getClimateNormTemp(new Date().getMonth(), cfg.lat).toFixed(1);
+    updateNormBadge(c.temperature_2m, normT);
+
+    const hum = c.relative_humidity_2m;
+    let humStatus = '<span class="st-ok">норма</span>';
+    if (hum > 82) humStatus = '<span class="st-warn">выше нормы</span>';
+    else if (hum < 40) humStatus = '<span class="st-warn">ниже нормы</span>';
+    document.getElementById('humVal').textContent = hum + '%';
+    document.getElementById('humSub').innerHTML = humStatus;
+
+    const windMs = +(c.wind_speed_10m / 3.6).toFixed(1);
+    const dirWord = windDirWords(c.wind_direction_10m || 0);
+    const gusts24 = d.hourly.wind_gusts_10m.slice(hIdx, hIdx + 24).map(function(g) { return g / 3.6; });
+    const maxGust = Math.round(Math.max.apply(null, gusts24.concat([(c.wind_gusts_10m || 0) / 3.6])));
+
+    let windStatus = '<span class="st-ok">норма</span>';
+    let gustNote = '';
+    if (windMs < 1.5 && maxGust < 15) windStatus = '<span class="st-ok">слабый</span>';
+    else if (maxGust >= 25) { windStatus = '<span class="st-crit">🚨 ураган</span>'; gustNote = ' (до ' + maxGust + ')'; }
+    else if (maxGust >= 21) { windStatus = '<span class="st-crit">🚨 крайне опасно</span>'; gustNote = ' (до ' + maxGust + ')'; }
+    else if (maxGust >= 15) { windStatus = '<span class="st-danger">⚠️ опасно</span>'; gustNote = ' (до ' + maxGust + ')'; }
+    else if (windMs >= 7) windStatus = '<span class="st-warn">свежий</span>';
+    document.getElementById('windVal').textContent = windMs + ' м/с';
+    document.getElementById('windSub').innerHTML = dirWord + gustNote + ' • ' + windStatus;
+
+    const radNow = Math.round((d.hourly.shortwave_radiation && d.hourly.shortwave_radiation[hIdx]) || 0);
+    const srTime = (d.daily.sunrise[14] || '').slice(11, 16);
+    const ssTime = (d.daily.sunset[14] || '').slice(11, 16);
+    const isDaytime = (srTime && ssTime) ? (nowHm >= srTime && nowHm <= ssTime) : (radNow > 0);
+
+    if (isDaytime && radNow > 10) {
+      const mLight = new Date().getMonth() + 1;
+      const warmLight = mLight >= 4 && mLight <= 9;
+      if (radNow < 150) {
+        document.getElementById('lightVal').textContent = 'Мало света';
+        document.getElementById('lightSub').innerHTML = warmLight
+          ? '<span style="color:#facc15;">хорошо для высадки и полива</span>'
+          : '<span style="color:#94a3b8;">пасмурно • ближе к окну</span>';
+      } else if (radNow <= 550) {
+        document.getElementById('lightVal').textContent = 'В норме';
+        document.getElementById('lightSub').innerHTML = '<span style="color:#34d399;">комфортно для роста</span>';
+      } else {
+        document.getElementById('lightVal').textContent = 'Яркое солнце';
+        document.getElementById('lightSub').innerHTML = '<span style="color:#facc15;">притените нежные всходы</span>';
+      }
+    } else {
+      const radMjToday = (d.daily && d.daily.shortwave_radiation_sum && d.daily.shortwave_radiation_sum[14]) || 0;
+      const daySecToday = (d.daily && d.daily.daylight_duration && d.daily.daylight_duration[14]) || 43200;
+      const avgDayRad = Math.round((radMjToday * 277.78) / Math.max(4, daySecToday / 3600));
+      const isBeforeSunrise = srTime && nowHm < srTime;
+      document.getElementById('lightVal').textContent = isBeforeSunrise ? 'До восхода' : 'Солнце село';
+
+      const dayWord = avgDayRad >= 180 ? 'днём было солнечно' : 'днём было пасмурно';
+      let nextSr = srTime || '';
+      if (!isBeforeSunrise && d.daily && d.daily.sunrise && d.daily.sunrise[15]) {
+        nextSr = d.daily.sunrise[15].slice(11, 16);
+      }
+      const srPart = nextSr ? (' • восход в ' + nextSr) : '';
+      document.getElementById('lightSub').innerHTML = '<span style="color:#94a3b8;">' + dayWord + srPart + '</span>';
+    }
+
+    const banner = document.getElementById('stormBanner');
+    const month = new Date().getMonth() + 1;
+    const maxCape24 = Math.max.apply(null, d.hourly.cape ? d.hourly.cape.slice(hIdx, hIdx + 24) : [0]);
+    const isWarmSeason = month >= 5 && month <= 9;
+    const isTornadoRisk = isWarmSeason && maxCape24 >= 1000 && maxGust >= 17 && (cfg.openTerrain || cfg.fishing);
+
+    if (maxGust >= 25) {
+      banner.style.display = 'block'; banner.className = 'storm-banner';
+      banner.innerHTML = '🚨 <b>Ураганное предупреждение:</b> в ближайшие 24 часа ожидаются порывы ветра до <b>' + maxGust + ' м/с</b>. Закройте теплицы и уберите лёгкие предметы!';
+    } else if (isTornadoRisk) {
+      banner.style.display = 'block'; banner.className = 'storm-banner';
+      banner.innerHTML = '🌪 <b>Штормовое предупреждение:</b> высокая грозовая неустойчивость и порывы до <b>' + maxGust + ' м/с</b> — возможны шквалы и град.';
+    } else if (maxGust >= 18) {
+      banner.style.display = 'block'; banner.className = 'storm-banner warn';
+      banner.innerHTML = '⚠️ <b>Усиление ветра:</b> ожидаются опасные порывы до <b>' + maxGust + ' м/с</b>. Проверьте крепления навесов и теплиц.';
+    } else {
+      banner.style.display = 'none';
+    }
+
+    const st = d.hourly.soil_temperature_0_to_7cm[hIdx];
+    const sm = Math.round((d.hourly.soil_moisture_0_to_7cm[hIdx] || 0) * 100);
+    document.getElementById('soilVal').textContent = (st > 0 ? '+' : '') + st.toFixed(1) + '°C';
+    const smNote = sm < 18 ? 'суховата' : (sm > 38 ? 'влажная' : 'норма');
+    document.getElementById('soilSub').textContent = 'Влажность: ' + sm + '% (' + smNote + ')';
+
+    const snow = Math.round((d.hourly.snow_depth[hIdx] || 0) * 100);
+    const mNow = new Date().getMonth() + 1;
+    if (snow > 0 || mNow <= 4 || mNow >= 11) {
+      document.getElementById('snowLabel').textContent = '❄️ Снежный покров';
+      document.getElementById('snowVal').textContent = snow + ' см';
+      if (snow >= 5) {
+        document.getElementById('snowSub').textContent = 'У заборов и теплиц сугробы до ' + Math.round(snow * 1.45) + '–' + Math.round(snow * 1.9) + ' см';
+      } else {
+        document.getElementById('snowSub').textContent = 'Снега на участке почти нет';
+      }
+    } else {
+      let rain7 = 0;
+      for (let i = 7; i < 14; i++) rain7 += (d.daily.rain_sum[i] || 0) + (d.daily.showers_sum[i] || 0);
+      document.getElementById('snowLabel').textContent = '🌧 Осадки за 7 дней';
+      document.getElementById('snowVal').textContent = Math.round(rain7) + ' мм';
+      document.getElementById('snowSub').textContent = rain7 < 8 ? 'Неделя была сухой' : 'Запас влаги хороший';
+    }
+
+    renderAstronomy(d);
+
+    const mmHg = Math.round(c.surface_pressure * 0.750062);
+    const elev = d.elevation || 150;
+    const localNormP = Math.round(760 - elev / 10.5);
+    const p3hAgo = d.hourly.surface_pressure[Math.max(0, hIdx - 3)];
+    const mm3hAgo = Math.round((p3hAgo || c.surface_pressure) * 0.750062);
+    const delta3h = mmHg - mm3hAgo;
+    const trendEl = document.getElementById('pressTrend');
+    if (delta3h >= 2) {
+      trendEl.textContent = '↗ Растёт (+' + delta3h + ' мм)';
+      trendEl.style.color = delta3h >= 4 ? '#fb923c' : '#facc15';
+    } else if (delta3h <= -2) {
+      trendEl.textContent = '↘ Падает (' + delta3h + ' мм)';
+      trendEl.style.color = delta3h <= -4 ? '#38bdf8' : '#facc15';
+    } else {
+      trendEl.textContent = '→ Стабильное';
+      trendEl.style.color = '#34d399';
+    }
+
+    document.getElementById('pressBig').textContent = mmHg + ' мм рт. ст.';
+    const normLow = localNormP - 4;
+    const normHigh = localNormP + 4;
+    const adviceEl = document.getElementById('pressAdvice');
+    if (Math.abs(delta3h) >= 4) {
+      adviceEl.textContent = 'Заметный скачок давления за 3 часа (норма ' + normLow + '–' + normHigh + ' мм) — метеозависимым людям стоит поберечься.';
+    } else if (mmHg >= normLow && mmHg <= normHigh) {
+      adviceEl.textContent = 'В пределах нормы (' + normLow + '–' + normHigh + ' мм) — комфортно для самочувствия.';
+    } else if (mmHg > normHigh) {
+      adviceEl.textContent = 'Повышенное давление (норма ' + normLow + '–' + normHigh + ' мм) — возможна головная боль у гипертоников.';
+    } else {
+      adviceEl.textContent = 'Пониженное давление (норма ' + normLow + '–' + normHigh + ' мм) — возможна сонливость и снижение тонуса.';
+    }
+  }
+
+  async function loadAirQuality() {
+    try {
+      const url = URL_AQI + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone';
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || !data.current) return;
+
+      const c = data.current;
+      const aqi = Math.round(c.european_aqi || 20);
+      let label = 'Хороший', color = '#34d399';
+      if (aqi > 80) { label = 'Очень плохой'; color = '#ef4444'; }
+      else if (aqi > 60) { label = 'Плохой'; color = '#fb923c'; }
+      else if (aqi > 40) { label = 'Повышенный'; color = '#facc15'; }
+      else if (aqi > 20) { label = 'Хороший'; color = '#a3e635'; }
+
+      document.getElementById('aqiBadge').textContent = 'Индекс AQI: ' + aqi;
+      document.getElementById('aqiBadge').style.color = color;
+      document.getElementById('aqiDot').style.color = color;
+      document.getElementById('aqiTitle').textContent = label;
+
+      const pct = Math.max(4, Math.min(96, Math.round((aqi / 100) * 100)));
+      document.getElementById('aqiKnob').style.left = pct + '%';
+
+      const ratios = [
+        { name: 'мелкодисперсная пыль (PM2.5)', r: (c.pm2_5 || 0) / 25 },
+        { name: 'взвешенные частицы (PM10)', r: (c.pm10 || 0) / 50 },
+        { name: 'диоксид азота (NO₂)', r: (c.nitrogen_dioxide || 0) / 40 },
+        { name: 'приземный озон (O₃)', r: (c.ozone || 0) / 100 }
+      ].sort((a, b) => b.r - a.r);
+
+      document.getElementById('aqiDesc').textContent = 'Главный загрязнитель: ' + ratios[0].name;
+    } catch (e) {
+      document.getElementById('aqiTitle').textContent = 'Нет данных';
+      document.getElementById('aqiDesc').textContent = 'Не удалось получить индекс качества воздуха.';
+    }
+  }
+
+  function renderGarden(d) {
+    const box = document.getElementById('gardenBox');
+    if (!box) return;
+    const now = new Date();
+    const m = now.getMonth() + 1;
+    const localTimeStr = (d.current && d.current.time) ? d.current.time : '';
+    const nowHour = localTimeStr.length >= 13 ? parseInt(localTimeStr.slice(11, 13), 10) : now.getHours();
+    const hIdx = 14 * 24 + nowHour;
+    const snow = Math.round((d.hourly.snow_depth[hIdx] || 0) * 100);
+    const soilT = d.hourly.soil_temperature_0_to_7cm[hIdx];
+    const soilM = Math.round((d.hourly.soil_moisture_0_to_7cm[hIdx] || 0) * 100);
+
+    let rain7d = 0, rad7d = 0;
+    for (let i = 7; i < 14; i++) {
+      rain7d += (d.daily.rain_sum[i] || 0) + (d.daily.showers_sum[i] || 0);
+      rad7d += (d.daily.shortwave_radiation_sum[i] || 0);
+    }
+    const tMinNext3 = Math.min(...d.daily.temperature_2m_min.slice(14, 17));
+    const tMaxNext3 = Math.max(...d.daily.temperature_2m_max.slice(14, 17));
+    const tMaxToday = d.daily.temperature_2m_max[14];
+
+    const tips = [];
+
+    if (snow >= 12 || soilT < 4) {
+      if (snow >= 15) {
+        const thawNote = tMaxNext3 >= 0
+          ? 'В ближайшие дни ожидается оттепель — снег станет тяжёлым, обязательно скиньте его с крыши теплицы.'
+          : 'Пока снег пушистый, его проще всего убрать с крыши теплицы и навесов до прихода оттепелей.';
+        tips.push(`❄️ <b>Снег и теплица (~${snow} см):</b> ${thawNote}`);
+        tips.push(`🌲 <b>Бережный уход за хвойными:</b> отряхивайте снег с туй и можжевельников осторожно — <b>снизу вверх и от краёв к стволу</b>, пока он рыхлый. В сильный мороз (-12°C и ниже) ветки хрупкие как стекло, лучше дождаться мягкой погоды, а налипший мокрый снег после оттепели убирать сразу, чтобы не развалил крону.`);
+      } else if (snow < 8 && tMinNext3 <= -14) {
+        tips.push(`🥶 <b>Крепкий мороз при тонком снеге (${snow} см):</b> ночью до ${Math.round(tMinNext3)}°C — если будете на участке, подкидайте снег с дорожек на клубнику, чеснок и укрытые розы, чтобы корни не подмёрзли.`);
+      } else {
+        tips.push(`🌱 <b>Земля отдыхает (${soilT > 0 ? '+' : ''}${soilT.toFixed(1)}°C):</b> работы в открытом грунте на паузе — самое время копить силы и готовиться к новому дачному сезону.`);
+      }
+
+      if (m === 12 || m === 1 || m === 2) {
+        tips.push(`🍎 <b>Защита яблонь от мышей:</b> после снегопадов и оттепелей притопчите снег вокруг стволов молодых деревьев — плотный снежный валик не даст грызунам добраться до коры.`);
+      }
+    } else {
+      if (soilM < 20 || (rad7d > 110 && rain7d < 8)) {
+        tips.push(`💧 <b>Пора хорошо полить:</b> за неделю выпало мало дождя (~${Math.round(rain7d)} мм) при активном солнце — грядкам и теплице нужен глубокий полив (15–20 л/м²) и пополнение бочек.`);
+      } else if (rain7d >= 25) {
+        tips.push(`☔ <b>Влаги с запасом (${soilM}%):</b> после хороших дождей полив в открытом грунте не нужен, а в теплице лучше поливать реже и только под корень утром.`);
+      } else {
+        tips.push(`🌿 <b>Влажность почвы в норме (${soilM}%):</b> земля держит влагу, достаточно лёгкого поддерживающего полива для рассады и теплицы.`);
+      }
+
+      if (tMaxToday >= 22) {
+        tips.push(`🪟 <b>Проветривание теплицы:</b> днём до +${Math.round(tMaxToday)}°C — откройте двери и форточки на сквозняк, чтобы томаты и огурцы не перегрелись и не сбрасывали завязь.`);
+      } else if (rain7d >= 15 && tMinNext3 <= 11) {
+        tips.push(`🍄 <b>Защита от фитофторы:</b> после дождей и при прохладных ночах (до +${Math.round(tMinNext3)}°C) держите форточки теплицы приоткрытыми даже ночью, чтобы на листьях не скапливался конденсат.`);
+      }
+
+      if (tMinNext3 <= 1) {
+        tips.push(`🌡 <b>Осторожно, ночные заморозки:</b> в ближайшие 3 ночи ожидается до ${Math.round(tMinNext3)}°C — накройте теплолюбивые посадки и всходы укрывным материалом (спанбондом).`);
+      }
+
+      let calmHour = '';
+      for (let i = hIdx + 1; i < Math.min(hIdx + 48, d.hourly.time.length); i++) {
+        const hrNum = parseInt(d.hourly.time[i].slice(11, 13), 10);
+        const wMs = (d.hourly.wind_gusts_10m[i] || 0) / 3.6;
+        const pr = d.hourly.precipitation[i] || 0;
+        const tmp = d.hourly.temperature_2m[i];
+        if ((hrNum >= 7 && hrNum <= 10 || hrNum >= 18 && hrNum <= 21) && wMs < 4.5 && pr === 0 && tmp >= 8 && tmp <= 25) {
+          calmHour = `${d.hourly.time[i].slice(8, 10)}.${d.hourly.time[i].slice(5, 7)} в ${d.hourly.time[i].slice(11, 16)}`;
+          break;
+        }
+      }
+      if (calmHour) {
+        tips.push(`🧴 <b>Удачное окно для обработки сада:</b> безветренно и сухо ожидается <b>${calmHour}</b> — хорошее время для подкормки по листу или защиты от вредителей.`);
+      }
+    }
+
+    const monthTips = {
+      1: '✨ <b>Январские хлопоты:</b> световой день уже потихоньку прибавляется! Самое время проверить фитолампы, подготовить грунт и стаканчики, а пакетики с семенами земляники и многолетних цветов убрать на пару недель в холодильник — после такого «холодного пробуждения» они взойдут гораздо дружнее.',
+      2: '🌱 <b>Весна на подоконнике:</b> в феврале пора сеять на рассаду перцы, баклажаны, корневой сельдерей и петунию. Обязательно включайте подсветку утром и вечером — природного февральского солнца всходам ещё маловато.',
+      3: '☀️ <b>Пробуждение сада:</b> в сухие безморозные дни пора проводить санитарную обрезку яблонь и кустарников (пока не началось сокодвижение), белить стволы от весеннего солнца и разбросать золу по снегу в теплице, чтобы земля быстрее прогрелась.',
+      4: '🌼 <b>Первые работы на земле:</b> как только сойдёт снег, снимите зимние укрытия с роз и многолетников в пасмурную погоду, подкормите чеснок и клубнику и посейте в теплицу первую зелень и редис.',
+      5: '🌷 <b>Главный посадочный месяц:</b> ориентируйтесь на прогрев почвы — когда земля на глубине штыка лопаты прогреется до +12…+14°C, можно высаживать рассаду в теплицу, но держите под рукой укрывной материал на случай возвратных заморозков.',
+      6: '🍓 <b>Время роста и завязей:</b> регулярно пасынкуйте томаты, подвязывайте плети огурцов и мульчируйте грядки скошенной травой — она отлично удерживает влагу и не даёт расти сорнякам.',
+      7: '🥒 <b>Пик лета и урожая:</b> собирайте огурцы и кабачки каждые 2–3 дня, чтобы кусты не тратили силы на переросшие плоды, а после сбора клубники обрежьте старые листья и подкормите кусты.',
+      8: '🍅 <b>Августовские заготовки:</b> прищипните верхушки у томатов, чтобы все силы ушли в созревание уже завязавшихся плодов, и засейте освободившиеся грядки горчицей или фацелией для оздоровления почвы.',
+      9: '🍂 <b>Осенняя забота о саде:</b> отличное время для посадки плодовых саженцев, ягодных кустов и подзимнего чеснока (за 3–4 недели до устойчивых морозов), а также уборки опавшей листвы из-под деревьев.',
+      10: '🧤 <b>Подготовка к зиме:</b> проведите влагозарядковый полив деревьев и кустарников до промерзания почвы, слейте воду из бочек и летнего водопровода, промойте теплицу и укройте розы при первых стабильных заморозках.',
+      11: '🧣 <b>Уютное межсезонье:</b> проверьте, хорошо ли закрыты продухи и двери в хозблоках, рассыпьте приманки от мышей в доме и можно с чистой совестью переходить к планированию будущего урожая.',
+      12: '🎄 <b>Декабрьское настроение:</b> самое время не спеша выбирать и покупать редкие семена, пока их не разобрали к весне, а заодно за чашкой чая прикинуть, что и на какую грядку посадить в новом сезоне (главное — не сажать томаты, картошку и огурцы на одно и то же место два года подряд).'
+    };
+
+    if (monthTips[m]) tips.push(monthTips[m]);
+
+    if (m === 12) {
+      const nyIdeas = [
+        '🎁 <b>Новогоднее настроение:</b> нарядите живую ёлочку или сосну прямо во дворе уличной гирляндой (с защитой от влаги IP65) и небьющимися шарами, а для синиц повесьте съедобные украшения — шишки с семечками или кусочки несолёного сала.',
+        '🕯 <b>Уют на крыльце и террасе:</b> сплетите рождественский венок из еловых веток, шишек и сушёных кружочков апельсина, а у входа поставьте пару фонарей с тёплыми светодиодными свечами — они создадут сказку даже в самый тихий зимний вечер.',
+        '🔥 <b>Праздничный уголок у мангала:</b> зимой на углях получаются бесподобная картошка в фольге с ароматными травами и горячий сбитень или безалкогольный глинтвейн на яблочном соке с корицей, гвоздикой и дольками мандарина.',
+        '🫙 <b>Вкус лета на зимнем столе:</b> самое время достать из погреба баночку своих хрустящих солёных огурчиков, квашеную капусту с клюквой или открыть к вечернему чаю домашнее малиновое варенье.'
+      ];
+      tips.push(nyIdeas[now.getDate() % nyIdeas.length]);
+    }
+
+    box.innerHTML = tips.map(t => `<div class="advice-item">${t}</div>`).join('');
+  }
+
+  function renderForaging(w) {
+    const h = w.hourly || {};
+    const d = w.daily || {};
+    const cur = w.current || {};
+    const idxNow = (typeof findCurrentHourIdx === 'function') ? findCurrentHourIdx(h.time, cur.time) : 0;
+
+    const nowDate = new Date();
+    const month = nowDate.getMonth() + 1;
+    const absLat = cfg && cfg.lat ? Math.abs(cfg.lat) : 55;
+    const isColdRegion = absLat >= 46;
+    const isWinter = isColdRegion && (month === 12 || month <= 3);
+    const isSpring = isColdRegion && (month === 4 || month === 5);
+    const isSummer = month >= 6 && month <= 7;
+
+    let rain7d = 0;
+    const pSum = d.precipitation_sum || [];
+    for (let i = 0; i < Math.min(7, pSum.length); i++) rain7d += (pSum[i] || 0);
+
+    const soilT = (h.soil_temperature_0_to_7cm && h.soil_temperature_0_to_7cm[idxNow] !== undefined)
+      ? h.soil_temperature_0_to_7cm[idxNow] : (cur.temperature_2m || 10);
+    const soilM = (h.soil_moisture_0_to_7cm && h.soil_moisture_0_to_7cm[idxNow] !== undefined)
+      ? Math.round(h.soil_moisture_0_to_7cm[idxNow] * 100) : 50;
+
+    let tempSwing = 0;
+    if (d.temperature_2m_max && d.temperature_2m_min && d.temperature_2m_max.length) {
+      tempSwing = (d.temperature_2m_max[0] || 0) - (d.temperature_2m_min[0] || 0);
+    }
+
+    const box = document.getElementById('foragingBox');
+    if (!box) return;
+
+    if (isWinter) {
+      const curT = cur.temperature_2m !== undefined ? cur.temperature_2m : soilT;
+      const thawNote = curT >= 0
+        ? 'Сейчас оттепель (' + (curT > 0 ? '+' : '') + curT.toFixed(1) + '°C): на старых лиственных пнях и валежнике изредка встречается зимний опёнок (фламмулина).'
+        : 'Почва и лесная подстилка промёрзли, грибница спит под снегом до весны.';
+      box.innerHTML =
+        '<div class="forage-item">🍄 <b>Обстановка:</b> <span style="color:#7dd3fc;font-weight:700;">❄️ Сезон грибов и ягод закрыт до весны</span><br>' +
+        thawNote + '</div>' +
+        '<div class="forage-item">🌲 <b>Памятка для прогулок в лесу:</b> берите только 100% знакомые грибы, не сбивайте незнакомые и не повреждайте кору живых деревьев — через трещины в ствол попадают споры трутовиков и дерево начинает болеть.</div>';
+      return;
+    }
+
+    let statusTitle = '';
+    let statusDesc = '';
+
+    if (soilT < 5) {
+      statusTitle = '❄️ Почва слишком холодная (' + soilT.toFixed(1) + '°C)';
+      statusDesc = 'Грибница ещё не прогрелась — ждём устойчивого тепла выше +7…+8°C и тёплых дождей.';
+    } else if (rain7d < 6 && soilM < 32) {
+      statusTitle = '🏜 В лесу суховато (осадков ~' + Math.round(rain7d) + ' мм)';
+      statusDesc = 'Грибам не хватает влаги — проверяйте только низины, овраги, мшистые места и берега лесных ручьёв.';
+    } else if (rain7d >= 12 && soilT >= 8 && soilT <= 24) {
+      statusTitle = '🧺 Самое время с корзиной!';
+      statusDesc = 'За неделю прошли хорошие дожди (~' + Math.round(rain7d) + ' мм)' +
+        (tempSwing >= 7 ? ' и был освежающий перепад температур' : '') +
+        ' — отличные условия для роста грибов.';
+    } else {
+      statusTitle = '🌿 Умеренный выход грибов';
+      statusDesc = 'Влажность почвы ' + soilM + '%, температура ' + soilT.toFixed(1) + '°C — локально грибы уже есть в прогреваемых местах и на опушках.';
+    }
+
+    let seasonBlock1 = '';
+    let seasonBlock2 = '';
+
+    if (isSpring) {
+      seasonBlock1 = '🍄 <b>Весенние грибы (важно для здоровья):</b> появляются сморчки и внешне похожие на них строчки. <b>Осторожно:</b> строчки могут содержать опасные токсины — берите только точно знакомые грибы, обязательно отваривайте со сливом отвара и не собирайте у дорог и промзон.';
+      seasonBlock2 = '🌳 <b>Если собираете берёзовый сок (как не погубить дерево):</b> выбирайте только взрослые берёзы (ствол толще 25–30 см), не делайте глубоких зарубок топором (достаточно отверстия до 2–3 см) и обязательно плотно закройте его деревянной пробкой с садовым варом, чтобы дерево не погибло от грибка.';
+    } else if (isSummer) {
+      seasonBlock1 = '🌲 <b>На участке и у сосен:</b> при достаточной влаге появляются первые летние маслята (зернистые) и сыроежки. Аккуратно срезайте или выкручивайте гриб, не разрывая лесную подстилку и грибницу.';
+      seasonBlock2 = '🍓 <b>В лесу и на опушках:</b> на солнечных вырубках и полянах поспевает лесная земляника и черника, а в прогретых березняках и хвойниках после тёплых дождей — первые белые и лисички.';
+    } else {
+      seasonBlock1 = '🌲 <b>На участке (рядом с соснами):</b> после дождей и прохладных ночей активно растут осенние (настоящие) маслята с плёнкой-кольцом на ножке — вплоть до устойчивых заморозков.';
+      seasonBlock2 = '🍂 <b>В лесу и на болотах:</b> основной слой белых, подосиновиков, подберёзовиков и опят, а на лесных полянах и мхах — сезон брусники и клюквы. Берите только 100% знакомые грибы.';
+    }
+
+    box.innerHTML =
+      '<div class="forage-item">🍄 <b>Обстановка:</b> <span style="color:#34d399;font-weight:700;">' + statusTitle + '</span><br>' + statusDesc + '</div>' +
+      '<div class="forage-item">' + seasonBlock1 + '</div>' +
+      '<div class="forage-item">' + seasonBlock2 + '</div>';
+  }
+
+  async function renderFishing(d) {
+    if (!cfg.fishing) return;
+    const box = document.getElementById('fishBox');
+    if (!box) return;
+
+    const now = new Date();
+    const localTimeStr = (d.current && d.current.time) ? d.current.time : '';
+    const nowHour = localTimeStr.length >= 13 ? parseInt(localTimeStr.slice(11, 13), 10) : now.getHours();
+    const hIdx = 14 * 24 + nowHour;
+    const pNow = d.hourly.surface_pressure[hIdx];
+    const pPrev = d.hourly.surface_pressure[Math.max(0, hIdx - 6)];
+    const diffP = Math.round((pNow - pPrev) * 0.750062);
+    const windMs = +((d.current.wind_speed_10m || 0) / 3.6).toFixed(1);
+    const snowCm = Math.round((d.hourly.snow_depth[hIdx] || 0) * 100);
+
+    let biteTitle = 'Отличный клёв', biteColor = '#34d399', biteNote = 'Давление ровное, ветер умеренный — рыба активно кормится.';
+    if (Math.abs(diffP) >= 5 || windMs >= 10) {
+      biteTitle = 'Капризный клёв';
+      biteColor = '#fb7185';
+      biteNote = Math.abs(diffP) >= 5
+        ? `Резкий перепад давления (${diffP > 0 ? '+' : ''}${diffP} мм за 6 ч) — рыба стоит вполводы и берёт осторожно.`
+        : `Сильный ветер (${windMs} м/с) мешает проводке и нагоняет волну.`;
+    } else if (Math.abs(diffP) >= 3 || windMs >= 6.5) {
+      biteTitle = 'Умеренный клёв';
+      biteColor = '#facc15';
+      biteNote = `Небольшое колебание давления (${diffP > 0 ? '+' : ''}${diffP} мм) — лучше искать рыбу на бровках и в затишках.`;
+    }
+
+    let iceHtml = '';
+    try {
+      const endDt = new Date(now); endDt.setDate(now.getDate() - 1);
+      const startDt = new Date(now); startDt.setDate(now.getDate() - 40);
+      const arch = await fetchArchiveRange(fmtDate(startDt), fmtDate(endDt));
+      if (arch && arch.daily && arch.daily.temperature_2m_mean) {
+        let frostSum = 0;
+        const means = arch.daily.temperature_2m_mean;
+        for (let i = 0; i < means.length; i++) {
+          const tm = means[i];
+          if (tm !== null) {
+            if (tm < 0) frostSum += Math.abs(tm);
+            else frostSum = Math.max(0, frostSum - tm * 1.5);
+          }
+        }
+        if (d.current.temperature_2m < 0) frostSum += Math.abs(d.current.temperature_2m) * 0.5;
+
+        const kSnow = snowCm > 15 ? 1.55 : (snowCm > 5 ? 1.85 : 2.15);
+        const iceCm = Math.round(kSnow * Math.sqrt(frostSum));
+
+        await detectWaterBody();
+        const wInfoObj = cfg.waterInfo || { isRiver: false, name: '' };
+        const wBadge = wInfoObj.name ? ` (${wInfoObj.isRiver ? 'р. ' : ''}${wInfoObj.name})` : '';
+
+        if (wInfoObj.isRiver) {
+          const riverMin = Math.max(2, Math.round(iceCm * 0.4));
+          const riverMax = Math.max(4, Math.round(iceCm * 0.85));
+          if (iceCm >= 12) {
+            iceHtml = `<div class="advice-item">🧊 <b>Лёд на реке${wBadge}: ~${riverMin}–${riverMax} см</b> <span style="color:#facc15;font-weight:700;">(осторожно, течение!)</span><br><span style="font-size:12.5px;color:#94a3b8;">У берега и в затонах до ${riverMax} см, но на течении и фарватере лёд в 2–3 раза тоньше (~${riverMin} см) — проверяйте пешнёй!</span></div>`;
+          } else if (iceCm >= 3) {
+            iceHtml = `<div class="advice-item">⚠️ <b>Тонкий речной лёд${wBadge}: ~${riverMin}–${riverMax} см</b> <span style="color:#fb7185;font-weight:700;">(выход крайне опасен!)</span><br><span style="font-size:12.5px;color:#94a3b8;">На течении река ещё не промёрзла, есть промоины.</span></div>`;
+          } else {
+            iceHtml = `<div class="advice-item">🌊 <b>Открытая вода${wBadge}:</b> ледостава нет, лучшее время клёва — утренняя и вечерняя зорька.</div>`;
+          }
+        } else {
+          if (iceCm >= 10) {
+            iceHtml = `<div class="advice-item">🧊 <b>Лёд на стоячей воде${wBadge}: ~${iceCm} см</b> <span style="color:#34d399;font-weight:600;">(надёжный для выхода)</span><br><span style="font-size:12.5px;color:#94a3b8;">Расчёт по морозам за 40 дней с учётом снега. У родников и впадения ручьёв лёд тоньше!</span></div>`;
+          } else if (iceCm >= 3) {
+            iceHtml = `<div class="advice-item">⚠️ <b>Первый тонкий лёд${wBadge}: ~${iceCm} см</b> <span style="color:#fb7185;font-weight:700;">(выход опасен!)</span><br><span style="font-size:12.5px;color:#94a3b8;">Ждём промерзания минимум до 10 см.</span></div>`;
+          } else {
+            iceHtml = `<div class="advice-item">🌊 <b>Открытая вода${wBadge}:</b> устойчивого ледостава нет, лучшее время клёва — утренняя и вечерняя зорька.</div>`;
+          }
+        }
+      }
+    } catch (e) {}
+
+    const aquariumBan = ['пунтиус', 'барбус', 'гуппи', 'меченосец', 'неон', 'скалярия', 'золотая рыбка', 'puntigrus', 'poecilia', 'danio'];
+    let speciesPool = [];
+
+    async function fetchInatFish(radKm, minCnt) {
+      try {
+        const res = await fetch(`${URL_BIRDS}?lat=${cfg.lat}&lng=${cfg.lon}&radius=${radKm}&iconic_taxa=Actinopterygii&captive=false&locale=ru&per_page=15`);
+        const data = await res.json();
+        const raw = (data.results || []).filter(r => r.taxon && r.taxon.default_photo && r.count >= minCnt);
+        raw.forEach(r => {
+          const ruName = r.taxon.preferred_common_name || r.taxon.name;
+          const low = (ruName + ' ' + r.taxon.name).toLowerCase();
+          if (!aquariumBan.some(b => low.includes(b)) && !speciesPool.some(s => s.name.toLowerCase() === ruName.toLowerCase())) {
+            const fullImg = r.taxon.default_photo.medium_url || r.taxon.default_photo.square_url;
+            speciesPool.push({ name: ruName, img: r.taxon.default_photo.square_url, fullImg, count: r.count });
+          }
+        });
+      } catch (e) {}
+    }
+
+    await fetchInatFish(25, 2);
+    if (speciesPool.length < 5) await fetchInatFish(120, 5);
+
+    let fishCardsHtml = '';
+    if (speciesPool.length >= 1) {
+      const weekFish = speciesPool[0];
+      const dayPool = speciesPool.length > 1 ? speciesPool.slice(1) : speciesPool;
+      const dayFish = dayPool[now.getDate() % dayPool.length];
+      let others = speciesPool.filter(s => s.name !== weekFish.name && s.name !== dayFish.name)
+        .slice(0, 3).map(s => s.name);
+      if (others.length < 3) {
+        for (const f of ['Щука', 'Речной окунь', 'Плотва', 'Лещ', 'Карась']) {
+          if (others.length >= 3) break;
+          if (f.toLowerCase() !== dayFish.name.toLowerCase() && f.toLowerCase() !== weekFish.name.toLowerCase() && !others.includes(f)) others.push(f);
+        }
+      }
+
+      fishCardsHtml = `
+        <div class="bio-subcard" style="margin-top:10px;" onclick="openPhoto('${dayFish.fullImg}', '${dayFish.name}')">
+          <img class="bio-img" src="${dayFish.img}" alt="${dayFish.name}">
+          <div>
+            <div class="bio-tag-day fish">🎣 РЫБА ДНЯ РЯДОМ</div>
+            <div class="bio-name">${dayFish.name}</div>
+            <div class="bio-desc">Герой сегодняшнего дня в местных водоёмах</div>
+          </div>
+        </div>
+        <div class="bio-subcard" onclick="openPhoto('${weekFish.fullImg}', '${weekFish.name}')">
+          <img class="bio-img" src="${weekFish.img}" alt="${weekFish.name}">
+          <div>
+            <div class="bio-tag-week">🏆 РЫБА НЕДЕЛИ</div>
+            <div class="bio-name">${weekFish.name}</div>
+            <div class="bio-desc">Самый частый улов в водоёмах рядом</div>
+          </div>
+        </div>
+        ${others.length ? `<div class="bio-more">Кого ещё можно поймать: <b>${others.join(', ')}</b></div>` : ''}
+      `;
+    }
+
+    box.innerHTML = `
+      <div class="advice-item" style="padding-top:0;">
+        🎣 <b>Прогноз клёва:</b> <span style="color:${biteColor};font-weight:800;">${biteTitle}</span><br>
+        <span style="font-size:13.5px;color:#cbd5e1;">${biteNote}</span>
+      </div>
+      ${iceHtml}
+      ${fishCardsHtml}
+    `;
+  }
+
+
+
+  const chartZonesAndLinePlugin = {
+    id: 'chartZonesAndLine',
+    beforeDatasetsDraw(chart) {
+      const zone = chart.config.options.plugins.normZone;
+      if (!zone) return;
+      const yScale = chart.scales.y;
+      const { left, right, top, bottom } = chart.chartArea;
+      const yTop = Math.max(top, Math.min(bottom, yScale.getPixelForValue(zone.max)));
+      const yBot = Math.max(top, Math.min(bottom, yScale.getPixelForValue(zone.min)));
+      const ctx = chart.ctx;
+      ctx.save();
+
+      if (zone.isPressure) {
+        if (yTop > top) {
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.08)';
+          ctx.fillRect(left, top, right - left, yTop - top);
+          ctx.fillStyle = 'rgba(253, 186, 116, 0.75)';
+          ctx.font = '600 10px sans-serif';
+          ctx.fillText('Выше нормы', left + 6, top + 12);
+        }
+        if (bottom > yBot) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+          ctx.fillRect(left, yBot, right - left, bottom - yBot);
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.75)';
+          ctx.font = '600 10px sans-serif';
+          ctx.fillText('Ниже нормы', left + 6, bottom - 5);
+        }
+      }
+
+      if (yBot > yTop) {
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.13)';
+        ctx.fillRect(left, yTop, right - left, yBot - yTop);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(left, yTop); ctx.lineTo(right, yTop);
+        ctx.moveTo(left, yBot); ctx.lineTo(right, yBot);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(110, 231, 183, 0.92)';
+        ctx.font = '600 10.5px sans-serif';
+        ctx.fillText(zone.label, left + 6, yTop + 13);
+      }
+      ctx.restore();
+    },
+    afterDatasetsDraw(chart) {
+      const idx = chart.config.options.plugins.forecastLineIndex;
+      if (idx === undefined || idx === null || idx < 0) return;
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data || !meta.data[idx]) return;
+      const x = meta.data[idx].x;
+      const { top, bottom } = chart.chartArea;
+      const ctx = chart.ctx;
+      const fColor = chart.config.options.plugins.forecastColor || '#34d399';
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = fColor;
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, bottom);
+      ctx.stroke();
+      ctx.fillStyle = fColor;
+      ctx.font = '700 11px sans-serif';
+      ctx.fillText('Прогноз →', Math.min(x + 5, chart.chartArea.right - 64), top + 13);
+      ctx.restore();
+    }
+  };
+
+  async function loadForecastAccuracy() {
+    try {
+      const url = `${URL_ENSEMBLE}?latitude=${cfg.lat}&longitude=${cfg.lon}&hourly=temperature_2m,precipitation&models=ecmwf_ifs025&forecast_days=10&timezone=auto`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || !data.hourly) return;
+
+      const hr = data.hourly;
+      const tKeys = Object.keys(hr).filter(k => k.startsWith('temperature_2m_member'));
+      const pKeys = Object.keys(hr).filter(k => k.startsWith('precipitation_member'));
+      if (tKeys.length < 10) return;
+
+      ensembleHourlyMap = {};
+      const dayBuckets = {};
+
+      for (let i = 0; i < hr.time.length; i++) {
+        const tStr = hr.time[i];
+        const dStr = tStr.slice(0, 10);
+        const leadDays = i / 24;
+        const baseCap = Math.max(56, Math.round(92 - leadDays * 3.8));
+
+        const tVals = tKeys.map(k => hr[k][i]).filter(v => v !== null && !isNaN(v));
+        const tMean = tVals.reduce((a, b) => a + b, 0) / tVals.length;
+        const tStd = Math.sqrt(tVals.reduce((a, b) => a + (b - tMean) ** 2, 0) / tVals.length);
+
+        let precipPenalty = 0;
+        if (pKeys.length >= 10) {
+          const wetCount = pKeys.filter(k => (hr[k][i] || 0) >= 0.2).length;
+          const wetRatio = wetCount / pKeys.length;
+          precipPenalty = Math.round((1 - Math.abs(wetRatio - 0.5) * 2) * 8);
+        }
+
+        const acc = Math.max(42, Math.min(baseCap, Math.round(baseCap - tStd * 6.5 - precipPenalty)));
+        ensembleHourlyMap[tStr] = acc;
+
+        if (!dayBuckets[dStr]) dayBuckets[dStr] = [];
+        dayBuckets[dStr].push(acc);
+      }
+
+      ensembleDailyMap = {};
+      Object.keys(dayBuckets).forEach(dStr => {
+        const arr = dayBuckets[dStr];
+        ensembleDailyMap[dStr] = Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+      });
+
+      if (weatherCache) {
+        updateChartView();
+        renderForecast(weatherCache);
+      }
+    } catch (e) {}
+  }
+
+  function accToColor(acc) {
+    if (acc >= 80) return '#34d399';
+    if (acc >= 65) return '#facc15';
+    return '#fb7185';
+  }
+
+  function switchMetric(m, btn) {
+    currentMetric = m;
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateChartView();
+  }
+
+  function switchPeriod(p, btn) {
+    currentPeriod = p;
+    document.querySelectorAll('.p-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const yBar = document.getElementById('yearBar');
+    if (p === 'year') {
+      yBar.classList.add('show');
+      renderYearButtons();
+    } else {
+      yBar.classList.remove('show');
+    }
+    updateChartView();
+  }
+
+  function renderYearButtons() {
+    const curY = new Date().getFullYear();
+    const box = document.getElementById('yearBtns');
+    box.innerHTML = '';
+    [curY - 2, curY - 1, curY].forEach(y => {
+      const b = document.createElement('button');
+      b.className = 'y-btn' + (y === selectedYear ? ' active' : '');
+      b.textContent = y;
+      b.onclick = () => { selectedYear = y; renderYearButtons(); updateChartView(); };
+      box.appendChild(b);
+    });
+  }
+
+  async function updateChartView() {
+    if (!weatherCache) return;
+    const now = new Date();
+    const todayStr = fmtDate(now);
+    const localTimeStr = (weatherCache.current && weatherCache.current.time) ? weatherCache.current.time : '';
+    const nowHour = localTimeStr.length >= 13 ? parseInt(localTimeStr.slice(11, 13), 10) : now.getHours();
+    const nowHourStr = todayStr + 'T' + String(nowHour).padStart(2, '0') + ':00';
+    const shortDays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const shortMonths = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+
+    let labels = [], values = [], accList = [], forecastIdx = -1;
+
+    if (currentPeriod === 'day' || currentPeriod === '3d' || currentPeriod === 'week') {
+      let startStr = todayStr, endStr = todayStr;
+      if (currentPeriod === '3d') {
+        const d1 = new Date(now); d1.setDate(now.getDate() - 1);
+        const d2 = new Date(now); d2.setDate(now.getDate() + 1);
+        startStr = fmtDate(d1); endStr = fmtDate(d2);
+      } else if (currentPeriod === 'week') {
+        const dayOfWeek = (now.getDay() + 6) % 7;
+        const mon = new Date(now); mon.setDate(now.getDate() - dayOfWeek);
+        const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+        startStr = fmtDate(mon); endStr = fmtDate(sun);
+      }
+
+      const hr = weatherCache.hourly;
+      for (let i = 0; i < hr.time.length; i++) {
+        const tStr = hr.time[i];
+        const dPart = tStr.slice(0, 10);
+        if (dPart >= startStr && dPart <= endStr) {
+          if (tStr === nowHourStr) forecastIdx = labels.length;
+          if (currentPeriod === 'day') {
+            labels.push(tStr.slice(11, 16));
+          } else if (currentPeriod === 'week') {
+            const dtObj = new Date(dPart + 'T12:00:00');
+            const wName = shortDays[dtObj.getDay()];
+            labels.push(`${wName} ${tStr.slice(8, 10)}.${tStr.slice(5, 7)} ${tStr.slice(11, 16)}`);
+          } else {
+            labels.push(`${tStr.slice(8, 10)}.${tStr.slice(5, 7)} ${tStr.slice(11, 16)}`);
+          }
+          if (currentMetric === 'temp') values.push(hr.temperature_2m[i]);
+          else if (currentMetric === 'press') values.push(Math.round(hr.surface_pressure[i] * 0.750062));
+          else values.push(hr.shortwave_radiation[i]);
+
+          accList.push(ensembleHourlyMap[tStr] || 82);
+        }
+      }
+      if (currentPeriod === 'day' && labels.length === 24) {
+        labels.push('24:00');
+        values.push(values[values.length - 1]);
+        accList.push(accList[accList.length - 1]);
+      }
+      document.getElementById('chartTag').textContent = currentPeriod === 'day'
+        ? 'Сегодня (0:00-24:00)'
+        : (currentPeriod === '3d' ? 'Вчера • Сегодня • Завтра' : 'Календарная неделя (Пн–Вс)');
+    } else {
+      let startStr = '', endStr = '';
+      const curYear = now.getFullYear();
+      if (currentPeriod === 'month') {
+        const firstDay = new Date(curYear, now.getMonth(), 1);
+        const lastDay = new Date(curYear, now.getMonth() + 1, 0);
+        startStr = fmtDate(firstDay); endStr = fmtDate(lastDay);
+        const mTitle = firstDay.toLocaleString('ru', { month: 'long' });
+        document.getElementById('chartTag').textContent = mTitle.charAt(0).toUpperCase() + mTitle.slice(1);
+      } else {
+        startStr = `${selectedYear}-01-01`;
+        endStr = `${selectedYear}-12-31`;
+        document.getElementById('chartTag').textContent = `${selectedYear} год`;
+      }
+
+      const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
+      const yestStr = fmtDate(yesterday);
+      const archEnd = endStr < yestStr ? endStr : yestStr;
+
+      const mapVal = new Map();
+      if (startStr <= archEnd) {
+        try {
+          const arch = await fetchArchiveRange(startStr, archEnd);
+          if (arch && arch.daily) {
+            for (let i = 0; i < arch.daily.time.length; i++) {
+              const dt = arch.daily.time[i];
+              let v = null;
+              if (currentMetric === 'temp') v = arch.daily.temperature_2m_mean[i];
+              else if (currentMetric === 'press') v = arch.daily.surface_pressure_mean[i] ? Math.round(arch.daily.surface_pressure_mean[i] * 0.750062) : null;
+              else {
+                const radMj = arch.daily.shortwave_radiation_sum[i];
+                const daySec = (arch.daily.daylight_duration && arch.daily.daylight_duration[i]) || 43200;
+                const dayHrs = Math.max(4, daySec / 3600);
+                v = (radMj !== null && radMj !== undefined) ? Math.round((radMj * 277.78) / dayHrs) : null;
+              }
+              if (v !== null) mapVal.set(dt, v);
+            }
+          }
+        } catch (e) {}
+      }
+
+      const dy = weatherCache.daily;
+      for (let i = 0; i < dy.time.length; i++) {
+        const dt = dy.time[i];
+        if (dt >= startStr && dt <= endStr) {
+          let v = null;
+          if (currentMetric === 'temp') v = +((dy.temperature_2m_max[i] + dy.temperature_2m_min[i]) / 2).toFixed(1);
+          else if (currentMetric === 'press') {
+            const pSlice = weatherCache.hourly.surface_pressure.slice(i * 24, (i + 1) * 24);
+            v = Math.round((pSlice.reduce((a, b) => a + b, 0) / pSlice.length) * 0.750062);
+          } else {
+            const radMj = dy.shortwave_radiation_sum[i] || 0;
+            const daySec = (dy.daylight_duration && dy.daylight_duration[i]) || 43200;
+            const dayHrs = Math.max(4, daySec / 3600);
+            v = Math.round((radMj * 277.78) / dayHrs);
+          }
+          mapVal.set(dt, v);
+        }
+      }
+
+      const sortedDates = Array.from(mapVal.keys()).sort();
+      sortedDates.forEach((dt, idx) => {
+        if (dt === todayStr) forecastIdx = idx;
+        if (currentPeriod === 'year') {
+          const mIdx = parseInt(dt.slice(5, 7), 10) - 1;
+          labels.push(`${dt.slice(8, 10)} ${shortMonths[mIdx]}`);
+        } else {
+          labels.push(dt.slice(8, 10) + '.' + dt.slice(5, 7));
+        }
+        values.push(mapVal.get(dt));
+        accList.push(ensembleDailyMap[dt] || 75);
+      });
+    }
+
+    drawChart(labels, values, forecastIdx, accList);
+  }
+
+  function drawChart(labels, values, forecastIdx, accList) {
+    const limitIdx = forecastIdx >= 0 ? forecastIdx : values.length - 1;
+    let minV = Infinity, maxV = -Infinity, minLbl = '', maxLbl = '', sumV = 0, cntV = 0;
+    for (let i = 0; i <= limitIdx; i++) {
+      const v = values[i];
+      if (v !== null && !isNaN(v)) {
+        if (v < minV) { minV = v; minLbl = labels[i] || ''; }
+        if (v > maxV) { maxV = v; maxLbl = labels[i] || ''; }
+        sumV += v; cntV++;
+      }
+    }
+    if (cntV > 0) {
+      const avgV = (sumV / cntV).toFixed(1);
+      const unit = currentMetric === 'temp' ? '°C' : (currentMetric === 'press' ? ' мм' : ' Вт/м²');
+      const fmt = v => (currentMetric === 'temp' && v > 0 ? '+' : '') + v + unit;
+      document.getElementById('stMin').textContent = fmt(minV);
+      document.getElementById('stAvg').textContent = fmt(avgV);
+      document.getElementById('stMax').textContent = fmt(maxV);
+      document.getElementById('stMinWhen').textContent = minLbl ? (currentPeriod === 'day' ? `в ${minLbl}` : minLbl) : '';
+      document.getElementById('stMaxWhen').textContent = maxLbl ? (currentPeriod === 'day' ? `в ${maxLbl}` : maxLbl) : '';
+      const avgWhenEl = document.getElementById('stAvgWhen');
+      if (avgWhenEl) {
+        avgWhenEl.textContent = (currentPeriod === 'year' && selectedYear < new Date().getFullYear()) ? ('за ' + selectedYear + ' год') : 'до этого часа';
+      }
+    }
+
+    if (typeof Chart === 'undefined') return;
+
+    const isCold = weatherCache && weatherCache.current && weatherCache.current.temperature_2m < 0;
+    const tempColor = isCold ? '#38bdf8' : '#fb7185';
+    const baseColor = currentMetric === 'temp' ? tempColor : (currentMetric === 'press' ? '#a78bfa' : '#facc15');
+
+    let avgAcc = 82;
+    if (forecastIdx >= 0 && accList.length > forecastIdx) {
+      const fSlice = accList.slice(forecastIdx);
+      avgAcc = Math.round(fSlice.reduce((a, b) => a + b, 0) / fSlice.length);
+    }
+    const headerForecastColor = accToColor(avgAcc);
+
+    const elev = (weatherCache && weatherCache.elevation) || 150;
+    const localNormP = Math.round(760 - elev / 10.5);
+    let normZone = null;
+    let yMin = undefined, yMax = undefined;
+
+    if (currentMetric === 'light') {
+      normZone = { min: 150, max: 550, label: 'Норма для растений (150–550 Вт/м²)', isPressure: false };
+      yMin = 0;
+      yMax = 620;
+    } else if (currentMetric === 'press') {
+      normZone = { min: localNormP - 4, max: localNormP + 4, label: `Норма (${localNormP - 4}–${localNormP + 4} мм)`, isPressure: true };
+      const allV = values.filter(v => v !== null && !isNaN(v));
+      yMin = Math.min(localNormP - 18, ...(allV.length ? allV : [localNormP]));
+      yMax = Math.max(localNormP + 18, ...(allV.length ? allV : [localNormP]));
+    }
+
+    if (chartInstance) chartInstance.destroy();
+    const ctx = document.getElementById('mainCanvas').getContext('2d');
+
+    chartInstance = new Chart(ctx, {
+      type: 'line',
+      plugins: [chartZonesAndLinePlugin],
+      data: {
+        labels,
+        datasets: [{
+          data: values,
+          borderColor: baseColor,
+          backgroundColor: baseColor + '22',
+          borderWidth: 2.5,
+          pointRadius: 0,
+          fill: true,
+          tension: 0.3,
+          segment: {
+            borderDash: sCtx => (forecastIdx >= 0 && sCtx.p0DataIndex >= forecastIdx) ? [5, 5] : undefined,
+            borderColor: sCtx => {
+              const idx = sCtx.p0DataIndex;
+              if (forecastIdx >= 0 && idx >= forecastIdx) {
+                return accToColor(accList[idx] || 75);
+              }
+              if (currentMetric === 'press') {
+                const v = sCtx.p0.parsed.y;
+                if (v > localNormP + 4) return '#fb923c';
+                if (v < localNormP - 4) return '#38bdf8';
+                return '#34d399';
+              }
+              return baseColor;
+            }
+          }
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          forecastLineIndex: forecastIdx,
+          forecastColor: headerForecastColor,
+          normZone: normZone
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: '#94a3b8',
+              font: { size: 11, weight: '600' },
+              autoSkip: false,
+              maxRotation: 0,
+              callback: function(val) {
+                const lbl = this.getLabelForValue(val);
+                if (currentPeriod === 'day') {
+                  return ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'].includes(lbl) ? lbl.replace(/^0/, '') : '';
+                }
+                if (currentPeriod === '3d') {
+                  return lbl.endsWith('00:00') || lbl.endsWith('12:00') ? lbl.replace(' 00:00', '') : '';
+                }
+                if (currentPeriod === 'week') {
+                  return lbl.endsWith('12:00') ? lbl.replace(' 12:00', '') : '';
+                }
+                if (currentPeriod === 'month') {
+                  const dayNum = parseInt(lbl.slice(0, 2), 10);
+                  return (dayNum % 2 === 1) ? lbl : '';
+                }
+                if (currentPeriod === 'year') {
+                  return lbl.startsWith('01 ') ? lbl.slice(3) : '';
+                }
+                return lbl;
+              }
+            },
+            grid: { display: false }
+          },
+          y: {
+            min: yMin,
+            max: yMax,
+            ticks: {
+              color: '#94a3b8',
+              font: { size: 11 },
+              callback: function(val) {
+                if (currentMetric === 'light') return val + ' Вт/м²';
+                return val;
+              }
+            },
+            grid: { color: 'rgba(148,163,184,0.09)' }
+          }
+        }
+      }
+    });
+  }
+
+  function toggleChartsSection() {
+    const sec = document.getElementById('chartsCollapsible');
+    const btn = document.getElementById('chartToggleBtn');
+    const arr = document.getElementById('chartToggleArrow');
+    if (!sec || !btn) return;
+    const isHidden = sec.style.display === 'none' || sec.style.display === '';
+    sec.style.display = isHidden ? 'block' : 'none';
+    btn.firstElementChild.textContent = isHidden ? '📊 Скрыть графики' : '📊 Показать графики (Температура, Давление, Свет)';
+    if (arr) arr.textContent = isHidden ? '▴' : '▾';
+    localStorage.setItem('md_charts_open', isHidden ? '1' : '0');
+    if (isHidden && typeof updateChartView === 'function') {
+      setTimeout(() => { updateChartView(); }, 50);
+    }
+  }
+
+  function getWeatherInfo(code, tempC) {
+    if (code === 96 || code === 99) return { icon: '🧊', text: code === 99 ? 'Сильный град' : 'Град', isHail: true };
+    if (code >= 95) return { icon: '⛈', text: 'Гроза', isHail: false };
+    if (code === 0) return { icon: '☀️', text: 'Ясно', isHail: false };
+    if (code === 1 || code === 2) return { icon: '⛅', text: 'Малооблачно', isHail: false };
+    if (code === 3) return { icon: '☁️', text: 'Пасмурно', isHail: false };
+    if (code >= 45 && code <= 48) return { icon: '🌫', text: 'Туман', isHail: false };
+    if (code >= 51 && code <= 57) return { icon: '🌦', text: code >= 56 ? 'Ледяная морось' : 'Морось', isHail: false };
+    if (code === 66 || code === 67) return { icon: '🌨', text: 'Ледяной дождь', isHail: false };
+    if ((code >= 61 && code <= 65) || (code >= 80 && code <= 82)) {
+      if (tempC !== undefined && tempC >= -1 && tempC <= 2.5) return { icon: '🌨', text: 'Снег с дождём', isHail: false };
+      return { icon: '🌧', text: code === 65 || code === 82 ? 'Ливень' : 'Дождь', isHail: false };
+    }
+    if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
+      return { icon: '❄️', text: code === 75 || code === 86 ? 'Снегопад' : 'Снег', isHail: false };
+    }
+    return { icon: '🌤', text: 'Переменно', isHail: false };
+  }
+
+  function windArrow(deg) {
+    const arrows = ['↓', '↙', '←', '↖', '↑', '↗', '→', '↘'];
+    return arrows[Math.round(((deg % 360) / 45)) % 8];
+  }
+
+  function renderForecast(d) {
+    const box = document.getElementById('forecastBox');
+    if (!box) return;
+    const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const monthsShort = ['янв.', 'фев.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сен.', 'окт.', 'ноя.', 'дек.'];
+    const localTimeStr = (d.current && d.current.time) ? d.current.time : '';
+    const nowHour = localTimeStr.length >= 13 ? parseInt(localTimeStr.slice(11, 13), 10) : new Date().getHours();
+    let html = '';
+
+    for (let i = 12; i < 24; i++) {
+      const dtStr = d.daily.time[i];
+      const dt = new Date(dtStr + 'T12:00:00');
+      const isPast = i < 14;
+      const isToday = i === 14;
+      const isTomorrow = i === 15;
+
+      let dayTitle = days[dt.getDay()];
+      if (i === 12) dayTitle = 'Позавчера';
+      else if (i === 13) dayTitle = 'Вчера';
+      else if (isToday) dayTitle = 'Сегодня';
+      else if (isTomorrow) dayTitle = 'Завтра';
+
+      const dateSub = `${dt.getDate()} ${monthsShort[dt.getMonth()]}` + (!isPast ? ' ▾' : '');
+      const tMax = Math.round(d.daily.temperature_2m_max[i]);
+      const tMin = Math.round(d.daily.temperature_2m_min[i]);
+      const fmtT = v => (v > 0 ? '+' : '') + v + '°C';
+
+      const wCode = (d.daily.weather_code && d.daily.weather_code[i]) || 0;
+      const wInfo = getWeatherInfo(wCode, tMax);
+
+      const wMaxMs = d.daily.wind_speed_10m_max ? (d.daily.wind_speed_10m_max[i] / 3.6).toFixed(1) : '3.0';
+      const wDeg = d.hourly.wind_direction_10m ? d.hourly.wind_direction_10m[i * 24 + 12] : 0;
+      const wStr = `${windArrow(wDeg)} ${windDirWords(wDeg)} ${wMaxMs} м/с`;
+
+      let subLine = '';
+      if (isPast) {
+        subLine = '<span class="day-sub" style="color:#38bdf8;">Прошедшая погода (архив)</span>';
+      } else {
+        const acc = ensembleDailyMap[dtStr] || (isToday ? 88 : Math.max(55, 86 - (i - 14) * 3));
+        const accColor = acc >= 80 ? '#34d399' : (acc >= 65 ? '#facc15' : '#fb7185');
+        subLine = `<span class="day-sub" style="color:${accColor};">Точность прогноза: ${acc}%</span>`;
+      }
+
+      const rainMm = (d.daily.rain_sum[i] || 0) + (d.daily.showers_sum[i] || 0);
+      const snowCm = d.daily.snowfall_sum ? d.daily.snowfall_sum[i] : 0;
+      let pillHtml = '<span class="precip-pill precip-none">без осадков</span>';
+      if (wInfo.isHail) {
+        pillHtml = '<span class="precip-pill precip-hail">🧊 Град!</span>';
+      } else if (wInfo.text === 'Снег с дождём' && (rainMm >= 0.2 || snowCm >= 0.2)) {
+        const wetCm = snowCm >= 0.2 ? snowCm : +(rainMm * 0.6).toFixed(1);
+        pillHtml = `<span class="precip-pill precip-rain" style="line-height:1.25;">${rainMm.toFixed(1).replace('.', ',')} мм<br><span style="font-size:11px;opacity:0.9;">~${wetCm.toFixed(1).replace('.', ',')} см</span></span>`;
+      } else if (snowCm >= 0.2 && snowCm * 7 >= rainMm) {
+        pillHtml = `<span class="precip-pill precip-snow">${snowCm.toFixed(1).replace('.', ',')} см</span>`;
+      } else if (rainMm >= 0.2) {
+        pillHtml = `<span class="precip-pill precip-rain">${rainMm.toFixed(1).replace('.', ',')} мм</span>`;
+      }
+
+      let hoursHtml = '';
+      let clickAttr = '';
+      if (!isPast) {
+        clickAttr = `onclick="toggleHours('hr_${i}')"`;
+        const startH = isToday ? nowHour : 0;
+        for (let h = startH; h < 24; h++) {
+          if (!isToday && h % 3 !== 0) continue;
+          const idxH = i * 24 + h;
+          const ht = Math.round(d.hourly.temperature_2m[idxH]);
+          const hp = d.hourly.precipitation[idxH] || 0;
+          const hw = Math.round((d.hourly.wind_speed_10m ? d.hourly.wind_speed_10m[idxH] : 0) / 3.6);
+          const hRad = Math.round((d.hourly.shortwave_radiation ? d.hourly.shortwave_radiation[idxH] : 0));
+          const hCode = (d.hourly.weather_code && d.hourly.weather_code[idxH]) || 0;
+          const hInfo = getWeatherInfo(hCode, ht);
+
+          hoursHtml += `<div class="h-cell">
+            <div style="color:#94a3b8;font-weight:700;">${String(h).padStart(2, '0')}:00</div>
+            <div style="font-size:18px;margin:3px 0;">${hInfo.icon}</div>
+            <div style="font-size:10.5px;color:${hInfo.isHail ? '#fda4af' : '#cbd5e1'};margin-bottom:3px;">${hInfo.text}</div>
+            <div style="font-weight:800;font-size:14.5px;color:#fff;">${fmtT(ht)}</div>
+            <div style="color:#38bdf8;font-size:11px;margin-top:2px;">${hp > 0 ? hp.toFixed(1) + ' мм' : 'сухо'}</div>
+            <div style="color:#94a3b8;font-size:11px;">🌬 ${hw} м/с</div>
+            <div style="color:#facc15;font-size:10.5px;margin-top:1px;">☀️ ${hRad} Вт/м²</div>
+          </div>`;
+        }
+      }
+
+      html += `<div class="day-block">
+        <div class="day-row ${isPast ? 'past' : ''}" ${clickAttr}>
+          <div>
+            <div class="day-name">${dayTitle}</div>
+            <div class="day-date">${dateSub}</div>
+          </div>
+          <div class="day-mid">
+            <div class="day-temps">Ночь ${fmtT(tMin)} &nbsp;День ${fmtT(tMax)}</div>
+            <div class="day-wind">${wStr}</div>
+            ${subLine}
+          </div>
+          <div class="day-ico-box">
+            <span class="day-ico">${wInfo.icon}</span>
+            <span class="day-ico-lbl ${wInfo.isHail ? 'hail' : ''}">${wInfo.text}</span>
+          </div>
+          ${pillHtml}
+        </div>
+        ${!isPast ? `<div class="hourly-strip" id="hr_${i}">${hoursHtml}</div>` : ''}
+      </div>`;
+    }
+    box.innerHTML = html;
+  }
+
+  function toggleHours(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('open');
+  }
+
+  async function loadBirds() {
+    const box = document.getElementById('birdsBox');
+    if (!box) return;
+    try {
+      let valid = [];
+      for (const rad of [15, 60]) {
+        const res = await fetch(`${URL_BIRDS}?lat=${cfg.lat}&lng=${cfg.lon}&radius=${rad}&iconic_taxa=Aves&captive=false&locale=ru&per_page=12`);
+        const data = await res.json();
+        const found = (data.results || []).filter(r => r.taxon && r.taxon.default_photo);
+        found.forEach(item => {
+          if (!valid.some(v => v.taxon.id === item.taxon.id)) valid.push(item);
+        });
+        if (valid.length >= 4) break;
+      }
+
+      if (!valid.length) {
+        box.textContent = 'Наблюдений рядом пока немного.';
+        return;
+      }
+
+      const now = new Date();
+      const weekBird = valid[0];
+      const nonPigeon = valid.slice(1).filter(r => !(r.taxon.preferred_common_name || "").toLowerCase().includes("сизый голубь")); const dayPool = nonPigeon.length ? nonPigeon : (valid.length > 1 ? valid.slice(1) : valid);
+      const dayBird = dayPool[now.getDate() % dayPool.length];
+      const others = valid.filter(r => r.taxon.id !== weekBird.taxon.id && r.taxon.id !== dayBird.taxon.id)
+        .slice(0, 3).map(r => r.taxon.preferred_common_name || r.taxon.name);
+
+      const dName = dayBird.taxon.preferred_common_name || dayBird.taxon.name;
+      const wName = weekBird.taxon.preferred_common_name || weekBird.taxon.name;
+      const dFull = dayBird.taxon.default_photo.medium_url || dayBird.taxon.default_photo.square_url;
+      const wFull = weekBird.taxon.default_photo.medium_url || weekBird.taxon.default_photo.square_url;
+      const m = now.getMonth() + 1;
+      const feederTip = (m >= 11 || m <= 3)
+        ? '<div style="font-size:12.5px;color:#94a3b8;margin-top:6px;">🌻 Зимой птицы особенно рады нежареным семечкам подсолнечника и несолёному салу в кормушке.</div>'
+        : '';
+
+      box.innerHTML = `
+        <div class="bio-subcard" onclick="openPhoto('${dFull}', '${dName}')">
+          <img class="bio-img" src="${dayBird.taxon.default_photo.square_url}" alt="${dName}">
+          <div>
+            <div class="bio-tag-day">🦩 ПТИЦА ДНЯ РЯДОМ</div>
+            <div class="bio-name">${dName}</div>
+            <div class="bio-desc">Герой сегодняшнего дня в окрестностях</div>
+          </div>
+        </div>
+        <div class="bio-subcard" onclick="openPhoto('${wFull}', '${wName}')">
+          <img class="bio-img" src="${weekBird.taxon.default_photo.square_url}" alt="${wName}">
+          <div>
+            <div class="bio-tag-week">🏆 ПТИЦА НЕДЕЛИ</div>
+            <div class="bio-name">${wName}</div>
+            <div class="bio-desc">Самый частый пернатый сосед в этом сезоне</div>
+          </div>
+        </div>
+        ${others.length ? `<div class="bio-more">Кого ещё можно увидеть и услышать: <b>${others.join(', ')}</b></div>` : ''}
+        ${feederTip}
+      `;
+    } catch (e) {
+      box.textContent = 'Не удалось загрузить данные о птицах.';
+    }
+  }
+
+  function renderAstronomy(d) {
+    const box = document.getElementById('astroBox');
+    if (!box) return;
+
+    const now = new Date();
+    const knownNewMoon = new Date('2025-01-29T12:36:00Z').getTime();
+    const cycle = 29.53058867 * 86400000;
+    const phase = (((now.getTime() - knownNewMoon) % cycle) + cycle) % cycle / cycle;
+    const illum = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
+
+    let phaseName = 'Новолуние', phaseIcon = '🌑';
+    if (phase >= 0.04 && phase < 0.22) { phaseName = 'Растущий серп'; phaseIcon = '🌒'; }
+    else if (phase >= 0.22 && phase < 0.28) { phaseName = 'Первая четверть'; phaseIcon = '🌓'; }
+    else if (phase >= 0.28 && phase < 0.47) { phaseName = 'Растущая Луна'; phaseIcon = '🌔'; }
+    else if (phase >= 0.47 && phase < 0.53) { phaseName = 'Полнолуние'; phaseIcon = '🌕'; }
+    else if (phase >= 0.53 && phase < 0.72) { phaseName = 'Убывающая Луна'; phaseIcon = '🌖'; }
+    else if (phase >= 0.72 && phase < 0.78) { phaseName = 'Последняя четверть'; phaseIcon = '🌗'; }
+    else if (phase >= 0.78 && phase < 0.96) { phaseName = 'Старая Луна'; phaseIcon = '🌘'; }
+
+    const folkMoons = [
+      'Волчья Луна', 'Снежная Луна', 'Червячная Луна', 'Розовая Луна',
+      'Цветочная Луна', 'Клубничная Луна', 'Оленья Луна', 'Осетровая Луна',
+      'Урожайная Луна', 'Охотничья Луна', 'Бобровая Луна', 'Холодная Луна'
+    ];
+    const folkName = folkMoons[now.getMonth()];
+    const moonDir = phase < 0.5 ? 'Растущая Луна' : 'Убывающая Луна';
+    const moonSubExtra = illum >= 96 ? `«${folkName}»` : moonDir;
+
+    const sr = (d.daily.sunrise[14] || '').slice(11, 16);
+    const ss = (d.daily.sunset[14] || '').slice(11, 16);
+    let durStr = '-- ч -- мин';
+    if (sr && ss) {
+      const [h1, m1] = sr.split(':').map(Number);
+      const [h2, m2] = ss.split(':').map(Number);
+      const diffMins = (h2 * 60 + m2) - (h1 * 60 + m1);
+      durStr = `${Math.floor(diffMins / 60)} ч ${String(diffMins % 60).padStart(2, '0')} мин`;
+    }
+
+    const eventsHtml = [];
+    const yr = now.getFullYear();
+    const events = [
+      { m: 1, d: 3, title: 'Звездопад Квадрантиды', desc: 'пик ночного метеорного потока (до 80–100 метеоров в час), виден невооружённым глазом.', isNight: true },
+      { m: 3, d: 20, title: 'Весеннее равноденствие', desc: 'день сравнялся с ночью, световой день начинает стремительно обгонять ночь.', isNight: false },
+      { m: 4, d: 22, title: 'Звездопад Лириды', desc: 'весенний метеорный поток — яркие падающие звёзды видны без телескопа.', isNight: true },
+      { m: 5, d: 6, title: 'Звездопад Эта-Аквариды', desc: 'утренний поток метеоров перед рассветом.', isNight: true },
+      { m: 6, d: 21, title: 'Летнее солнцестояние', desc: 'самый длинный световой день и самая короткая ночь в году.', isNight: false },
+      { m: 8, d: 12, title: 'Главный летний звездопад Персеиды', desc: 'до 100 ярких метеоров в час, лучше всего смотреть после полуночи вдали от фонарей.', isNight: true },
+      { m: 9, d: 22, title: 'Осеннее равноденствие', desc: 'астрономическая осень: день и ночь равны по длительности.', isNight: false },
+      { m: 10, d: 21, title: 'Звездопад Ориониды', desc: 'быстрые яркие метеоры осеннего неба.', isNight: true },
+      { m: 11, d: 17, title: 'Звездопад Леониды', desc: 'осенний метеорный поток на ночном небе.', isNight: true },
+      { m: 12, d: 14, title: 'Мощный звездопад Геминиды', desc: 'до 120 разноцветных метеоров в час — самый яркий поток зимы.', isNight: true },
+      { m: 12, d: 21, title: 'Зимнее солнцестояние', desc: 'самый короткий день в году — после 21 декабря солнце поворачивает на лето и день начнёт прибавляться!', isNight: false },
+      { m: 12, d: 22, title: 'Звездопад Урсиды', desc: 'декабрьский метеорный поток в созвездии Малой Медведицы.', isNight: true }
+    ];
+
+    const daysToFull = phase <= 0.5 ? (0.5 - phase) * 29.53058867 : (1.5 - phase) * 29.53058867;
+    const fullDate = new Date(now.getTime() + daysToFull * 86400000);
+    events.push({
+      m: fullDate.getMonth() + 1,
+      d: fullDate.getDate(),
+      title: `Полнолуние («${folkMoons[fullDate.getMonth()]}»)`,
+      desc: 'яркая полная Луна всю ночь — красиво освещает участок.',
+      isNight: true
+    });
+
+    const todayZero = new Date(yr, now.getMonth(), now.getDate()).getTime();
+    const dayMs = 86400000;
+
+    events.forEach(ev => {
+      [yr, yr + 1].forEach(checkYr => {
+        const evTime = new Date(checkYr, ev.m - 1, ev.d).getTime();
+        const diffDays = Math.round((evTime - todayZero) / dayMs);
+        if (diffDays >= 0 && diffDays <= 7) {
+          const whenStr = diffDays === 0 ? 'сегодня' : (diffDays === 1 ? 'завтра' : `через ${diffDays} дн. (${String(ev.d).padStart(2, '0')}.${String(ev.m).padStart(2, '0')})`);
+          let visNote = '';
+
+          if (ev.isNight && d.hourly && d.hourly.cloud_cover) {
+            const targetDateStr = `${checkYr}-${String(ev.m).padStart(2, '0')}-${String(ev.d).padStart(2, '0')}`;
+            let clouds = [];
+            for (let i = 0; i < d.hourly.time.length; i++) {
+              const ts = d.hourly.time[i];
+              if (ts.startsWith(targetDateStr)) {
+                const hr = parseInt(ts.slice(11, 13), 10);
+                if (hr >= 21 || hr <= 4) clouds.push(d.hourly.cloud_cover[i]);
+              }
+            }
+            if (clouds.length) {
+              const avgCloud = Math.round(clouds.reduce((a, b) => a + b, 0) / clouds.length);
+              if (avgCloud <= 30) visNote = ` ✨ <b>Небо обещает быть ясным (облачность ~${avgCloud}%)</b> — событие будет отлично видно!`;
+              else if (avgCloud <= 65) visNote = ` ⛅ <b>Переменная облачность (~${avgCloud}%)</b> — можно поймать в просветах между тучами.`;
+              else visNote = ` ☁️ <b>Ожидается плотная облачность (~${avgCloud}%)</b> — из-за туч увидеть, скорее всего, не получится.`;
+            }
+          }
+
+          eventsHtml.push(`<div class="advice-item">🌠 <b>${ev.title} (${whenStr}):</b> ${ev.desc}${visNote}</div>`);
+        }
+      });
+    });
+
+    const topClass = eventsHtml.length ? 'astro-top' : 'astro-top no-events';
+    const topBlock = `<div class="${topClass}">
+      <div class="astro-col">
+        <div class="stat-label">☀️ Световой день</div>
+        <div class="stat-val" style="font-size:17px;">${durStr}</div>
+        <div class="stat-sub">Восход ${sr}<br>Закат ${ss}</div>
+      </div>
+      <div class="astro-col">
+        <div class="stat-label">${phaseIcon} Фаза Луны</div>
+        <div class="stat-val" style="font-size:17px;">${phaseName}</div>
+        <div class="stat-sub">Освещённость ${illum}%<br>${moonSubExtra}</div>
+      </div>
+    </div>`;
+
+    box.innerHTML = topBlock + eventsHtml.join('');
+  }
+  let deferredPwaPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    const box = document.getElementById('pwaInstallBox');
+    if (box) box.style.display = 'block';
+  });
+
+  window.addEventListener('appinstalled', function() {
+    deferredPwaPrompt = null;
+    const box = document.getElementById('pwaInstallBox');
+    if (box) box.style.display = 'none';
+  });
+
+  async function installPwaApp() {
+    if (!deferredPwaPrompt) return;
+    deferredPwaPrompt.prompt();
+    try { await deferredPwaPrompt.userChoice; } catch (e) {}
+    deferredPwaPrompt = null;
+    const box = document.getElementById('pwaInstallBox');
+    if (box) box.style.display = 'none';
+  }
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    });
+  }
+</script>
+<div class="modal-backdrop" id="sensorsGuideModal" onclick="if(event.target===this)closeSensorsGuide()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <h2 style="margin:0;font-size:18px;">🛒 Какие датчики пригодятся на даче</h2>
+      <button type="button" class="sh-close-btn" onclick="closeSensorsGuide()">✕</button>
+    </div>
+    <p style="font-size:13px;color:#94a3b8;margin:6px 0 12px;line-height:1.4;">
+      Подойдут популярные Wi-Fi / Zigbee датчики (Tuya, Smart Life, Яндекс Умный Дом). Начать можно даже с одного самого важного:
+    </p>
+
+    <div class="guide-item">
+      <div class="guide-item-title">🔥 Датчик дыма и угарного газа (CO)</div>
+      <div class="guide-item-desc">Спасает жизнь в домах с печью, камином, газовым котлом и в бане. Сразу поднимет тревогу при задымлении или утечке угарного газа.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-item-title">⚡ Контроль сети 220 В и реле напряжения</div>
+      <div class="guide-item-desc">Сообщит об отключении света, покажет время аварии и предупредит о скачках напряжения, опасных для холодильника и котла.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-item-title">🏡 Термометр в дом и кессон скважины</div>
+      <div class="guide-item-desc">Защитит трубы от разморозки зимой (предупредит при падении ниже +4°C), а летом напомнит включить кондиционер в жару для защиты сердца пожилых.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-item-title">💨 Датчик углекислого газа (CO₂)</div>
+      <div class="guide-item-desc">Подскажет, когда в закрытом доме стало душно и пора проветрить — убирает сонливость и головную боль.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-item-title">💦 Датчик протечки и давления воды</div>
+      <div class="guide-item-desc">Убережёт пол и ремонт от потопа под бойлером или раковиной, а на летнем водопроводе сообщит, когда дали воду для полива.</div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <button type="button" class="btn-primary" style="flex:1 1 160px;margin:0;" onclick="closeSensorsGuide(); openSensorsSetup();">➕ Попробовать в демо-режиме</button>
+      <button type="button" class="sh-invite-btn-sec" style="flex:1 1 120px;" onclick="closeSensorsGuide()">Закрыть</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
