@@ -379,6 +379,19 @@
   .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 7px 0; gap: 10px; }
   select.select-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 13.5px; margin-top: 6px; }
 </style>
+<link rel="stylesheet" href="https://unpkg.com" crossorigin="" />
+<style>
+  .map-picker-box {
+    display: none; margin-top: 10px; border-radius: 12px; overflow: hidden;
+    border: 1px solid #334155; background: #0f172a;
+  }
+  .map-picker-box.open { display: block; }
+  #leafletMap { width: 100%; height: 240px; }
+  .map-picker-bar {
+    padding: 8px 10px; display: flex; justify-content: space-between;
+    align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #cbd5e1;
+  }
+</style>
 </head>
 <body>
 
@@ -574,6 +587,7 @@
     </div>
     <div class="results-list" id="searchResults"></div>
     
+
     <div id="extraSettings" style="display:none;">
       <div class="divider"></div>
       <div style="margin-bottom:10px;">
@@ -975,34 +989,214 @@
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
     );
   }
+  let mapInstance = null;
+  let mapMarker = null;
+  let pickedMapData = null;
+
+  function ensureLeafletLoaded() {
+    return new Promise(function(resolve, reject) {
+      if (window.L) { resolve(); return; }
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com';
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function toggleMapPicker() {
+    const box = document.getElementById('mapPickerBox');
+    if (!box) return;
+    const isOpen = box.classList.toggle('open');
+    if (!isOpen) return;
+
+    const lbl = document.getElementById('mapPickedLabel');
+    lbl.textContent = 'Загрузка карты…';
+
+    try {
+      await ensureLeafletLoaded();
+    } catch (e) {
+      lbl.textContent = 'Не удалось загрузить карту. Проверьте интернет.';
+      return;
+    }
+
+    const startLat = (cfg && cfg.lat) ? cfg.lat : 55.75;
+    const startLon = (cfg && cfg.lon) ? cfg.lon : 37.62;
+    const startZoom = (cfg && cfg.lat) ? 12 : 6;
+
+    if (!mapInstance) {
+      mapInstance = L.map('leafletMap').setView([startLat, startLon], startZoom);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap'
+      }).addTo(mapInstance);
+
+      mapInstance.on('click', async function(e) {
+        const lat = +e.latlng.lat.toFixed(6);
+        const lon = +e.latlng.lng.toFixed(6);
+        if (mapMarker) mapMarker.setLatLng([lat, lon]);
+        else mapMarker = L.marker([lat, lon]).addTo(mapInstance);
+
+        lbl.textContent = 'Определяем название места…';
+        let title = 'Мой участок';
+        let reg = '';
+        try {
+          const nomUrl = 'https://' + 'nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lon + '&accept-language=ru';
+          const r = await fetch(nomUrl);
+          const j = await r.json();
+          if (j && j.address) {
+            title = j.address.village || j.address.hamlet || j.address.suburb || j.address.neighbourhood || j.address.town || j.address.city || title;
+            reg = formatShortRegion([j.address.county, j.address.state].filter(Boolean).join(', '));
+          }
+        } catch (err) {}
+
+        pickedMapData = { title: title, lat: lat, lon: lon, reg: reg };
+        lbl.innerHTML = '📍 <b>' + title + '</b>' + (reg ? ' (' + reg + ')' : '');
+        document.getElementById('mapConfirmBtn').style.display = 'inline-block';
+      });
+    } else {
+      setTimeout(function() { mapInstance.invalidateSize(); }, 150);
+    }
+    lbl.textContent = 'Нажмите пальцем на ваш участок на карте';
+  }
+
+  function confirmMapPick() {
+    if (!pickedMapData) return;
+    document.getElementById('mapPickerBox').classList.remove('open');
+    selectPlace(pickedMapData.title, pickedMapData.lat, pickedMapData.lon, pickedMapData.reg);
+  }
+
   async function searchCity() {
     const q = document.getElementById('cityInput').value.trim();
     const list = document.getElementById('searchResults');
     if (!q) return;
-    list.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Поиск…</div>';
-    try {
-      const res = await fetch(URL_GEO + '?name=' + encodeURIComponent(q) + '&count=6&language=ru&format=json');
-      const data = await res.json();
-      if (!data || !data.results || !data.results.length) {
-        list.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Ничего не найдено. Попробуйте соседний город или посёлок.</div>';
-        return;
-      }
-      list.innerHTML = '';
-      data.results.forEach(function(item) {
-        const btn = document.createElement('button');
-        btn.className = 'res-item';
-        const sub = [item.admin1, item.country].filter(Boolean).join(', ');
-        btn.innerHTML = '<b>' + item.name + '</b>' + (sub ? ' <span style="color:#94a3b8;font-size:12px;">(' + sub + ')</span>' : '');
-        btn.onclick = function() {
-          list.innerHTML = '';
-          const reg = [item.admin2, item.admin1].filter(Boolean).join(', ');
-          selectPlace(item.name, item.latitude, item.longitude, reg);
-        };
-        list.appendChild(btn);
+    list.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:6px 0;">Ищем в базе городов, деревень и СНТ…</div>';
+
+    const items = [];
+    const seen = new Set();
+
+    function cleanRegParts(partsArr, mainTitle) {
+      const out = [];
+      const seenPart = new Set();
+      if (mainTitle) seenPart.add(mainTitle.toLowerCase().trim());
+      partsArr.forEach(function(p) {
+        if (!p) return;
+        const formatted = formatShortRegion(p);
+        const low = formatted.toLowerCase();
+        if (!formatted || seenPart.has(low)) return;
+        seenPart.add(low);
+        out.push(formatted);
       });
-    } catch (e) {
-      list.innerHTML = '<div style="font-size:13px;color:#fb7185;">Ошибка поиска. Проверьте интернет.</div>';
+      return out.join(', ');
     }
+
+    function pushResult(title, regParts, lat, lon, priority, needsDistrict) {
+      const regStrForKey = Array.isArray(regParts) ? cleanRegParts(regParts, title) : formatShortRegion(regParts); const key = title.toLowerCase() + '_' + regStrForKey.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      const regStr = Array.isArray(regParts) ? cleanRegParts(regParts, title) : formatShortRegion(regParts);
+      const isMskSpb = /(^|\s|,)(мо|московск|москва|ленинград|петербург)/i.test(regStr);
+      items.push({
+        title: title,
+        reg: regStr,
+        lat: Number(lat),
+        lon: Number(lon),
+        priority: (priority || 0) + (isMskSpb ? 3 : 0),
+        needsDistrict: !!needsDistrict
+      });
+    }
+
+    // 1. Поиск по геокодеру (города, пгт, деревни)
+    try {
+      const res1 = await fetch(URL_GEO + '?name=' + encodeURIComponent(q) + '&count=7&language=ru&format=json');
+      const d1 = await res1.json();
+      if (d1 && Array.isArray(d1.results)) {
+        d1.results.forEach(function(it) {
+          const isRu = ['RU', 'BY', 'KZ'].includes(String(it.country_code || '').toUpperCase());
+          const parts = [it.admin2, it.admin1, isRu ? '' : it.country];
+          pushResult(it.name, parts, it.latitude, it.longitude, isRu ? 2 : 0, isRu && !it.admin2);
+        });
+      }
+    } catch (e) {}
+
+    // 2. Картографический поиск по России и СНГ (деревни с городскими округами, СНТ, КП)
+    async function queryNom(queryStr, prio) {
+      try {
+        const nomUrl = 'https://' + 'nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=ru,by,kz&limit=12&accept-language=ru&q=' + encodeURIComponent(queryStr);
+        const r = await fetch(nomUrl);
+        const arr = await r.json();
+        if (Array.isArray(arr)) {
+          arr.forEach(function(it) {
+            if (it.class === 'highway' || it.type === 'street' || it.type === 'residential') return;
+            const addr = it.address || {};
+            const mainName = it.name || addr.village || addr.hamlet || addr.suburb || addr.neighbourhood || addr.town || addr.city || '';
+            const firstWord = q.toLowerCase().replace(/\b(снт|кп|днп|тсн|днт|пос[её]лок|деревня|город)\b/gi, '').trim().split(/\s+/)[0];
+            if (!mainName || (firstWord.length >= 3 && !mainName.toLowerCase().includes(firstWord))) return;
+            const district = addr.county || addr.municipality || addr.city_district || '';
+            const settlementParent = (addr.city || addr.town) && (addr.city || addr.town).toLowerCase() !== mainName.toLowerCase() ? (addr.city || addr.town) : '';
+            const parts = [settlementParent, district, addr.state];
+            pushResult(mainName, parts, it.lat, it.lon, prio, false);
+          });
+        }
+      } catch (err) {}
+    }
+
+    await queryNom(q, 2);
+    const hasPrefix = /\b(снт|кп|днп|тсн|днт|пос[её]лок|деревня|город)\b/i.test(q);
+    if (!hasPrefix && items.length < 6) {
+      await queryNom('КП ' + q, 1);
+      await queryNom('СНТ ' + q, 1);
+    }
+
+    items.sort(function(a, b) { return b.priority - a.priority; });
+    const topItems = items.slice(0, 10);
+
+    // 3. Для первых результатов без района (например, голый "МО") уточняем городской округ по координатам
+    const toEnrich = topItems.filter(function(it) { return it.needsDistrict; }).slice(0, 4);
+    if (toEnrich.length) {
+      await Promise.all(toEnrich.map(async function(it) {
+        try {
+          const revUrl = 'https://' + 'nominatim.openstreetmap.org/reverse?format=json&lat=' + it.lat + '&lon=' + it.lon + '&accept-language=ru';
+          const rr = await fetch(revUrl);
+          const rj = await rr.json();
+          if (rj && rj.address) {
+            const dist = rj.address.county || rj.address.municipality || rj.address.city || '';
+            const st = rj.address.state || it.reg;
+            const enriched = cleanRegParts([dist, st], it.title);
+            if (enriched) it.reg = enriched;
+          }
+        } catch (e) {}
+      }));
+    }
+
+    const finalSeen = new Set();
+    const uniqueItems = [];
+    topItems.forEach(function(it) {
+      const k = it.title.toLowerCase().trim() + '|' + (it.reg || '').toLowerCase().trim();
+      if (finalSeen.has(k)) return;
+      finalSeen.add(k);
+      uniqueItems.push(it);
+    });
+    topItems.length = 0;
+    uniqueItems.forEach(function(it) { topItems.push(it); });
+
+    if (!topItems.length) {
+      list.innerHTML = '<div style="font-size:13px;color:#fcd34d;padding:6px 0;line-height:1.35;">Ничего не найдено. Допишите рядом город или район (например: <i>Федосьино Коломна</i>) или выберите участок на карте кнопкой ниже.</div>';
+      return;
+    }
+
+    list.innerHTML = '';
+    topItems.forEach(function(item) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'res-item';
+      btn.innerHTML = '<b>' + item.title + '</b>' + (item.reg ? ' <span style="color:#94a3b8;font-size:12px;">(' + item.reg + ')</span>' : '');
+      btn.onclick = function() {
+        list.innerHTML = '';
+        selectPlace(item.title, item.lat, item.lon, item.reg);
+      };
+      list.appendChild(btn);
+    });
   }
 
   function openSettings() {
