@@ -550,7 +550,7 @@
 
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
-    <h2 id="modalTitle">Где находится ваша дача?</h2>
+    <h2 id="modalTitle">Где находится ваш дом или дача?</h2>
     <p id="modalSub">Укажите местоположение — мы сразу покажем погоду, советы для теплиц и полива, состояние почвы и природу вокруг.</p>
     <div id="modalCoordsInfo" style="font-size:12.5px;color:#94a3b8;margin:-6px 0 10px;"></div>
 
@@ -567,9 +567,9 @@
         Выберите место для нового участка ниже (по GPS, через поиск или из списка) — он добавится отдельной вкладкой.
       </div>
     </div>
-    <button class="btn-primary" onclick="detectGPS()">📍 Определить по GPS</button>
+    <button class="btn-primary" onclick="detectGPS()">📍 Определить по GPS (я на месте)</button>
     <div class="search-box">
-      <input type="text" id="cityInput" placeholder="Город, деревня или СНТ..." onkeydown="if(event.key==='Enter') searchCity()">
+      <input type="text" id="cityInput" placeholder="Город, деревня, посёлок или СНТ..." onkeydown="if(event.key==='Enter') searchCity()">
       <button onclick="searchCity()">Найти</button>
     </div>
     <div class="results-list" id="searchResults"></div>
@@ -924,10 +924,11 @@
   function detectGPS() {
     const list = document.getElementById('searchResults');
     if (!navigator.geolocation) {
-      list.innerHTML = '<div style="font-size:13px;color:#fb7185;">Геолокация не поддерживается браузером.</div>';
+      list.innerHTML = '<div style="font-size:13px;color:#fb7185;padding:6px 0;">Геолокация не поддерживается. Введите населённый пункт в поиск ниже.</div>';
+      const inp = document.getElementById('cityInput'); if (inp) inp.focus();
       return;
     }
-    list.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Определяем координаты…</div>';
+    list.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:6px 0;">Определяем местоположение по GPS (до 8 сек)…</div>';
     navigator.geolocation.getCurrentPosition(
       async function(pos) {
         const lat = +pos.coords.latitude.toFixed(6);
@@ -935,23 +936,46 @@
         let placeTitle = 'Мой участок';
         let placeReg = '';
         try {
-          const r = await fetch('https://' + 'nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lon + '&accept-language=ru');
+          const nomUrl = 'https://' + 'nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lon + '&accept-language=ru';
+          const r = await fetch(nomUrl);
           const j = await r.json();
           if (j && j.address) {
             placeTitle = j.address.village || j.address.town || j.address.city || j.address.hamlet || placeTitle;
             placeReg = [j.address.county, j.address.state].filter(Boolean).join(', ');
           }
         } catch (e) {}
+
+        const shortReg = formatShortRegion(placeReg);
         list.innerHTML = '';
-        selectPlace(placeTitle, lat, lon, placeReg);
+
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:10px 12px;margin-top:6px;';
+
+        const info = document.createElement('div');
+        info.style.cssText = 'font-size:13.5px;color:#e2e8f0;margin-bottom:8px;line-height:1.35;';
+        info.innerHTML = '📍 GPS определил: <b>' + placeTitle + '</b>' + (shortReg ? ' <span style="color:#94a3b8;">(' + shortReg + ')</span>' : '') + '<br><span style="font-size:12px;color:#94a3b8;">Если сейчас GPS сбоит и показал не то место — просто введите свой город или СНТ ниже.</span>';
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'sh-invite-btn-main';
+        okBtn.style.width = '100%';
+        okBtn.textContent = '✅ Да, всё верно — выбрать это место';
+        okBtn.onclick = function() {
+          list.innerHTML = '';
+          selectPlace(placeTitle, lat, lon, shortReg);
+        };
+
+        wrap.appendChild(info);
+        wrap.appendChild(okBtn);
+        list.appendChild(wrap);
       },
       function() {
-        list.innerHTML = '<div style="font-size:13px;color:#fb7185;">Не удалось получить GPS. Введите название города или СНТ вручную.</div>';
+        list.innerHTML = '<div style="font-size:13px;color:#fcd34d;padding:6px 0;line-height:1.35;">⚠️ Сейчас GPS не ответил или работает нестабильно — просто введите ближайший город, деревню или СНТ в строку поиска ниже.</div>';
+        const inp = document.getElementById('cityInput'); if (inp) inp.focus();
       },
-      { timeout: 10000 }
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
     );
   }
-
   async function searchCity() {
     const q = document.getElementById('cityInput').value.trim();
     const list = document.getElementById('searchResults');
