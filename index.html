@@ -110,6 +110,34 @@
   .sh-tile-lbl { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
   .sh-tile-val { font-size: 17.5px; font-weight: 800; color: #fff; margin-top: 3px; line-height: 1.25; }
   .sh-tile-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.38; }
+  .layout-btn-bar {
+    margin: 14px 0 6px; text-align: center;
+  }
+  .layout-open-btn {
+    width: 100%; background: rgba(30, 41, 59, 0.75); border: 1px dashed #3b4d70;
+    color: #cbd5e1; border-radius: 14px; padding: 11px 14px; font-size: 13.5px;
+    font-weight: 700; cursor: pointer;
+  }
+  .layout-open-btn:hover { border-color: #38bdf8; color: #fff; }
+  .sec-ord-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    background: #0f172a; border: 1px solid #263452; border-radius: 11px;
+    padding: 8px 10px; margin-bottom: 7px;
+  }
+  .sec-ord-row.hidden-sec { opacity: 0.58; }
+  .sec-ord-title { font-size: 13.5px; font-weight: 700; color: #f1f5f9; flex: 1 1 auto; }
+  .sec-ord-row.hidden-sec .sec-ord-title { text-decoration: line-through; color: #94a3b8; }
+  .sec-ord-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .ord-arrow-btn {
+    background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
+    border-radius: 7px; padding: 4px 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ord-arrow-btn:disabled { opacity: 0.3; cursor: default; }
+  .ord-vis-btn {
+    background: #1e293b; border: 1px solid #475569; color: #cbd5e1;
+    border-radius: 7px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .ord-vis-btn.show-back { border-color: #38bdf8; color: #7dd3fc; }
   .sensor-mgr-box {
     margin-top: 10px; padding: 9px 10px; border-radius: 11px;
     background: #0f172a; border: 1px solid #263452;
@@ -607,6 +635,9 @@
   <div class="chart-title"><span>Солнце, Луна и ночное небо</span><span class="model-tag">невооружённым глазом</span></div>
   <div class="info-card" id="astroBox">Расчёт светового дня, Луны и видимости неба...</div>
 </div>
+<div class="layout-btn-bar">
+  <button type="button" class="layout-open-btn" onclick="openLayoutModal()">🎛 Настроить порядок и видимость блоков</button>
+</div>
 <div class="photo-modal" id="photoModal" onclick="this.classList.remove('open')">
   <img id="photoModalImg" src="" alt="">
   <div class="photo-modal-title" id="photoModalTitle"></div>
@@ -717,7 +748,10 @@
           <input type="checkbox" id="chkShowSensorInvite" checked onchange="saveExtra()">
         </div>
       </div>
-            <div id="pwaInstallBox" style="display:none;margin-top:12px;">
+                  <div style="margin-top:12px;">
+        <button type="button" class="sh-invite-btn-sec" style="width:100%;padding:10px;" onclick="closeSettings(); openLayoutModal();">🎛 Порядок и видимость блоков на экране</button>
+      </div>
+      <div id="pwaInstallBox" style="display:none;margin-top:10px;">
         <button type="button" class="sh-invite-btn-main" style="width:100%;padding:11px;" onclick="installPwaApp()">📲 Установить приложение на экран телефона</button>
       </div>
       <button class="btn-primary" style="margin-top:14px;" onclick="saveExtra(); closeSettings()">Готово</button>
@@ -3944,6 +3978,209 @@ function renderForecast(d) {
     if (box) box.style.display = 'none';
   }
 
+  const DEFAULT_SECTIONS = [
+    { id: 'smart_home', title: '🏠 Датчики умного дома' },
+    { id: 'air_quality', title: '🌬 Качество воздуха' },
+    { id: 'pressure',    title: '🧭 Атмосферное давление' },
+    { id: 'forecast',   title: '🌤 Прогноз погоды' },
+    { id: 'charts',     title: '📊 Графики (Температура, Давление, Свет)' },
+    { id: 'soil_snow',  title: '🌱 Почва и снежный покров' },
+    { id: 'tasks',      title: '🧑‍🌾 Чем заняться на участке' },
+    { id: 'fishing',    title: '🎣 Рыбалка рядом' },
+    { id: 'foraging',   title: '🍄 Грибы и ягоды' },
+    { id: 'birds',      title: '🐦 Птицы рядом' },
+    { id: 'astro',      title: '🌌 Солнце, Луна и ночное небо' }
+  ];
+
+  let sectionsLayoutState = null;
+  let sectionsHostEl = null;
+  const sectionWrappers = {};
+
+  function loadSectionsLayout() {
+    try {
+      const raw = localStorage.getItem('moya_dacha_sections_v2');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.order)) {
+          const knownIds = DEFAULT_SECTIONS.map(function(s) { return s.id; });
+          const seen = new Set();
+          const cleanOrder = [];
+          parsed.order.forEach(function(id) {
+            if (knownIds.includes(id) && !seen.has(id)) {
+              seen.add(id);
+              cleanOrder.push(id);
+            }
+          });
+          knownIds.forEach(function(id) {
+            if (!seen.has(id)) {
+              seen.add(id);
+              cleanOrder.push(id);
+            }
+          });
+          sectionsLayoutState = { order: cleanOrder, hidden: parsed.hidden || {} };
+          return;
+        }
+      }
+    } catch (e) {}
+    sectionsLayoutState = {
+      order: DEFAULT_SECTIONS.map(function(s) { return s.id; }),
+      hidden: {}
+    };
+  }
+
+  function saveSectionsLayout() {
+    try {
+      localStorage.setItem('moya_dacha_sections_v2', JSON.stringify(sectionsLayoutState));
+    } catch (e) {}
+  }
+
+  function wrapNodesIntoSection(id, nodes) {
+    const valid = nodes.filter(Boolean);
+    if (!valid.length) return;
+    const parent = valid[0].parentNode;
+    if (!parent) return;
+    if (!sectionsHostEl) {
+      sectionsHostEl = document.createElement('div');
+      sectionsHostEl.id = 'mainSectionsHost';
+      parent.insertBefore(sectionsHostEl, valid[0]);
+    }
+    const wrap = document.createElement('div');
+    wrap.setAttribute('data-section-id', id);
+    valid.forEach(function(n) { wrap.appendChild(n); });
+    sectionsHostEl.appendChild(wrap);
+    sectionWrappers[id] = wrap;
+  }
+
+  function findTitleBlockByText(txt) {
+    const titles = document.querySelectorAll('.chart-title');
+    for (let i = 0; i < titles.length; i++) {
+      if (titles[i].textContent.indexOf(txt) >= 0) return titles[i];
+    }
+    return null;
+  }
+
+  function initSectionsManager() {
+    loadSectionsLayout();
+
+    wrapNodesIntoSection('smart_home', [
+      document.getElementById('smartHomeInvite'),
+      document.getElementById('smartHomeSection')
+    ]);
+
+    const aqiEl = document.getElementById('aqiBadge');
+    const pressEl = document.getElementById('pressBig');
+    const aqiCard = aqiEl ? aqiEl.closest('.health-card') : null;
+    const pressCard = pressEl ? pressEl.closest('.health-card') : null;
+    wrapNodesIntoSection('air_quality', [aqiCard]);
+    wrapNodesIntoSection('pressure', [pressCard]);
+
+    const fTitle = findTitleBlockByText('Прогноз погоды');
+    wrapNodesIntoSection('forecast', [fTitle, document.getElementById('forecastBox')]);
+
+    wrapNodesIntoSection('charts', [
+      document.getElementById('chartToggleBtn'),
+      document.getElementById('chartsCollapsible')
+    ]);
+
+    const soilEl = document.getElementById('soilVal');
+    const soilGrid = soilEl ? soilEl.closest('.grid-2') : null;
+    wrapNodesIntoSection('soil_snow', [soilGrid]);
+
+    const tTitle = findTitleBlockByText('Чем заняться на участке');
+    wrapNodesIntoSection('tasks', [
+      document.getElementById('tickBanner'),
+      tTitle,
+      document.getElementById('gardenBox')
+    ]);
+
+    wrapNodesIntoSection('fishing',  [document.getElementById('fishingSection')]);
+    wrapNodesIntoSection('foraging', [document.getElementById('foragingSection')]);
+    wrapNodesIntoSection('birds',    [document.getElementById('birdsSection')]);
+    wrapNodesIntoSection('astro',    [document.getElementById('astroSection')]);
+
+    applySectionsLayout();
+  }
+
+  function applySectionsLayout() {
+    if (!sectionsLayoutState || !sectionsHostEl) return;
+    sectionsLayoutState.order.forEach(function(id) {
+      const w = sectionWrappers[id];
+      if (!w) return;
+      sectionsHostEl.appendChild(w);
+      w.style.display = sectionsLayoutState.hidden[id] ? 'none' : '';
+    });
+  }
+
+  function renderLayoutModalList() {
+    const listEl = document.getElementById('layoutOrderList');
+    if (!listEl || !sectionsLayoutState) return;
+    const titleMap = {};
+    DEFAULT_SECTIONS.forEach(function(s) { titleMap[s.id] = s.title; });
+
+    listEl.innerHTML = sectionsLayoutState.order.map(function(id, idx) {
+      const isHidden = !!sectionsLayoutState.hidden[id];
+      const upDis = idx === 0 ? 'disabled' : '';
+      const downDis = idx === sectionsLayoutState.order.length - 1 ? 'disabled' : '';
+      return '<div class="sec-ord-row' + (isHidden ? ' hidden-sec' : '') + '">' +
+        '<span class="sec-ord-title">' + (titleMap[id] || id) + '</span>' +
+        '<div class="sec-ord-actions">' +
+          '<button type="button" class="ord-arrow-btn" ' + upDis + ' onclick="moveSectionOrder(' + idx + ', -1)" title="Выше">⬆️</button>' +
+          '<button type="button" class="ord-arrow-btn" ' + downDis + ' onclick="moveSectionOrder(' + idx + ', 1)" title="Ниже">⬇️</button>' +
+          '<button type="button" class="ord-vis-btn' + (isHidden ? ' show-back' : '') + '" onclick="toggleSectionHidden(\'' + id + '\')">' +
+            (isHidden ? '➕ Вернуть' : '👁 Скрыть') +
+          '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function moveSectionOrder(idx, dir) {
+    const targetIdx = idx + dir;
+    if (!sectionsLayoutState || targetIdx < 0 || targetIdx >= sectionsLayoutState.order.length) return;
+    const arr = sectionsLayoutState.order;
+    const tmp = arr[idx];
+    arr[idx] = arr[targetIdx];
+    arr[targetIdx] = tmp;
+    saveSectionsLayout();
+    applySectionsLayout();
+    renderLayoutModalList();
+  }
+
+  function toggleSectionHidden(id) {
+    if (!sectionsLayoutState) return;
+    if (sectionsLayoutState.hidden[id]) delete sectionsLayoutState.hidden[id];
+    else sectionsLayoutState.hidden[id] = true;
+    saveSectionsLayout();
+    applySectionsLayout();
+    renderLayoutModalList();
+  }
+
+  function resetSectionsLayout() {
+    sectionsLayoutState = {
+      order: DEFAULT_SECTIONS.map(function(s) { return s.id; }),
+      hidden: {}
+    };
+    saveSectionsLayout();
+    applySectionsLayout();
+    renderLayoutModalList();
+  }
+
+  function openLayoutModal() {
+    renderLayoutModalList();
+    const m = document.getElementById('layoutModal');
+    if (m) m.classList.add('open');
+  }
+
+  function closeLayoutModal() {
+    const m = document.getElementById('layoutModal');
+    if (m) m.classList.remove('open');
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSectionsManager);
+  } else {
+    initSectionsManager();
+  }
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function() {
       navigator.serviceWorker.register('./sw.js').catch(function() {});
@@ -3984,6 +4221,22 @@ function renderForecast(d) {
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
       <button type="button" class="btn-primary" style="flex:1 1 160px;margin:0;" onclick="closeSensorsGuide(); openSensorsSetup();">➕ Попробовать в демо-режиме</button>
       <button type="button" class="sh-invite-btn-sec" style="flex:1 1 120px;" onclick="closeSensorsGuide()">Закрыть</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="layoutModal" onclick="if(event.target===this)closeLayoutModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <h2 style="margin:0;font-size:18px;">🎛 Блоки главного экрана</h2>
+      <button type="button" class="sh-close-btn" onclick="closeLayoutModal()">✕</button>
+    </div>
+    <p style="font-size:13px;color:#94a3b8;margin:6px 0 12px;line-height:1.4;">
+      Поднимайте интересные разделы выше стрелками <b>⬆️ / ⬇️</b> и скрывайте ненужные.
+    </p>
+    <div id="layoutOrderList"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <button type="button" class="sh-invite-btn-sec" style="flex:1 1 130px;" onclick="resetSectionsLayout()">↺ По умолчанию</button>
+      <button type="button" class="btn-primary" style="flex:1 1 130px;margin:0;" onclick="closeLayoutModal()">Готово</button>
     </div>
   </div>
 </div>
