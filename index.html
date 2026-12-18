@@ -662,22 +662,15 @@
     <!-- Часть 1: Определение по фото (Варианты А и Б для сравнения) -->
     <div class="ai-sub-block">
       <div class="ai-sub-title">📸 Определить по фото (растение, гриб, вредитель, птица)</div>
-      <div class="ai-sub-desc">Сфотографируйте находку или выберите снимок из галереи — проверим оба способа поиска:</div>
+      <div class="ai-sub-desc">Сфотографируйте растение, гриб, вредителя или птицу — приложение поможет узнать, что это:</div>
       <input type="file" id="aiPhotoInput" accept="image/*" style="display:none;" onchange="handleAiPhotoSelected(this)">
       <button type="button" class="sh-invite-btn-main" style="width:100%;" onclick="document.getElementById('aiPhotoInput').click()">📷 Снять или выбрать фото</button>
       <img id="aiPhotoPreview" class="ai-photo-preview" alt="Выбранное фото">
       <div id="aiPhotoStatus" style="font-size:12px;color:#94a3b8;margin-top:6px;"></div>
 
-      <div id="aiPhotoActions" style="display:none;">
-        <div style="font-size:11.5px;color:#7dd3fc;margin-top:8px;font-weight:700;">Вариант А (через меню Android без серверов):</div>
+      <div id="aiPhotoActions" style="display:none;margin-top:8px;">
         <div class="ai-btn-grid">
-          <button type="button" class="ai-btn-share" onclick="sharePhotoToLens()">📤 Отправить в Google Объектив / Яндекс Камеру</button>
-        </div>
-
-        <div style="font-size:11.5px;color:#fde047;margin-top:9px;font-weight:700;">Вариант Б (в 1 клик напрямую в поиск по картинке):</div>
-        <div class="ai-btn-grid">
-          <button type="button" class="ai-btn-ya" onclick="directSearchPhoto('yandex')">🔴 Сразу в Яндекс</button>
-          <button type="button" class="ai-btn-go" onclick="directSearchPhoto('google')">🔵 Сразу в Google</button>
+          <button type="button" class="ai-btn-go" style="width:100%;" onclick="directSearchPhoto()">🔍 Определить по фото</button>
         </div>
       </div>
     </div>
@@ -839,11 +832,7 @@
         </select>
       </div>
 
-      <div style="margin-top:12px;padding:9px 10px;border-radius:11px;background:#0f172a;border:1px solid #263452;">
-        <div style="font-size:12.5px;font-weight:700;color:#e2e8f0;">🔑 Ключ ImgBB (для теста Варианта Б — поиск фото в 1 клик)</div>
-        <div style="font-size:11.5px;color:#94a3b8;margin:3px 0 6px;line-height:1.35;">Бесплатно за 30 сек на <b>imgbb.com</b> (фото удаляется само через 10 мин):</div>
-        <input type="text" class="text-input" id="imgbbApiKeyInput" placeholder="Вставьте API key (необязательно)" onchange="saveImgbbKey()">
-      </div>
+
       <div style="margin-top:12px;">
         <button type="button" class="sh-invite-btn-sec" style="width:100%;padding:10px;" onclick="closeSettings(); openLayoutModal();">🎛 Порядок и видимость блоков на экране</button>
       </div>
@@ -4295,13 +4284,10 @@ function renderForecast(d) {
     initSectionsManager();
   }
 
-  let currentAiPhotoFile = null;
-  let currentAiPhotoBase64 = '';
+  // Вставьте сюда ваш бесплатный ключ с imgbb.com один раз — и поиск по фото заработает для всех пользователей:
+  const DEFAULT_IMGBB_KEY = '09c9ec48ff7847a6412456bd1723472b';
 
-  function saveImgbbKey() {
-    const ik = document.getElementById('imgbbApiKeyInput');
-    if (ik) localStorage.setItem('moya_dacha_imgbb_key', ik.value.trim());
-  }
+  let currentAiPhotoBase64 = '';
 
   function handleAiPhotoSelected(input) {
     const file = input && input.files && input.files[0];
@@ -4333,74 +4319,54 @@ function renderForecast(d) {
         prevEl.src = dataUrl;
         prevEl.style.display = 'block';
         actEl.style.display = 'block';
-        statusEl.textContent = 'Фото готово! Выберите способ поиска ниже:';
-
-        canvas.toBlob(function(blob) {
-          if (blob) {
-            currentAiPhotoFile = new File([blob], 'dacha-photo.jpg', { type: 'image/jpeg' });
-          }
-        }, 'image/jpeg', 0.85);
+        statusEl.textContent = 'Снимок готов! Нажмите кнопку ниже, чтобы определить объект:';
       };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   }
 
-  async function sharePhotoToLens() {
-    const statusEl = document.getElementById('aiPhotoStatus');
-    if (!currentAiPhotoFile) {
-      statusEl.textContent = 'Сначала выберите или сделайте фото.';
-      return;
-    }
-    if (navigator.canShare && navigator.canShare({ files: [currentAiPhotoFile] })) {
-      try {
-        await navigator.share({
-          files: [currentAiPhotoFile],
-          title: 'Определить по фото',
-          text: 'Что на этом фото?'
-        });
-        statusEl.textContent = 'Фото передано в выбранное приложение.';
-      } catch (e) {}
-    } else {
-      statusEl.innerHTML = 'На этом устройстве системная отправка файлов не поддерживается (работает на Android/iPhone). Попробуйте <b>Вариант Б</b> ниже.';
-    }
-  }
-
-  async function directSearchPhoto(engine) {
+  async function directSearchPhoto() {
     const statusEl = document.getElementById('aiPhotoStatus');
     if (!currentAiPhotoBase64) {
-      statusEl.textContent = 'Сначала выберите или сделайте фото.';
-      return;
-    }
-    const apiKey = (localStorage.getItem('moya_dacha_imgbb_key') || '').trim();
-    if (!apiKey) {
-      statusEl.innerHTML = 'Для прямого поиска в 1 клик (Вариант Б) вставьте бесплатный ключ <b>ImgBB</b> в настройках ⚙️ (получить за 30 сек на <b>imgbb.com</b>).';
+      statusEl.textContent = 'Сначала снимите или выберите фото.';
       return;
     }
 
-    statusEl.textContent = 'Загружаем снимок (автоудаление через 10 мин) и открываем поиск…';
+    const engine = localStorage.getItem('moya_dacha_advice_engine') || 'google';
+    const apiKey = (DEFAULT_IMGBB_KEY || localStorage.getItem('moya_dacha_imgbb_key') || '').trim();
+
+    if (!apiKey) {
+      statusEl.textContent = 'Открываем поиск по картинкам…';
+      if (engine === 'yandex') {
+        window.location.href = 'https://' + 'yandex.ru/images/';
+      } else {
+        window.location.href = ['https://', 'images.google', '.com/'].join('');
+      }
+      return;
+    }
+
+    statusEl.textContent = 'Ищем совпадения по фото…';
     try {
       const fd = new FormData();
       fd.append('key', apiKey);
       fd.append('image', currentAiPhotoBase64);
       fd.append('expiration', '600');
 
-      const res = await fetch('https://imgbb.com', { method: 'POST', body: fd });
+      const res = await fetch('https://' + 'imgbb.com', { method: 'POST', body: fd });
       const json = await res.json();
       if (!json || !json.success || !json.data || !json.data.url) {
-        statusEl.textContent = 'Не удалось загрузить фото. Проверьте ключ ImgBB в настройках ⚙️.';
+        statusEl.textContent = 'Не удалось обработать фото. Проверьте подключение к интернету.';
         return;
       }
       const imgUrl = encodeURIComponent(json.data.url);
-      statusEl.textContent = 'Готово! Открываем результат поиска…';
-
       if (engine === 'yandex') {
-        window.open('https://' + 'yandex.ru/images/search?rpt=imageview&url=' + imgUrl, '_blank');
+        window.location.href = 'https://' + 'yandex.ru/images/search?rpt=imageview&url=' + imgUrl;
       } else {
-        window.open('https://' + 'google.com' + imgUrl, '_blank');
+        window.location.href = ['https://', 'lens.google', '.com/uploadbyurl?url=', imgUrl].join('');
       }
     } catch (e) {
-      statusEl.textContent = 'Ошибка сети при загрузке фото.';
+      statusEl.textContent = 'Ошибка сети при отправке фото.';
     }
   }
 
@@ -4426,11 +4392,12 @@ function renderForecast(d) {
     }
 
     const engine = overrideEngine || localStorage.getItem('moya_dacha_advice_engine') || 'google';
-    const placeName = (cfg && cfg.region) ? cfg.region : ((cfg && cfg.name) ? cfg.name : '');
+    const placeName = (typeof cfg !== 'undefined' && cfg && cfg.region) ? cfg.region : ((typeof cfg !== 'undefined' && cfg && cfg.name) ? cfg.name : '');
     const tempTxt = document.getElementById('tempNow') ? document.getElementById('tempNow').textContent.trim() : '';
     const soilTxt = document.getElementById('soilVal') ? document.getElementById('soilVal').textContent.trim() : '';
 
-    const ctxParts = [];
+    const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const ctxParts = ['Дата: ' + dateStr];
     if (placeName) ctxParts.push('Регион: ' + placeName);
     if (tempTxt && tempTxt !== '--°C') ctxParts.push('сейчас ' + tempTxt);
     if (soilTxt && soilTxt !== '--°C') ctxParts.push('почва ' + soilTxt);
@@ -4439,12 +4406,11 @@ function renderForecast(d) {
     const enc = encodeURIComponent(fullQuery);
 
     if (engine === 'yandex') {
-      window.open('https://' + 'yandex.ru/search/?text=' + enc, '_blank');
+      window.location.href = 'https://' + 'yandex.ru/search/?text=' + enc;
     } else {
-      window.open('https://' + 'google.com' + enc, '_blank');
+      window.location.href = ['https://', 'www.google', '.com/search?q=', enc].join('');
     }
   }
-
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function() {
       navigator.serviceWorker.register('./sw.js').catch(function() {});
