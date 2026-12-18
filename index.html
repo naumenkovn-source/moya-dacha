@@ -150,6 +150,29 @@
     border-radius: 999px; padding: 4px 10px; font-size: 11.5px; cursor: pointer;
   }
   .ai-chip:hover { border-color: #38bdf8; color: #fff; }
+  .cv-res-list { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+  .cv-res-item {
+    display: flex; align-items: center; gap: 10px; background: #131c31;
+    border: 1px solid #263452; border-radius: 11px; padding: 7px 9px;
+  }
+  .cv-res-thumb {
+    width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #1e293b;
+  }
+  .cv-res-info { flex: 1 1 auto; min-width: 0; }
+  .cv-res-name { font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.25; }
+  .cv-res-lat { font-size: 11.5px; color: #94a3b8; font-style: italic; }
+  .cv-res-score { font-size: 11.5px; color: #34d399; font-weight: 700; margin-top: 2px; }
+  .cv-ask-btn {
+    background: #1e293b; border: 1px solid #38bdf8; color: #7dd3fc;
+    border-radius: 8px; padding: 6px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+  }
+  .advice-answer-box {
+    display: none; margin-top: 10px; padding: 11px 12px; border-radius: 12px;
+    background: #131c31; border: 1px solid #2b4168; color: #e2e8f0;
+    font-size: 13.5px; line-height: 1.5; white-space: pre-line;
+    user-select: text; -webkit-user-select: text;
+  }
+  .advice-answer-box.open { display: block; }
   .layout-btn-bar {
     margin: 14px 0 6px; text-align: center;
   }
@@ -657,28 +680,27 @@
 <div class="info-card" id="gardenBox">Анализ условий участка...</div>
 
 <div id="aiAssistantSection">
-  <div class="chart-title"><span>Определить по фото и спросить совет</span><span class="model-tag">умная камера и подсказки</span></div>
+  <div class="chart-title"><span>Определить по фото и спросить совет</span><span class="model-tag">помощник дачника</span></div>
   <div class="ai-box">
-    <!-- Часть 1: Определение по фото (Варианты А и Б для сравнения) -->
+    <!-- Часть 1: Встроенное определение по фото прямо в карточке -->
     <div class="ai-sub-block">
       <div class="ai-sub-title">📸 Определить по фото (растение, гриб, вредитель, птица)</div>
-      <div class="ai-sub-desc">Сфотографируйте растение, гриб, вредителя или птицу — приложение поможет узнать, что это:</div>
-      <input type="file" id="aiPhotoInput" accept="image/*" style="display:none;" onchange="handleAiPhotoSelected(this)">
-      <button type="button" class="sh-invite-btn-main" style="width:100%;" onclick="document.getElementById('aiPhotoInput').click()">📷 Снять или выбрать фото</button>
-      <img id="aiPhotoPreview" class="ai-photo-preview" alt="Выбранное фото">
-      <div id="aiPhotoStatus" style="font-size:12px;color:#94a3b8;margin-top:6px;"></div>
-
-      <div id="aiPhotoActions" style="display:none;margin-top:8px;">
-        <div class="ai-btn-grid">
-          <button type="button" class="ai-btn-go" style="width:100%;" onclick="directSearchPhoto()">🔍 Определить по фото</button>
-        </div>
+      <div class="ai-sub-desc">Снимите находку или выберите фото — результат с названием появится прямо здесь:</div>
+      <input type="file" id="aiCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiPhotoSelected(this)">
+      <input type="file" id="aiGalleryInput" accept="image/*" style="display:none;" onchange="handleAiPhotoSelected(this)">
+      <div class="ai-btn-grid" style="margin-top:0;">
+        <button type="button" class="sh-invite-btn-main" style="flex:1 1 130px;" onclick="document.getElementById('aiCameraInput').click()">📷 Снять фото</button>
+        <button type="button" class="sh-invite-btn-sec" style="flex:1 1 130px;" onclick="document.getElementById('aiGalleryInput').click()">🖼 Из галереи</button>
       </div>
+      <img id="aiPhotoPreview" class="ai-photo-preview" alt="Выбранное фото">
+      <div id="aiPhotoStatus" style="font-size:12.5px;color:#94a3b8;margin-top:6px;"></div>
+      <div id="aiPhotoResults" class="cv-res-list"></div>
     </div>
 
-    <!-- Часть 2: Вопрос с автоподстановкой региона и погоды -->
+    <!-- Часть 2: Вопрос с готовым ответом прямо внутри карточки -->
     <div class="ai-sub-block">
       <div class="ai-sub-title">💬 Спросить совет по саду, огороду или дому</div>
-      <div class="ai-sub-desc">Приложение само добавит к вопросу ваш район и текущую погоду на участке:</div>
+      <div class="ai-sub-desc">Ответ появится прямо в этом окне с учётом даты, вашего района и погоды на участке:</div>
       <textarea id="aiQuestionInput" class="ai-textarea" placeholder="Например: почему скручиваются листья у томатов в теплице?"></textarea>
       <div class="ai-chips">
         <button type="button" class="ai-chip" onclick="fillAiQuestion('Что можно сажать и делать на участке при текущей погоде?')">🌱 Что делать сейчас?</button>
@@ -686,12 +708,12 @@
         <button type="button" class="ai-chip" onclick="fillAiQuestion('Какие сорта овощей лучше выбрать для моего региона?')">🍅 Сорта для региона</button>
       </div>
       <div class="ai-btn-grid">
-        <button type="button" class="ai-btn-go" style="width:100%;" onclick="askAiSearch()">💬 Получить совет</button>
+        <button type="button" class="ai-btn-go" id="askAdviceBtn" style="width:100%;" onclick="askAiSearch()">💬 Получить совет</button>
       </div>
+      <div id="adviceAnswerBox" class="advice-answer-box"></div>
     </div>
   </div>
 </div>
-
 <div id="fishingSection">
   <div class="chart-title"><span>Рыбалка рядом</span><span class="model-tag">по давлению, ветру и сезону</span></div>
   <div class="info-card" id="fishBox">Анализ клёва...</div>
@@ -4284,9 +4306,8 @@ function renderForecast(d) {
     initSectionsManager();
   }
 
-  // Вставьте сюда ваш бесплатный ключ с imgbb.com один раз — и поиск по фото заработает для всех пользователей:
   const DEFAULT_IMGBB_KEY = '09c9ec48ff7847a6412456bd1723472b';
-
+  let currentAiPhotoBlob = null;
   let currentAiPhotoBase64 = '';
 
   function handleAiPhotoSelected(input) {
@@ -4294,14 +4315,15 @@ function renderForecast(d) {
     if (!file) return;
     const statusEl = document.getElementById('aiPhotoStatus');
     const prevEl = document.getElementById('aiPhotoPreview');
-    const actEl = document.getElementById('aiPhotoActions');
-    statusEl.textContent = 'Подготавливаем фото…';
+    const resEl = document.getElementById('aiPhotoResults');
+    resEl.innerHTML = '';
+    statusEl.textContent = 'Анализируем снимок…';
 
     const reader = new FileReader();
     reader.onload = function(ev) {
       const img = new Image();
       img.onload = function() {
-        const maxSide = 1024;
+        const maxSide = 768;
         let w = img.width;
         let h = img.height;
         if (w > maxSide || h > maxSide) {
@@ -4318,56 +4340,100 @@ function renderForecast(d) {
         currentAiPhotoBase64 = dataUrl.split(',')[1] || '';
         prevEl.src = dataUrl;
         prevEl.style.display = 'block';
-        actEl.style.display = 'block';
-        statusEl.textContent = 'Снимок готов! Нажмите кнопку ниже, чтобы определить объект:';
+
+        canvas.toBlob(function(blob) {
+          currentAiPhotoBlob = blob;
+          identifyPhotoInApp(blob);
+        }, 'image/jpeg', 0.85);
       };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   }
 
-  async function directSearchPhoto() {
+  async function identifyPhotoInApp(blob) {
     const statusEl = document.getElementById('aiPhotoStatus');
-    if (!currentAiPhotoBase64) {
-      statusEl.textContent = 'Сначала снимите или выберите фото.';
-      return;
-    }
+    const resEl = document.getElementById('aiPhotoResults');
+    if (!blob) return;
 
-    const engine = localStorage.getItem('moya_dacha_advice_engine') || 'google';
-    const apiKey = (DEFAULT_IMGBB_KEY || localStorage.getItem('moya_dacha_imgbb_key') || '').trim();
-
-    if (!apiKey) {
-      statusEl.textContent = 'Открываем поиск по картинкам…';
-      if (engine === 'yandex') {
-        window.location.href = 'https://' + 'yandex.ru/images/';
-      } else {
-        window.location.href = ['https://', 'images.google', '.com/'].join('');
-      }
-      return;
-    }
-
-    statusEl.textContent = 'Ищем совпадения по фото…';
     try {
       const fd = new FormData();
-      fd.append('key', apiKey);
-      fd.append('image', currentAiPhotoBase64);
-      fd.append('expiration', '600');
+      fd.append('image', blob, 'photo.jpg');
+      fd.append('locale', 'ru');
+      if (typeof cfg !== 'undefined' && cfg && cfg.lat && cfg.lon) {
+        fd.append('lat', String(cfg.lat));
+        fd.append('lng', String(cfg.lon));
+      }
 
-      const res = await fetch('https://' + 'imgbb.com', { method: 'POST', body: fd });
-      const json = await res.json();
-      if (!json || !json.success || !json.data || !json.data.url) {
-        statusEl.textContent = 'Не удалось обработать фото. Проверьте подключение к интернету.';
+      const cvUrl = ['https://', 'api.inaturalist', '.org/v1/computervision/score_image'].join('');
+      const response = await fetch(cvUrl, { method: 'POST', body: fd });
+      const data = await response.json();
+
+      const results = (data && Array.isArray(data.results)) ? data.results.slice(0, 3) : [];
+      if (!results.length) {
+        statusEl.innerHTML = 'Не удалось точно распознать живой объект. <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Поискать в картинках (если это инструмент или вещь)</a>';
         return;
       }
-      const imgUrl = encodeURIComponent(json.data.url);
-      if (engine === 'yandex') {
-        window.location.href = 'https://' + 'yandex.ru/images/search?rpt=imageview&url=' + imgUrl;
-      } else {
-        window.location.href = ['https://', 'lens.google', '.com/uploadbyurl?url=', imgUrl].join('');
-      }
+
+      statusEl.textContent = 'Наиболее вероятные совпадения:';
+      resEl.innerHTML = results.map(function(item) {
+        const taxon = item.taxon || {};
+        const ruName = taxon.preferred_common_name || taxon.name || 'Неизвестный вид';
+        const latName = taxon.name || '';
+        const scorePct = Math.min(99, Math.round(item.combined_score || item.vision_score || 0));
+        const thumb = (taxon.default_photo && taxon.default_photo.square_url) ? taxon.default_photo.square_url : '';
+        const safeQuery = ('Что это за вид: ' + ruName + ' (' + latName + ') — полезен ли он на даче, как за ним ухаживать или как бороться?').replace(/'/g, "\\'");
+
+        return '<div class="cv-res-item">' +
+          (thumb ? '<img class="cv-res-thumb" src="' + thumb + '" alt="">' : '<div class="cv-res-thumb"></div>') +
+          '<div class="cv-res-info">' +
+            '<div class="cv-res-name">' + ruName + '</div>' +
+            (latName && latName !== ruName ? '<div class="cv-res-lat">' + latName + '</div>' : '') +
+            (scorePct > 0 ? '<div class="cv-res-score">Совпадение: ' + scorePct + '%</div>' : '') +
+          '</div>' +
+          '<button type="button" class="cv-ask-btn" onclick="askAboutIdentified(\'' + safeQuery + '\')">📖 Подробнее</button>' +
+        '</div>';
+      }).join('') +
+      '<div style="font-size:11.5px;color:#94a3b8;text-align:right;margin-top:2px;">' +
+        'Не растение и не животное? <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#7dd3fc;">Найти по картинке в сети</a>' +
+      '</div>';
     } catch (e) {
-      statusEl.textContent = 'Ошибка сети при отправке фото.';
+      statusEl.innerHTML = 'Встроенный определитель временно недоступен. <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти совпадения в интернете</a>';
     }
+  }
+
+  function askAboutIdentified(questionText) {
+    const ta = document.getElementById('aiQuestionInput');
+    if (ta) {
+      ta.value = questionText;
+      ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    askAiSearch();
+  }
+
+  async function fallbackWebImageSearch() {
+    const statusEl = document.getElementById('aiPhotoStatus');
+    const engine = localStorage.getItem('moya_dacha_advice_engine') || 'google';
+    if (!currentAiPhotoBase64 || !DEFAULT_IMGBB_KEY) {
+      window.open(engine === 'yandex' ? 'https://yandex.ru' : 'https://google.com', '_blank');
+      return;
+    }
+    statusEl.textContent = 'Открываем поиск по картинке…';
+    try {
+      const fd = new FormData();
+      fd.append('key', DEFAULT_IMGBB_KEY);
+      fd.append('image', currentAiPhotoBase64);
+      fd.append('expiration', '600');
+      const res = await fetch(['https://', 'api.imgbb', '.com/1/upload'].join(''), { method: 'POST', body: fd });
+      const json = await res.json();
+      if (json && json.success && json.data && json.data.url) {
+        const imgUrl = encodeURIComponent(json.data.url);
+        const target = engine === 'yandex'
+          ? ['https://', 'yandex.ru/images/search?rpt=imageview&url=', imgUrl].join('')
+          : ['https://', 'lens.google', '.com/uploadbyurl?url=', imgUrl].join('');
+        window.open(target, '_blank');
+      }
+    } catch (err) {}
   }
 
   function fillAiQuestion(txt) {
@@ -4383,33 +4449,289 @@ function renderForecast(d) {
     if (ae) localStorage.setItem('moya_dacha_advice_engine', ae.value);
   }
 
-  function askAiSearch(overrideEngine) {
+  // При желании можно вписать бесплатный ключ с enter.pollinations.ai (необязательно — без него сработает база знаний и справочник сортов):
+  const DEFAULT_POLLINATIONS_KEY = '';
+
+  function detectClimateZone(placeName, lat) {
+    const reg = (placeName || '').toLowerCase();
+    const numLat = Number(lat) || 55.7;
+    if (/краснодар|ростов|ставропол|крым|воронеж|белгород|курск|волгоград|астрахан|саратов/.test(reg) || numLat < 51.5) {
+      return {
+        id: 'south',
+        name: 'Юг и Черноземье',
+        tomatoes: '«Розовый мёд», «Волгоградский 5/95», «Бычье сердце», «Де Барао», «Новичок»',
+        cucumbers: '«Конкурент», «Родничок F1», «Феникс Плюс», «Герман F1»',
+        berries: 'клубника «Альба», «Клери», «Мальвина»; малина «Полка», «Геракл»',
+        trees: 'яблони «Голден Делишес», «Симиренко», «Мельба»; черешня «Ипуть», «Ревна»'
+      };
+    }
+    if (/ленинград|петербург|псков|новгород|карел|вологод|архангел|мурман|калининград/.test(reg) || numLat > 58.5) {
+      return {
+        id: 'nw',
+        name: 'Северо-Запад и Нечерноземье',
+        tomatoes: '«Балконное чудо», «Санька», «Благовест F1», «Верлиока Плюс», «Челнок» (ультраранние, устойчивые к фитофторе)',
+        cucumbers: '«Зозуля F1», «Кураж F1», «Мурашка F1», «Апрельский F1» (теневыносливые для теплиц)',
+        berries: 'клубника «Фестивальная», «Царица», «Купчиха»; жимолость «Морена», «Ленинградский великан»',
+        trees: 'яблони «Антоновка», «Белый налив», «Коричное полосатое», «Медуница»'
+      };
+    }
+    if (/свердлов|челябин|тюмен|новосибир|омск|томск|краснояр|алтай|перм|башкортостан|урал|сибир/.test(reg)) {
+      return {
+        id: 'ural_sib',
+        name: 'Урал и Сибирь',
+        tomatoes: '«Сибирский скороспелый», «Демидов», «Алтайский ранний», «Малахитовая шкатулка», «Метелица»',
+        cucumbers: '«Алтайский ранний 166», «Сибирская гирлянда F1», «Герман F1», «Кураж F1»',
+        berries: 'клубника «Фестивальная ромашка», «Солнечная полянка»; облепиха «Чуйская»; жимолость «Синяя птица»',
+        trees: 'яблони «Уральское наливное», «Мельба», «Серебряное копытце», «Белый налив»'
+      };
+    }
+    return {
+      id: 'center',
+      name: 'Подмосковье и Средняя полоса',
+      tomatoes: 'для теплицы — «Благовест F1», «Де Барао», «Бычье сердце», «Интуиция F1»; для открытого грунта — «Санька», «Белый налив 241», «Дубок»',
+      cucumbers: '«Герман F1», «Кураж F1», «Маша F1», «Зозуля F1» (самоопыляемые без горечи)',
+      berries: 'клубника «Купчиха», «Азия», «Фестивальная», «Елизавета II» (ремонтантная); малина «Гусар», «Жёлтый гигант»',
+      trees: 'яблони «Антоновка», «Мельба», «Медуница», «Конфетное»; груша «Чижовская», «Лада»'
+    };
+  }
+
+  // Для будущего подключения Варианта 2 (Cloudflare Worker + Gemini):
+  const CLOUDFLARE_AI_PROXY_URL = ['https://functions.', 'yandexcloud.net/', 'd4e4ch184esh9gquipu5'].join('');
+
+
+  function openWikiReader(title, htmlBody) {
+    const m = document.getElementById('wikiReaderModal');
+    const t = document.getElementById('wikiReaderTitle');
+    const b = document.getElementById('wikiReaderBody');
+    if (t) t.textContent = title || 'Справочник';
+    if (b) b.innerHTML = htmlBody || '';
+    if (m) m.classList.add('open');
+  }
+
+  function closeWikiReader() {
+    const m = document.getElementById('wikiReaderModal');
+    if (m) m.classList.remove('open');
+  }
+
+  async function openFullWikiArticle(pageTitle) {
+    openWikiReader(pageTitle, '<span style="color:#94a3b8;">⏳ Загружаем подробный материал…</span>');
+    try {
+      const api = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=', encodeURIComponent(pageTitle), '&format=json&origin=*'].join('');
+      const r = await fetch(api);
+      const d = await r.json();
+      const pages = d && d.query && d.query.pages ? Object.values(d.query.pages) : [];
+      const extract = pages[0] && pages[0].extract ? pages[0].extract.trim() : '';
+      if (!extract) {
+        openWikiReader(pageTitle, 'Подробное описание временно недоступно.');
+        return;
+      }
+      const trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n…(сокращено для удобного чтения)') : extract;
+      openWikiReader(pageTitle, trimmed);
+    } catch (e) {
+      openWikiReader(pageTitle, 'Не удалось загрузить статью. Проверьте подключение к интернету.');
+    }
+  }
+
+  function extractTopicKeywords(qRaw) {
+    const stopWords = new Set([
+      'какая','какой','какие','какое','лучше','лучший','лучшие','самый','самая','самые',
+      'что','как','где','когда','почему','зачем','чем','для','или','при','под','над','про',
+      'можно','нужно','надо','стоит','выбрать','посадить','делать','сейчас','моем','моём',
+      'регионе','региона','участке','даче','доме','огороде','саду','теплице','погоде','этом','месяце'
+    ]);
+    const words = qRaw.toLowerCase()
+      .replace(/[^а-яёa-z0-9\s-]/gi, ' ')
+      .split(/\s+/)
+      .filter(function(w) { return w.length >= 3 && !stopWords.has(w); });
+    return words;
+  }
+
+  async function searchWikiKnowledge(qRaw, placeName) {
+    const keywords = extractTopicKeywords(qRaw);
+    const coreTopic = keywords.slice(0, 3).join(' ') || qRaw;
+    const isVarietyQuestion = /сорт|какая|какой|какие|лучш|выбрать|посадить/i.test(qRaw);
+
+    const queriesToTry = [];
+    if (isVarietyQuestion && keywords.length) {
+      queriesToTry.push('Сорта ' + keywords[0]);
+      if (placeName) queriesToTry.push(keywords[0] + ' сорта ' + placeName.split(',')[0]);
+    }
+    queriesToTry.push(coreTopic);
+
+    const foundPages = [];
+    const seenTitles = new Set();
+
+    for (let i = 0; i < queriesToTry.length; i++) {
+      try {
+        const sUrl = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&list=search&srsearch=', encodeURIComponent(queriesToTry[i]), '&utf8=&format=json&origin=*&srlimit=3'].join('');
+        const res = await fetch(sUrl);
+        const data = await res.json();
+        const hits = (data && data.query && data.query.search) ? data.query.search : [];
+        hits.forEach(function(h) {
+          if (!seenTitles.has(h.title)) {
+            seenTitles.add(h.title);
+            foundPages.push(h);
+          }
+        });
+        if (foundPages.length >= 3) break;
+      } catch (e) {}
+    }
+
+    if (!foundPages.length) return null;
+
+    // Загружаем краткие выжимки по топ-2 найденным статьям
+    const blocks = [];
+    const topPages = foundPages.slice(0, 2);
+    for (let j = 0; j < topPages.length; j++) {
+      const p = topPages[j];
+      try {
+        const sumUrl = ['https://', 'ru.wikipedia', '.org/api/rest_v1/page/summary/', encodeURIComponent(p.title)].join('');
+        const r2 = await fetch(sumUrl);
+        const d2 = await r2.json();
+        if (d2 && d2.extract) {
+          const cleanSnippet = p.snippet ? p.snippet.replace(/<[^>]+>/g, '') : '';
+          const safeTitle = p.title.replace(/'/g, "\\'");
+          let textPart = d2.extract;
+          if (cleanSnippet && cleanSnippet.length > 35 && !textPart.includes(cleanSnippet.slice(0, 25))) {
+            textPart += '\n<i>Из раздела:</i> «' + cleanSnippet + '…»';
+          }
+          blocks.push(
+            '<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(148,163,184,0.15);">' +
+              '<div>• <b>' + d2.title + ':</b> ' + textPart + '</div>' +
+              '<div style="margin-top:5px;">' +
+                '<button type="button" class="cv-ask-btn" onclick="openFullWikiArticle(\'' + safeTitle + '\')">📖 Читать полностью внутри приложения</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+      } catch (err) {}
+    }
+
+    // Если нашлись ещё связанные статьи (например, конкретные сорта), выводим их кликабельными тегами
+    const extraChips = foundPages.slice(2, 5).map(function(ep) {
+      const st = ep.title.replace(/'/g, "\\'");
+      return '<button type="button" class="ai-chip" onclick="openFullWikiArticle(\'' + st + '\')">📄 ' + ep.title + '</button>';
+    }).join('');
+
+    if (extraChips) {
+      blocks.push('<div style="margin-top:4px;"><span style="font-size:11.5px;color:#94a3b8;">Похожие темы:</span><div class="ai-chips" style="margin-top:4px;">' + extraChips + '</div></div>');
+    }
+
+    return blocks.join('');
+  }
+
+  function detectClimateZone(placeName, lat) {
+    const reg = (placeName || '').toLowerCase();
+    const numLat = Number(lat) || 55.7;
+    if (/краснодар|ростов|ставропол|крым|воронеж|белгород|курск|волгоград|астрахан|саратов/.test(reg) || numLat < 51.5) {
+      return {
+        name: 'Юг и Черноземье',
+        tomatoes: '«Розовый мёд», «Волгоградский 5/95», «Бычье сердце», «Де Барао»',
+        cucumbers: '«Конкурент», «Родничок F1», «Феникс Плюс», «Герман F1»',
+        berries: 'клубника «Альба», «Клери», «Мальвина»; малина «Полка», «Геракл»',
+        trees: 'яблони «Голден Делишес», «Симиренко»; вишня «Шпанка», «Чудо-вишня»'
+      };
+    }
+    if (/ленинград|петербург|псков|новгород|карел|вологод|архангел|мурман|калининград/.test(reg) || numLat > 58.5) {
+      return {
+        name: 'Северо-Запад и Нечерноземье',
+        tomatoes: '«Балконное чудо», «Санька», «Благовест F1», «Верлиока Плюс»',
+        cucumbers: '«Зозуля F1», «Кураж F1», «Мурашка F1», «Апрельский F1»',
+        berries: 'клубника «Фестивальная», «Царица», «Купчиха»; жимолость «Морена»',
+        trees: 'яблони «Антоновка», «Белый налив»; вишня «Владимирская», «Шоколадница»'
+      };
+    }
+    if (/свердлов|челябин|тюмен|новосибир|омск|томск|краснояр|алтай|перм|башкортостан|урал|сибир/.test(reg)) {
+      return {
+        name: 'Урал и Сибирь',
+        tomatoes: '«Сибирский скороспелый», «Демидов», «Алтайский ранний», «Малахитовая шкатулка»',
+        cucumbers: '«Алтайский ранний 166», «Сибирская гирлянда F1», «Герман F1»',
+        berries: 'клубника «Фестивальная ромашка»; облепиха «Чуйская»; жимолость «Синяя птица»',
+        trees: 'яблони «Уральское наливное», «Мельба»; вишня «Ашинская», «Маяк»'
+      };
+    }
+    return {
+      name: 'Подмосковье и Средняя полоса',
+      tomatoes: 'теплица — «Благовест F1», «Де Барао», «Бычье сердце»; грунт — «Санька», «Дубок»',
+      cucumbers: '«Герман F1», «Кураж F1», «Маша F1», «Зозуля F1»',
+      berries: 'клубника «Купчиха», «Азия», «Фестивальная», «Елизавета II»; малина «Гусар»',
+      trees: 'яблони «Антоновка», «Мельба», «Медуница»; вишня «Владимирская», «Тургеневка», «Шоколадница»'
+    };
+  }
+
+  function buildSeasonalFallback(qRaw, dateStr, placeName, tempTxt, soilTxt) {
+    const q = qRaw.toLowerCase();
+    const m = new Date().getMonth() + 1;
+    const isWinter = (m === 12 || m <= 2);
+    const lat = (typeof cfg !== 'undefined' && cfg && cfg.lat) ? cfg.lat : 55.7;
+    const zone = detectClimateZone(placeName, lat);
+
+    if (q.includes('сорт') || q.includes('семен') || q.includes('регион') || q.includes('посадить')) {
+      return '• <b>Зона вашего участка:</b> ' + zone.name + (placeName ? ' (' + placeName + ')' : '') + '.\n' +
+        '• <b>Томаты:</b> ' + zone.tomatoes + '.\n' +
+        '• <b>Огурцы:</b> ' + zone.cucumbers + '.\n' +
+        '• <b>Ягоды:</b> ' + zone.berries + '.\n' +
+        '• <b>Плодовые:</b> ' + zone.trees + '.';
+    }
+    if (isWinter) {
+      return '• <b>Работы на участке (' + dateStr + (tempTxt ? ', ' + tempTxt : '') + '):</b> подсыпьте рыхлый снег на грядки с озимым чесноком, клубникой и приствольные круги; проверьте крышу теплицы от снежных шапок.\n' +
+        '• <b>Подготовка к сезону:</b> проверьте сроки годности семян, составьте план посадок и подготовьте грунт для рассады.';
+    }
+    return '• <b>С учётом погоды (' + dateStr + (tempTxt ? ', воздух ' + tempTxt : '') + (soilTxt && soilTxt !== '--°C' ? ', почва ' + soilTxt : '') + '):</b> планируйте полив и подкормки по температуре почвы и ночному прогнозу на 5 дней.';
+  }
+
+  async function askAiSearch() {
     const ta = document.getElementById('aiQuestionInput');
+    const ansBox = document.getElementById('adviceAnswerBox');
+    const btn = document.getElementById('askAdviceBtn');
     const qRaw = ta ? ta.value.trim() : '';
     if (!qRaw) {
       if (ta) ta.focus();
       return;
     }
 
-    const engine = overrideEngine || localStorage.getItem('moya_dacha_advice_engine') || 'google';
+    const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
     const placeName = (typeof cfg !== 'undefined' && cfg && cfg.region) ? cfg.region : ((typeof cfg !== 'undefined' && cfg && cfg.name) ? cfg.name : '');
     const tempTxt = document.getElementById('tempNow') ? document.getElementById('tempNow').textContent.trim() : '';
     const soilTxt = document.getElementById('soilVal') ? document.getElementById('soilVal').textContent.trim() : '';
 
-    const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
     const ctxParts = ['Дата: ' + dateStr];
     if (placeName) ctxParts.push('Регион: ' + placeName);
-    if (tempTxt && tempTxt !== '--°C') ctxParts.push('сейчас ' + tempTxt);
+    if (tempTxt && tempTxt !== '--°C') ctxParts.push('погода сейчас ' + tempTxt);
     if (soilTxt && soilTxt !== '--°C') ctxParts.push('почва ' + soilTxt);
 
-    const fullQuery = qRaw + (ctxParts.length ? ' (' + ctxParts.join(', ') + ')' : '');
-    const enc = encodeURIComponent(fullQuery);
+    ansBox.classList.add('open');
+    ansBox.innerHTML = '<span style="color:#94a3b8;">⏳ Ищем ответ в справочнике…</span>';
+    if (btn) btn.disabled = true;
 
-    if (engine === 'yandex') {
-      window.location.href = 'https://' + 'yandex.ru/search/?text=' + enc;
-    } else {
-      window.location.href = ['https://', 'www.google', '.com/search?q=', enc].join('');
+    let finalReply = '';
+
+    // 1. Если подключён ваш Cloudflare Worker (Вариант 2) — спрашиваем его
+    if (CLOUDFLARE_AI_PROXY_URL) {
+      try {
+        const res = await fetch(CLOUDFLARE_AI_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: qRaw, context: ctxParts.join(', ') })
+        });
+        const j = await res.json();
+        if (j && j.answer) finalReply = j.answer.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+      } catch (e) {}
     }
+
+    // 2. Встроенный поиск по русской Википедии и справочнику сортов (Вариант 1 + Вариант 3, без ключей и лимитов)
+    if (!finalReply) {
+      const wikiHtml = await searchWikiKnowledge(qRaw, placeName);
+      if (wikiHtml) {
+        finalReply = wikiHtml;
+      } else {
+        finalReply = buildSeasonalFallback(qRaw, dateStr, placeName, tempTxt, soilTxt);
+      }
+    }
+
+    ansBox.innerHTML = '<div style="font-size:11.5px;color:#34d399;font-weight:700;margin-bottom:6px;">📋 Ответ справочника (' + dateStr + '):</div>' + finalReply;
+
+    if (btn) btn.disabled = false;
   }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function() {
@@ -4468,6 +4790,16 @@ function renderForecast(d) {
       <button type="button" class="sh-invite-btn-sec" style="flex:1 1 130px;" onclick="resetSectionsLayout()">↺ По умолчанию</button>
       <button type="button" class="btn-primary" style="flex:1 1 130px;margin:0;" onclick="closeLayoutModal()">Готово</button>
     </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="wikiReaderModal" onclick="if(event.target===this)closeWikiReader()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <h2 id="wikiReaderTitle" style="margin:0;font-size:18px;line-height:1.25;">Справочник дачника</h2>
+      <button type="button" class="sh-close-btn" onclick="closeWikiReader()">✕</button>
+    </div>
+    <div id="wikiReaderBody" style="font-size:13.5px;line-height:1.55;color:#e2e8f0;max-height:62vh;overflow-y:auto;padding-right:4px;white-space:pre-line;"></div>
+    <button type="button" class="btn-primary" style="margin-top:12px;" onclick="closeWikiReader()">Закрыть</button>
   </div>
 </div>
 </body>
