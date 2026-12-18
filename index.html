@@ -4310,9 +4310,38 @@ function renderForecast(d) {
   let currentAiPhotoBlob = null;
   let currentAiPhotoBase64 = '';
 
+  function detectCanvasBlur(ctx, w, h) {
+    const cw = Math.max(40, Math.round(w * 0.5));
+    const ch = Math.max(40, Math.round(h * 0.5));
+    const sx = Math.round((w - cw) / 2);
+    const sy = Math.round((h - ch) / 2);
+    const data = ctx.getImageData(sx, sy, cw, ch).data;
+    const gray = new Float32Array(cw * ch);
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      gray[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    }
+    let sum = 0, sumSq = 0, count = 0;
+    for (let y = 1; y < ch - 1; y++) {
+      for (let x = 1; x < cw - 1; x++) {
+        const idx = y * cw + x;
+        const lap = gray[idx - cw] + gray[idx + cw] + gray[idx - 1] + gray[idx + 1] - 4 * gray[idx];
+        sum += lap;
+        sumSq += lap * lap;
+        count++;
+      }
+    }
+    if (!count) return false;
+    const mean = sum / count;
+    const variance = (sumSq / count) - (mean * mean);
+    return variance < 55;
+  }
+
+  let currentAiPhotoIsLive = false;
+
   function handleAiPhotoSelected(input) {
     const file = input && input.files && input.files[0];
     if (!file) return;
+    currentAiPhotoIsLive = Boolean(input && input.id === 'aiCameraInput');
     const statusEl = document.getElementById('aiPhotoStatus');
     const prevEl = document.getElementById('aiPhotoPreview');
     const resEl = document.getElementById('aiPhotoResults');
@@ -4335,6 +4364,24 @@ function renderForecast(d) {
         canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
+        try {
+          const isBlurry = detectCanvasBlur(ctx, w, h);
+          let warnEl = document.getElementById('aiPhotoBlurWarn');
+          if (!warnEl && statusEl && statusEl.parentNode) {
+            warnEl = document.createElement('div');
+            warnEl.id = 'aiPhotoBlurWarn';
+            warnEl.style.cssText = 'display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:13px;line-height:1.35;';
+            statusEl.parentNode.insertBefore(warnEl, statusEl);
+          }
+          if (warnEl) {
+            if (isBlurry) {
+              warnEl.innerHTML = '⚠️ <b>Снимок выглядит размытым</b> — результат может быть неточным. Для лучшей точности переснимите ближе и в фокусе.';
+              warnEl.style.display = 'block';
+            } else {
+              warnEl.style.display = 'none';
+            }
+          }
+        } catch (_) {}
 
         const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
         currentAiPhotoBase64 = dataUrl.split(',')[1] || '';
@@ -4351,57 +4398,106 @@ function renderForecast(d) {
     reader.readAsDataURL(file);
   }
 
+  function buildAiLocationContext(includeDateAndWeather = true) {
+    const c = (typeof cfg !== 'undefined' && cfg) ? cfg : {};
+    const name = c.name || 'Участок';
+    const regEl = document.getElementById('placeRegion');
+    const region = (c.region || (regEl ? regEl.textContent : '') || '').trim();
+    const zoneObj = (typeof detectClimateZone === 'function')
+      ? detectClimateZone(region || name, c.lat)
+      : null;
+    const zoneName = (zoneObj && zoneObj.name) ? zoneObj.name : '';
+    const coords = (typeof c.lat === 'number' && typeof c.lon === 'number')
+      ? (c.lat.toFixed(4) + ', ' + c.lon.toFixed(4))
+      : '';
+
+    const parts = [
+      'Населённый пункт: ' + name + (region ? ' (' + region + ')' : ''),
+      zoneName ? ('Климатическая зона: ' + zoneName) : '',
+      coords ? ('Координаты: ' + coords) : ''
+    ];
+
+    if (includeDateAndWeather) {
+      const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+      const nowTemp = (typeof lastWeatherData !== 'undefined' && lastWeatherData && lastWeatherData.current)
+        ? (Math.round(lastWeatherData.current.temperature_2m) + '°C')
+        : '';
+      parts.push('Дата: ' + dateStr);
+      if (nowTemp) parts.push('Погода сейчас: ' + nowTemp);
+    } else {
+      parts.push('Источник: фото из галереи (дата съёмки неизвестна — не привязывай советы к текущему зимнему/летнему месяцу, дай общие рекомендации по уходу в сезон)');
+    }
+
+    return parts.filter(Boolean).join(' | ');
+  }
+
   async function identifyPhotoInApp(blob) {
     const statusEl = document.getElementById('aiPhotoStatus');
     const resEl = document.getElementById('aiPhotoResults');
-    if (!blob) return;
+    if (!blob && !currentAiPhotoBase64) return;
+
+    statusEl.textContent = '⏳ Определяем объект по фото и готовим рекомендации…';
+    resEl.innerHTML = '';
 
     try {
-      const fd = new FormData();
-      fd.append('image', blob, 'photo.jpg');
-      fd.append('locale', 'ru');
-      if (typeof cfg !== 'undefined' && cfg && cfg.lat && cfg.lon) {
-        fd.append('lat', String(cfg.lat));
-        fd.append('lng', String(cfg.lon));
+      let b64 = currentAiPhotoBase64;
+      if (!b64 && blob) {
+        b64 = await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => {
+            const resStr = String(r.result || '');
+            resolve(resStr.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, ''));
+          };
+          r.onerror = () => resolve('');
+          r.readAsDataURL(blob);
+        });
+        if (b64) currentAiPhotoBase64 = b64;
       }
 
-      const cvUrl = ['https://', 'api.inaturalist', '.org/v1/computervision/score_image'].join('');
-      const response = await fetch(cvUrl, { method: 'POST', body: fd });
-      const data = await response.json();
-
-      const results = (data && Array.isArray(data.results)) ? data.results.slice(0, 3) : [];
-      if (!results.length) {
-        statusEl.innerHTML = 'Не удалось точно распознать живой объект. <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Поискать в картинках (если это инструмент или вещь)</a>';
+      if (!b64) {
+        statusEl.textContent = 'Не удалось подготовить снимок для отправки.';
         return;
       }
 
-      statusEl.textContent = 'Наиболее вероятные совпадения:';
-      resEl.innerHTML = results.map(function(item) {
-        const taxon = item.taxon || {};
-        const ruName = taxon.preferred_common_name || taxon.name || 'Неизвестный вид';
-        const latName = taxon.name || '';
-        const scorePct = Math.min(99, Math.round(item.combined_score || item.vision_score || 0));
-        const thumb = (taxon.default_photo && taxon.default_photo.square_url) ? taxon.default_photo.square_url : '';
-        const safeQuery = ('Что это за вид: ' + ruName + ' (' + latName + ') — полезен ли он на даче, как за ним ухаживать или как бороться?').replace(/'/g, "\\'");
+      const userCtx = buildAiLocationContext(currentAiPhotoIsLive);
 
-        return '<div class="cv-res-item">' +
-          (thumb ? '<img class="cv-res-thumb" src="' + thumb + '" alt="">' : '<div class="cv-res-thumb"></div>') +
-          '<div class="cv-res-info">' +
-            '<div class="cv-res-name">' + ruName + '</div>' +
-            (latName && latName !== ruName ? '<div class="cv-res-lat">' + latName + '</div>' : '') +
-            (scorePct > 0 ? '<div class="cv-res-score">Совпадение: ' + scorePct + '%</div>' : '') +
+      const response = await fetch(CLOUDFLARE_AI_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageBase64: b64,
+          context: userCtx
+        })
+      });
+
+      const data = await response.json();
+      const rawAnswer = (data && data.answer) ? String(data.answer).trim() : '';
+
+      if (!rawAnswer || rawAnswer.startsWith('Ошибка')) {
+        statusEl.innerHTML = (rawAnswer || 'Не удалось распознать объект.') +
+          ' <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти по картинке в сети</a>';
+        return;
+      }
+
+      const lines = rawAnswer.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const titleLine = lines[0].replace(/^[\*\-\d\.\)\s]+/, '').replace(/\*\*/g, '');
+      const bodyLines = lines.slice(1).map(l => l.replace(/\*\*/g, '')).join('<br>');
+      const safeTitle = titleLine.slice(0, 120).replace(/'/g, "\\'");
+
+      statusEl.textContent = 'Результат анализа снимка:';
+      resEl.innerHTML =
+        '<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:12px;margin-top:4px;">' +
+          '<div style="font-size:15.5px;font-weight:800;color:#4ade80;margin-bottom:6px;line-height:1.3;">🌿 ' + titleLine + '</div>' +
+          (bodyLines ? '<div style="font-size:13.5px;color:#e2e8f0;line-height:1.45;margin-bottom:10px;">' + bodyLines + '</div>' : '') +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">' +
+            '<button type="button" class="cv-ask-btn" onclick="askAboutIdentified(\'Подробнее про: ' + safeTitle + ' — уход, подкормки и защита на участке\')">💬 Спросить подробнее</button>' +
+            '<a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="font-size:12px;color:#7dd3fc;">Искать в картинках</a>' +
           '</div>' +
-          '<button type="button" class="cv-ask-btn" onclick="askAboutIdentified(\'' + safeQuery + '\')">📖 Подробнее</button>' +
         '</div>';
-      }).join('') +
-      '<div style="font-size:11.5px;color:#94a3b8;text-align:right;margin-top:2px;">' +
-        'Не растение и не животное? <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#7dd3fc;">Найти по картинке в сети</a>' +
-      '</div>';
     } catch (e) {
-      statusEl.innerHTML = 'Встроенный определитель временно недоступен. <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти совпадения в интернете</a>';
+      statusEl.innerHTML = 'Не удалось связаться со службой распознавания. <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти совпадения в интернете</a>';
     }
   }
-
   function askAboutIdentified(questionText) {
     const ta = document.getElementById('aiQuestionInput');
     if (ta) {
