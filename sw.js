@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moya-dacha-shell-v45';
+const CACHE_NAME = 'moya-dacha-shell-v46';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
 
   // Для самой оболочки приложения — сначала свежая сеть с обновлением кеша, при слабом интернете — мгновенно из кеша
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
