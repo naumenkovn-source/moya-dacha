@@ -110,6 +110,46 @@
   .sh-tile-lbl { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
   .sh-tile-val { font-size: 17.5px; font-weight: 800; color: #fff; margin-top: 3px; line-height: 1.25; }
   .sh-tile-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.38; }
+  .ai-box {
+    background: #131c31; border: 1px solid #1e293b; border-radius: 18px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .ai-sub-block {
+    background: #0f172a; border: 1px solid #263452; border-radius: 13px;
+    padding: 11px 12px; margin-bottom: 10px;
+  }
+  .ai-sub-block:last-child { margin-bottom: 0; }
+  .ai-sub-title { font-size: 14px; font-weight: 800; color: #f1f5f9; margin-bottom: 4px; }
+  .ai-sub-desc { font-size: 12.5px; color: #94a3b8; line-height: 1.38; margin-bottom: 9px; }
+  .ai-photo-preview {
+    display: none; width: 100%; max-height: 210px; object-fit: cover;
+    border-radius: 11px; margin: 8px 0; border: 1px solid #334155;
+  }
+  .ai-btn-grid { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 7px; }
+  .ai-btn-ya {
+    flex: 1 1 130px; background: linear-gradient(135deg, #ef4444, #dc2626); border: none;
+    color: #fff; border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ai-btn-go {
+    flex: 1 1 130px; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none;
+    color: #fff; border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ai-btn-share {
+    flex: 1 1 100%; background: #1e293b; border: 1px solid #38bdf8;
+    color: #7dd3fc; border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ai-textarea {
+    width: 100%; box-sizing: border-box; background: #131c31; border: 1px solid #334155;
+    color: #f8fafc; border-radius: 10px; padding: 9px 11px; font-size: 13.5px;
+    font-family: inherit; resize: vertical; min-height: 58px;
+    user-select: text; -webkit-user-select: text;
+  }
+  .ai-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 7px 0; }
+  .ai-chip {
+    background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
+    border-radius: 999px; padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+  }
+  .ai-chip:hover { border-color: #38bdf8; color: #fff; }
   .layout-btn-bar {
     margin: 14px 0 6px; text-align: center;
   }
@@ -616,6 +656,49 @@
 <div class="chart-title"><span>Чем заняться на участке</span><span class="model-tag">по погоде и почве</span></div>
 <div class="info-card" id="gardenBox">Анализ условий участка...</div>
 
+<div id="aiAssistantSection">
+  <div class="chart-title"><span>Определить по фото и спросить совет</span><span class="model-tag">умная камера и подсказки</span></div>
+  <div class="ai-box">
+    <!-- Часть 1: Определение по фото (Варианты А и Б для сравнения) -->
+    <div class="ai-sub-block">
+      <div class="ai-sub-title">📸 Определить по фото (растение, гриб, вредитель, птица)</div>
+      <div class="ai-sub-desc">Сфотографируйте находку или выберите снимок из галереи — проверим оба способа поиска:</div>
+      <input type="file" id="aiPhotoInput" accept="image/*" style="display:none;" onchange="handleAiPhotoSelected(this)">
+      <button type="button" class="sh-invite-btn-main" style="width:100%;" onclick="document.getElementById('aiPhotoInput').click()">📷 Снять или выбрать фото</button>
+      <img id="aiPhotoPreview" class="ai-photo-preview" alt="Выбранное фото">
+      <div id="aiPhotoStatus" style="font-size:12px;color:#94a3b8;margin-top:6px;"></div>
+
+      <div id="aiPhotoActions" style="display:none;">
+        <div style="font-size:11.5px;color:#7dd3fc;margin-top:8px;font-weight:700;">Вариант А (через меню Android без серверов):</div>
+        <div class="ai-btn-grid">
+          <button type="button" class="ai-btn-share" onclick="sharePhotoToLens()">📤 Отправить в Google Объектив / Яндекс Камеру</button>
+        </div>
+
+        <div style="font-size:11.5px;color:#fde047;margin-top:9px;font-weight:700;">Вариант Б (в 1 клик напрямую в поиск по картинке):</div>
+        <div class="ai-btn-grid">
+          <button type="button" class="ai-btn-ya" onclick="directSearchPhoto('yandex')">🔴 Сразу в Яндекс</button>
+          <button type="button" class="ai-btn-go" onclick="directSearchPhoto('google')">🔵 Сразу в Google</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Часть 2: Вопрос с автоподстановкой региона и погоды -->
+    <div class="ai-sub-block">
+      <div class="ai-sub-title">💬 Спросить совет по саду, огороду или дому</div>
+      <div class="ai-sub-desc">Приложение само добавит к вопросу ваш район и текущую погоду на участке:</div>
+      <textarea id="aiQuestionInput" class="ai-textarea" placeholder="Например: почему скручиваются листья у томатов в теплице?"></textarea>
+      <div class="ai-chips">
+        <button type="button" class="ai-chip" onclick="fillAiQuestion('Что можно сажать и делать на участке при текущей погоде?')">🌱 Что делать сейчас?</button>
+        <button type="button" class="ai-chip" onclick="fillAiQuestion('Чем подкормить и обработать сад в этом месяце?')">🍏 Уход за садом</button>
+        <button type="button" class="ai-chip" onclick="fillAiQuestion('Какие сорта овощей лучше выбрать для моего региона?')">🍅 Сорта для региона</button>
+      </div>
+      <div class="ai-btn-grid">
+        <button type="button" class="ai-btn-go" style="width:100%;" onclick="askAiSearch()">💬 Получить совет</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="fishingSection">
   <div class="chart-title"><span>Рыбалка рядом</span><span class="model-tag">по давлению, ветру и сезону</span></div>
   <div class="info-card" id="fishBox">Анализ клёва...</div>
@@ -748,7 +831,20 @@
           <input type="checkbox" id="chkShowSensorInvite" checked onchange="saveExtra()">
         </div>
       </div>
-                  <div style="margin-top:12px;">
+                        <div style="margin-top:12px;">
+        <div style="font-size:13.5px;font-weight:700;">🔍 Поисковик для советов</div>
+        <select class="select-input" id="adviceEngineSelect" onchange="saveAdviceEngine()">
+          <option value="google">Google (по умолчанию)</option>
+          <option value="yandex">Яндекс / Алиса</option>
+        </select>
+      </div>
+
+      <div style="margin-top:12px;padding:9px 10px;border-radius:11px;background:#0f172a;border:1px solid #263452;">
+        <div style="font-size:12.5px;font-weight:700;color:#e2e8f0;">🔑 Ключ ImgBB (для теста Варианта Б — поиск фото в 1 клик)</div>
+        <div style="font-size:11.5px;color:#94a3b8;margin:3px 0 6px;line-height:1.35;">Бесплатно за 30 сек на <b>imgbb.com</b> (фото удаляется само через 10 мин):</div>
+        <input type="text" class="text-input" id="imgbbApiKeyInput" placeholder="Вставьте API key (необязательно)" onchange="saveImgbbKey()">
+      </div>
+      <div style="margin-top:12px;">
         <button type="button" class="sh-invite-btn-sec" style="width:100%;padding:10px;" onclick="closeSettings(); openLayoutModal();">🎛 Порядок и видимость блоков на экране</button>
       </div>
       <div id="pwaInstallBox" style="display:none;margin-top:10px;">
@@ -873,6 +969,8 @@
     isAddingNewPlace = true;
     renderPlacesManageUI();
     renderIndividualSensorsManager();
+    const ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
+    const ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     const inp = document.getElementById('cityInput');
     if (inp) {
       inp.value = '';
@@ -898,6 +996,8 @@
     applyConfig();
     renderPlacesManageUI();
     renderIndividualSensorsManager();
+    const ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
+    const ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     loadAllData();
   }
 
@@ -1320,6 +1420,8 @@
     document.getElementById('extraSettings').style.display = 'block';
     renderPlacesManageUI();
     renderIndividualSensorsManager();
+    const ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
+    const ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     if (cfg) {
       document.getElementById('customNameInput').value = cfg.customName || '';
       const rInp = document.getElementById('regionInput'); if (rInp) rInp.value = cfg.region || '';
@@ -1879,6 +1981,8 @@
     else prefs.paused[key] = true;
     persistPlaces();
     renderIndividualSensorsManager();
+    const ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
+    const ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     applyConfig();
   }
 
@@ -1888,6 +1992,8 @@
     delete prefs.paused[key];
     persistPlaces();
     renderIndividualSensorsManager();
+    const ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
+    const ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     applyConfig();
   }
 
@@ -1896,6 +2002,8 @@
     prefs.deleted = {};
     persistPlaces();
     renderIndividualSensorsManager();
+    const ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
+    const ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     applyConfig();
   }
 
@@ -2141,6 +2249,8 @@
 
     lastDetectedSensors = detected;
     renderIndividualSensorsManager();
+    const ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
+    const ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     return { tiles: tiles, extraAlerts: extraAlerts };
   }
   function renderSmartHomeUI(st) {
@@ -2235,6 +2345,8 @@
     if (mode === 'none' || mode === 'disabled') {
       lastDetectedSensors = [];
       renderIndividualSensorsManager();
+    const ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
+    const ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
       renderSmartHomeUI({ hidden: true });
       return;
     }
@@ -3986,6 +4098,7 @@ function renderForecast(d) {
     { id: 'charts',     title: '📊 Графики (Температура, Давление, Свет)' },
     { id: 'soil_snow',  title: '🌱 Почва и снежный покров' },
     { id: 'tasks',      title: '🧑‍🌾 Чем заняться на участке' },
+    { id: 'ai_helper',  title: '📸 Определить по фото и спросить совет' },
     { id: 'fishing',    title: '🎣 Рыбалка рядом' },
     { id: 'foraging',   title: '🍄 Грибы и ягоды' },
     { id: 'birds',      title: '🐦 Птицы рядом' },
@@ -4093,6 +4206,7 @@ function renderForecast(d) {
       document.getElementById('gardenBox')
     ]);
 
+    wrapNodesIntoSection('ai_helper', [document.getElementById('aiAssistantSection')]);
     wrapNodesIntoSection('fishing',  [document.getElementById('fishingSection')]);
     wrapNodesIntoSection('foraging', [document.getElementById('foragingSection')]);
     wrapNodesIntoSection('birds',    [document.getElementById('birdsSection')]);
@@ -4179,6 +4293,156 @@ function renderForecast(d) {
     document.addEventListener('DOMContentLoaded', initSectionsManager);
   } else {
     initSectionsManager();
+  }
+
+  let currentAiPhotoFile = null;
+  let currentAiPhotoBase64 = '';
+
+  function saveImgbbKey() {
+    const ik = document.getElementById('imgbbApiKeyInput');
+    if (ik) localStorage.setItem('moya_dacha_imgbb_key', ik.value.trim());
+  }
+
+  function handleAiPhotoSelected(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('aiPhotoStatus');
+    const prevEl = document.getElementById('aiPhotoPreview');
+    const actEl = document.getElementById('aiPhotoActions');
+    statusEl.textContent = 'Подготавливаем фото…';
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const maxSide = 1024;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        currentAiPhotoBase64 = dataUrl.split(',')[1] || '';
+        prevEl.src = dataUrl;
+        prevEl.style.display = 'block';
+        actEl.style.display = 'block';
+        statusEl.textContent = 'Фото готово! Выберите способ поиска ниже:';
+
+        canvas.toBlob(function(blob) {
+          if (blob) {
+            currentAiPhotoFile = new File([blob], 'dacha-photo.jpg', { type: 'image/jpeg' });
+          }
+        }, 'image/jpeg', 0.85);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function sharePhotoToLens() {
+    const statusEl = document.getElementById('aiPhotoStatus');
+    if (!currentAiPhotoFile) {
+      statusEl.textContent = 'Сначала выберите или сделайте фото.';
+      return;
+    }
+    if (navigator.canShare && navigator.canShare({ files: [currentAiPhotoFile] })) {
+      try {
+        await navigator.share({
+          files: [currentAiPhotoFile],
+          title: 'Определить по фото',
+          text: 'Что на этом фото?'
+        });
+        statusEl.textContent = 'Фото передано в выбранное приложение.';
+      } catch (e) {}
+    } else {
+      statusEl.innerHTML = 'На этом устройстве системная отправка файлов не поддерживается (работает на Android/iPhone). Попробуйте <b>Вариант Б</b> ниже.';
+    }
+  }
+
+  async function directSearchPhoto(engine) {
+    const statusEl = document.getElementById('aiPhotoStatus');
+    if (!currentAiPhotoBase64) {
+      statusEl.textContent = 'Сначала выберите или сделайте фото.';
+      return;
+    }
+    const apiKey = (localStorage.getItem('moya_dacha_imgbb_key') || '').trim();
+    if (!apiKey) {
+      statusEl.innerHTML = 'Для прямого поиска в 1 клик (Вариант Б) вставьте бесплатный ключ <b>ImgBB</b> в настройках ⚙️ (получить за 30 сек на <b>imgbb.com</b>).';
+      return;
+    }
+
+    statusEl.textContent = 'Загружаем снимок (автоудаление через 10 мин) и открываем поиск…';
+    try {
+      const fd = new FormData();
+      fd.append('key', apiKey);
+      fd.append('image', currentAiPhotoBase64);
+      fd.append('expiration', '600');
+
+      const res = await fetch('https://imgbb.com', { method: 'POST', body: fd });
+      const json = await res.json();
+      if (!json || !json.success || !json.data || !json.data.url) {
+        statusEl.textContent = 'Не удалось загрузить фото. Проверьте ключ ImgBB в настройках ⚙️.';
+        return;
+      }
+      const imgUrl = encodeURIComponent(json.data.url);
+      statusEl.textContent = 'Готово! Открываем результат поиска…';
+
+      if (engine === 'yandex') {
+        window.open('https://' + 'yandex.ru/images/search?rpt=imageview&url=' + imgUrl, '_blank');
+      } else {
+        window.open('https://' + 'google.com' + imgUrl, '_blank');
+      }
+    } catch (e) {
+      statusEl.textContent = 'Ошибка сети при загрузке фото.';
+    }
+  }
+
+  function fillAiQuestion(txt) {
+    const ta = document.getElementById('aiQuestionInput');
+    if (ta) {
+      ta.value = txt;
+      ta.focus();
+    }
+  }
+
+  function saveAdviceEngine() {
+    const ae = document.getElementById('adviceEngineSelect');
+    if (ae) localStorage.setItem('moya_dacha_advice_engine', ae.value);
+  }
+
+  function askAiSearch(overrideEngine) {
+    const ta = document.getElementById('aiQuestionInput');
+    const qRaw = ta ? ta.value.trim() : '';
+    if (!qRaw) {
+      if (ta) ta.focus();
+      return;
+    }
+
+    const engine = overrideEngine || localStorage.getItem('moya_dacha_advice_engine') || 'google';
+    const placeName = (cfg && cfg.region) ? cfg.region : ((cfg && cfg.name) ? cfg.name : '');
+    const tempTxt = document.getElementById('tempNow') ? document.getElementById('tempNow').textContent.trim() : '';
+    const soilTxt = document.getElementById('soilVal') ? document.getElementById('soilVal').textContent.trim() : '';
+
+    const ctxParts = [];
+    if (placeName) ctxParts.push('Регион: ' + placeName);
+    if (tempTxt && tempTxt !== '--°C') ctxParts.push('сейчас ' + tempTxt);
+    if (soilTxt && soilTxt !== '--°C') ctxParts.push('почва ' + soilTxt);
+
+    const fullQuery = qRaw + (ctxParts.length ? ' (' + ctxParts.join(', ') + ')' : '');
+    const enc = encodeURIComponent(fullQuery);
+
+    if (engine === 'yandex') {
+      window.open('https://' + 'yandex.ru/search/?text=' + enc, '_blank');
+    } else {
+      window.open('https://' + 'google.com' + enc, '_blank');
+    }
   }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
