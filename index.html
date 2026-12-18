@@ -684,7 +684,24 @@
   <div class="ai-box">
     <!-- Часть 1: Встроенное определение по фото прямо в карточке -->
     <div class="ai-sub-block">
-      <div class="ai-sub-title">📸 Определить по фото (растение, гриб, вредитель, птица)</div>
+      <div id="aiQuotaBanner" style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.25);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.4;color:#cbd5e1;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+        <span id="aiQuotaText">Осталось сегодня: <b>5 фото</b> и <b>10 вопросов</b></span>
+        <a href="javascript:void(0)" onclick="toggleAiPromoBox()" style="color:#7dd3fc;font-size:12.5px;text-decoration:underline;">🔑 Код доступа</a>
+      </div>
+      <div id="aiPromoBox" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.2);gap:6px;flex-wrap:wrap;">
+        <input type="text" id="aiPromoInput" placeholder="Введите код доступа" style="flex:1 1 140px;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#f8fafc;font-size:13.5px;">
+        <button type="button" onclick="applyAiPromoCode()" style="padding:7px 12px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">Активировать</button>
+      </div>
+      <div id="aiLimitPaywall" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(251,191,36,0.35);">
+        <div id="aiLimitReason" style="color:#fde68a;font-weight:700;margin-bottom:8px;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" onclick="handleWatchAdBonus()" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:700;font-size:13.5px;cursor:pointer;text-align:left;">🎬 +2 фото и +5 вопросов за просмотр рекламы</button>
+          <button type="button" onclick="handleBuyHarvestPack()" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(74,222,128,0.5);background:rgba(22,163,74,0.22);color:#dcfce7;font-weight:700;font-size:13.5px;cursor:pointer;text-align:left;">🌿 Пакет «Урожайный» (+100 фото и +300 вопросов на 30 дней) — 99 ₽</button>
+        </div>
+      </div>
+    </div>
+    <div class="ai-sub-title">📸 Определить по фото (растение, гриб, вредитель, птица)</div>
       <div class="ai-sub-desc">Снимите находку или выберите фото — результат с названием появится прямо здесь:</div>
       <input type="file" id="aiCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiPhotoSelected(this)">
       <input type="file" id="aiGalleryInput" accept="image/*" style="display:none;" onchange="handleAiPhotoSelected(this)">
@@ -4352,7 +4369,7 @@ function renderForecast(d) {
     reader.onload = function(ev) {
       const img = new Image();
       img.onload = function() {
-        const maxSide = 1024;
+        const maxSide = 768;
         let w = img.width;
         let h = img.height;
         if (w > maxSide || h > maxSide) {
@@ -4398,6 +4415,156 @@ function renderForecast(d) {
     reader.readAsDataURL(file);
   }
 
+  const AI_QUOTA_KEY = 'dachagram_ai_quota_v1';
+  const AI_LIMITS_BASE = {
+    dailyPhoto: 5,
+    monthlyPhoto: 30,
+    dailyText: 10,
+    monthlyText: 80
+  };
+
+  function getAiQuotaState() {
+    const now = new Date();
+    const dayStr = now.toISOString().slice(0, 10);
+    const monthStr = now.toISOString().slice(0, 7);
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem(AI_QUOTA_KEY) || '{}'); } catch (_) {}
+
+    if (st.day !== dayStr) {
+      st.day = dayStr;
+      st.dayPhoto = 0;
+      st.dayText = 0;
+      st.bonusPhoto = 0;
+      st.bonusText = 0;
+    }
+    if (st.month !== monthStr) {
+      st.month = monthStr;
+      st.monthPhoto = 0;
+      st.monthText = 0;
+    }
+    if (st.packUntil && Date.now() > st.packUntil) {
+      st.packUntil = 0;
+      st.packPhoto = 0;
+      st.packText = 0;
+    }
+    st.dayPhoto = st.dayPhoto || 0;
+    st.dayText = st.dayText || 0;
+    st.monthPhoto = st.monthPhoto || 0;
+    st.monthText = st.monthText || 0;
+    st.bonusPhoto = st.bonusPhoto || 0;
+    st.bonusText = st.bonusText || 0;
+    st.packPhoto = st.packPhoto || 0;
+    st.packText = st.packText || 0;
+    st.vipCode = st.vipCode || '';
+    return st;
+  }
+
+  function saveAiQuotaState(st) {
+    try { localStorage.setItem(AI_QUOTA_KEY, JSON.stringify(st)); } catch (_) {}
+    renderAiQuotaBanner();
+  }
+
+  function checkAiQuota(kind) {
+    const st = getAiQuotaState();
+    if (st.vipCode && st.vipCode.toUpperCase() === 'ДАЧА2026') {
+      return { ok: true, vip: true };
+    }
+    if (kind === 'photo') {
+      if (st.packPhoto > 0) return { ok: true, source: 'pack' };
+      const maxDay = AI_LIMITS_BASE.dailyPhoto + st.bonusPhoto;
+      if (st.dayPhoto >= maxDay) {
+        return { ok: false, reason: 'Дневной лимит распознавания фото (' + maxDay + ' в день) исчерпан. Обновится завтра или продлите прямо сейчас:' };
+      }
+      if (st.monthPhoto >= AI_LIMITS_BASE.monthlyPhoto) {
+        return { ok: false, reason: 'Месячный лимит бесплатных фото (' + AI_LIMITS_BASE.monthlyPhoto + ' в месяц) исчерпан. Обновится 1-го числа или откройте пакет:' };
+      }
+      return { ok: true, source: 'base' };
+    } else {
+      if (st.packText > 0) return { ok: true, source: 'pack' };
+      const maxDay = AI_LIMITS_BASE.dailyText + st.bonusText;
+      if (st.dayText >= maxDay) {
+        return { ok: false, reason: 'Дневной лимит вопросов агроному (' + maxDay + ' в день) исчерпан. Обновится завтра или продлите прямо сейчас:' };
+      }
+      if (st.monthText >= AI_LIMITS_BASE.monthlyText) {
+        return { ok: false, reason: 'Месячный лимит бесплатных вопросов (' + AI_LIMITS_BASE.monthlyText + ' в месяц) исчерпан. Обновится 1-го числа или откройте пакет:' };
+      }
+      return { ok: true, source: 'base' };
+    }
+  }
+
+  function consumeAiQuota(kind) {
+    const st = getAiQuotaState();
+    if (st.vipCode && st.vipCode.toUpperCase() === 'ДАЧА2026') return;
+    if (kind === 'photo') {
+      if (st.packPhoto > 0) { st.packPhoto--; }
+      else { st.dayPhoto++; st.monthPhoto++; }
+    } else {
+      if (st.packText > 0) { st.packText--; }
+      else { st.dayText++; st.monthText++; }
+    }
+    saveAiQuotaState(st);
+  }
+
+  function renderAiQuotaBanner(limitReasonMsg) {
+    const txtEl = document.getElementById('aiQuotaText');
+    const payEl = document.getElementById('aiLimitPaywall');
+    const reasonEl = document.getElementById('aiLimitReason');
+    if (!txtEl) return;
+
+    const st = getAiQuotaState();
+    if (st.vipCode && st.vipCode.toUpperCase() === 'ДАЧА2026') {
+      txtEl.innerHTML = '🌟 Режим владельца: <b>без ограничений</b>';
+      if (payEl) payEl.style.display = 'none';
+      return;
+    }
+
+    const remDayPhoto = Math.max(0, (AI_LIMITS_BASE.dailyPhoto + st.bonusPhoto) - st.dayPhoto);
+    const remMonthPhoto = Math.max(0, AI_LIMITS_BASE.monthlyPhoto - st.monthPhoto);
+    const availPhoto = Math.min(remDayPhoto, remMonthPhoto) + st.packPhoto;
+
+    const remDayText = Math.max(0, (AI_LIMITS_BASE.dailyText + st.bonusText) - st.dayText);
+    const remMonthText = Math.max(0, AI_LIMITS_BASE.monthlyText - st.monthText);
+    const availText = Math.min(remDayText, remMonthText) + st.packText;
+
+    txtEl.innerHTML = 'Осталось сегодня: <b>' + availPhoto + ' фото</b> и <b>' + availText + ' вопросов</b>' +
+      (st.packPhoto > 0 || st.packText > 0 ? ' <span style="color:#4ade80;">(пакет активен)</span>' : '');
+
+    if (limitReasonMsg && payEl && reasonEl) {
+      reasonEl.textContent = '⏳ ' + limitReasonMsg;
+      payEl.style.display = 'block';
+    } else if (payEl && availPhoto > 0 && availText > 0) {
+      payEl.style.display = 'none';
+    }
+  }
+
+  function toggleAiPromoBox() {
+    const box = document.getElementById('aiPromoBox');
+    if (!box) return;
+    box.style.display = (box.style.display === 'flex') ? 'none' : 'flex';
+  }
+
+  function applyAiPromoCode() {
+    const inp = document.getElementById('aiPromoInput');
+    const code = inp ? inp.value.trim().toUpperCase() : '';
+    if (code === 'ДАЧА2026' || code === 'DACHA2026') {
+      const st = getAiQuotaState();
+      st.vipCode = 'ДАЧА2026';
+      saveAiQuotaState(st);
+      const box = document.getElementById('aiPromoBox');
+      if (box) box.style.display = 'none';
+    } else {
+      alert('Код доступа не подошёл. Проверьте написание.');
+    }
+  }
+
+  function handleWatchAdBonus() {
+    alert('Показ рекламного ролика (+2 фото и +5 вопросов) подключится сразу после публикации приложения в RuStore и активации РСЯ.');
+  }
+
+  function handleBuyHarvestPack() {
+    alert('Оплата пакета «Урожайный» (+100 фото и +300 вопросов на 30 дней за 99 ₽ через СБП / RuStore Pay) будет подключена перед релизом в RuStore.');
+  }
+
   function buildAiLocationContext(includeDateAndWeather = true) {
     const c = (typeof cfg !== 'undefined' && cfg) ? cfg : {};
     const name = c.name || 'Участок';
@@ -4436,6 +4603,12 @@ function renderForecast(d) {
     const resEl = document.getElementById('aiPhotoResults');
     if (!blob && !currentAiPhotoBase64) return;
 
+    const qCheck = checkAiQuota('photo');
+    if (!qCheck.ok) {
+      statusEl.textContent = 'Дневной или месячный лимит фото исчерпан.';
+      renderAiQuotaBanner(qCheck.reason);
+      return;
+    }
     statusEl.textContent = '⏳ Определяем объект по фото и готовим рекомендации…';
     resEl.innerHTML = '';
 
@@ -4466,7 +4639,8 @@ function renderForecast(d) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           imageBase64: b64,
-          context: userCtx
+          context: userCtx,
+          vipCode: getAiQuotaState().vipCode
         })
       });
 
@@ -4489,6 +4663,7 @@ function renderForecast(d) {
         .trim();
       const safeTitle = (cleanSubject || titleLine).slice(0, 120).replace(/'/g, "\\'");
 
+      consumeAiQuota('photo');
       statusEl.textContent = 'Результат анализа снимка:';
       resEl.innerHTML =
         '<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:12px;margin-top:4px;">' +
@@ -4781,6 +4956,13 @@ function renderForecast(d) {
   }
 
   async function askAiSearch() {
+    const tCheck = checkAiQuota('text');
+    if (!tCheck.ok) {
+      renderAiQuotaBanner(tCheck.reason);
+      const b = document.getElementById('adviceAnswerBox');
+      if (b) { b.style.display = 'block'; b.textContent = '⏳ ' + tCheck.reason; }
+      return;
+    }
     const ta = document.getElementById('aiQuestionInput');
     const ansBox = document.getElementById('adviceAnswerBox');
     const btn = document.getElementById('askAdviceBtn');
