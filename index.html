@@ -2613,6 +2613,7 @@
         function() { renderForaging(weatherCache); },
         function() { renderFishing(weatherCache); },
         function() { renderForecast(weatherCache); },
+        function() { renderAstro(weatherCache); },
         function() { loadBirds(); }
       ];
       steps.forEach(function(fn) {
@@ -3919,1284 +3920,579 @@ function renderForecast(d) {
     if (el) el.classList.toggle('open');
   }
 
+  let currentBirdsPool = [];
+  let currentBirdOffset = 0;
+  let activeBirdAudio = null;
+  let activeBirdAudioBtn = null;
+  let activeBirdNextBtn = null;
+  let activeBirdUrls = [];
+  let activeBirdUrlIdx = 0;
+  let dailyBirdItem = null;
+  let neighborBirdsList = [];
+  let rareBirdsList = [];
+  let rareBirdOffset = 0;
+
+  function stopBirdAudio() {
+    if (activeBirdAudio) {
+      try { activeBirdAudio.pause(); activeBirdAudio.currentTime = 0; } catch (_) {}
+      activeBirdAudio = null;
+    }
+    if (activeBirdAudioBtn) {
+      activeBirdAudioBtn.textContent = '🔊 Голос';
+      activeBirdAudioBtn = null;
+    }
+    if (activeBirdNextBtn) {
+      activeBirdNextBtn.style.display = 'none';
+      activeBirdNextBtn = null;
+    }
+  }
+
+  async function playBirdUrlAt(idx) {
+    if (!activeBirdUrls.length || !activeBirdAudioBtn) return;
+    if (activeBirdAudio) {
+      try { activeBirdAudio.pause(); activeBirdAudio.currentTime = 0; } catch (_) {}
+      activeBirdAudio = null;
+    }
+    activeBirdUrlIdx = idx % activeBirdUrls.length;
+    const btnEl = activeBirdAudioBtn;
+    const nextBtn = activeBirdNextBtn;
+    btnEl.textContent = '⏳ Загрузка…';
+
+    const audio = new Audio(activeBirdUrls[activeBirdUrlIdx]);
+    activeBirdAudio = audio;
+    audio.onplaying = () => {
+      if (activeBirdAudioBtn === btnEl) {
+        btnEl.textContent = activeBirdUrls.length > 1
+          ? ('⏹ Стоп (' + (activeBirdUrlIdx + 1) + '/' + activeBirdUrls.length + ')')
+          : '⏹ Стоп';
+      }
+      if (nextBtn && activeBirdUrls.length > 1) {
+        nextBtn.style.display = 'inline-block';
+      }
+    };
+    audio.onended = () => stopBirdAudio();
+    audio.onerror = () => {
+      if (activeBirdUrls.length > 1 && activeBirdUrlIdx + 1 < activeBirdUrls.length) {
+        playBirdUrlAt(activeBirdUrlIdx + 1);
+      } else {
+        stopBirdAudio();
+      }
+    };
+    try {
+      await audio.play();
+    } catch (_) {
+      stopBirdAudio();
+    }
+  }
+
+  function nextBirdVoice(ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (!activeBirdUrls.length) return;
+    playBirdUrlAt(activeBirdUrlIdx + 1);
+  }
+
+  async function toggleBirdVoice(btnEl, latName, ruName, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (activeBirdAudioBtn === btnEl && activeBirdAudio) {
+      stopBirdAudio();
+      return;
+    }
+    stopBirdAudio();
+    if (!btnEl) return;
+
+    const origText = btnEl.textContent;
+    btnEl.textContent = '⏳ Ищу…';
+    btnEl.disabled = true;
+
+    const nextBtn = btnEl.parentNode ? btnEl.parentNode.querySelector('.bird-next-voice-btn') : null;
+
+    try {
+      const foundUrls = [];
+      const addUnique = (u) => {
+        if (u && /\.(mp3|ogg|oga|wav|m4a)(\?|$)/i.test(u) && !foundUrls.includes(u)) {
+          foundUrls.push(u);
+        }
+      };
+
+      if (latName) {
+        try {
+          const inatUrl = ['https://api.inaturalist.', 'org/v1/observations?taxon_name=', encodeURIComponent(latName), '&sounds=true&quality_grade=research&order_by=votes&per_page=8'].join('');
+          const ir = await fetch(inatUrl);
+          const idata = await ir.json();
+          const obs = (idata && Array.isArray(idata.results)) ? idata.results : [];
+          for (const o of obs) {
+            for (const s of (o.sounds || [])) {
+              if (s && s.file_url) addUnique(s.file_url);
+            }
+          }
+        } catch (_) {}
+      }
+
+      const searchQueries = [];
+      if (latName) {
+        searchQueries.push(latName + ' song');
+        searchQueries.push(latName);
+      }
+      if (ruName) {
+        searchQueries.push(ruName);
+      }
+
+      for (const rawQ of searchQueries) {
+        if (foundUrls.length >= 4) break;
+        const q = encodeURIComponent(rawQ);
+        const api = ['https://commons.', 'wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=', q, '&gsrnamespace=6&gsrwhat=text&gsrlimit=12&prop=imageinfo&iiprop=url&format=json&origin=*'].join('');
+        try {
+          const res = await fetch(api);
+          const data = await res.json();
+          const pages = (data && data.query && data.query.pages) ? Object.values(data.query.pages) : [];
+          pages.forEach(p => {
+            const title = (p && p.title) ? p.title.toLowerCase() : '';
+            if (/noise|traffic|crowd|talking/.test(title)) return;
+            const u = p && p.imageinfo && p.imageinfo[0] && p.imageinfo[0].url;
+            if (u) addUnique(u);
+          });
+        } catch (_) {}
+      }
+
+      if (!foundUrls.length) {
+        btnEl.textContent = '🔇 Нет записи';
+        setTimeout(() => { if (btnEl) btnEl.textContent = origText; }, 2200);
+        btnEl.disabled = false;
+        return;
+      }
+
+      activeBirdUrls = foundUrls.slice(0, 5);
+      activeBirdUrlIdx = 0;
+      activeBirdAudioBtn = btnEl;
+      activeBirdNextBtn = nextBtn;
+      btnEl.disabled = false;
+      await playBirdUrlAt(0);
+    } catch (_) {
+      stopBirdAudio();
+      btnEl.textContent = '🔇 Нет звука';
+      setTimeout(() => { if (btnEl) btnEl.textContent = origText; }, 2000);
+      btnEl.disabled = false;
+    }
+  }
+
+  let wikiReturnToBirdsList = false;
+
+  function closeWikiModalSmart() {
+    if (typeof stopBirdAudio === 'function') stopBirdAudio();
+    if (wikiReturnToBirdsList) {
+      wikiReturnToBirdsList = false;
+      openAllBirdsModal();
+      return;
+    }
+    const m = document.getElementById('wikiReaderModal');
+    if (m) {
+      m.classList.remove('open');
+      m.style.display = 'none';
+    }
+  }
+
+  async function openBirdArticle(birdName, latName, ev, fromAllList) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const m = document.getElementById('wikiReaderModal');
+    const t = document.getElementById('wikiReaderTitle');
+    const b = document.getElementById('wikiReaderBody');
+    if (!m || !b) return;
+
+    if (t) t.textContent = birdName || 'О птице';
+    wikiReturnToBirdsList = Boolean(fromAllList);
+    const botBtn = document.getElementById('wikiReaderBottomBtn');
+    if (botBtn) botBtn.textContent = fromAllList ? '← Назад к списку птиц' : 'Закрыть';
+
+    b.scrollTop = 0;
+    b.style.whiteSpace = 'normal';
+    b.innerHTML = '<span style="color:#94a3b8;">⏳ Загружаем справку о птице…</span>';
+    m.style.display = 'flex';
+    m.style.zIndex = '9999';
+    m.classList.add('open');
+
+    try {
+      let extract = '';
+
+      // 1. В первую очередь ищем по точному латинскому названию вида (исключает страницы неоднозначности типа «Пухляк — рыхлый снег»)
+      if (latName) {
+        const apiLat = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent('"' + latName + '"'), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
+        const r1 = await fetch(apiLat);
+        const d1 = await r1.json();
+        const pages1 = (d1 && d1.query && d1.query.pages) ? Object.values(d1.query.pages) : [];
+        if (pages1[0] && pages1[0].extract) {
+          extract = pages1[0].extract.trim();
+        }
+      }
+
+      // 2. Если по латыни не нашлось — ищем с уточнением «птица» по-русски
+      if (!extract && birdName) {
+        const apiSearch = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent(birdName + ' птица'), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
+        const r2 = await fetch(apiSearch);
+        const d2 = await r2.json();
+        const pages2 = (d2 && d2.query && d2.query.pages) ? Object.values(d2.query.pages) : [];
+        if (pages2[0] && pages2[0].extract) {
+          extract = pages2[0].extract.trim();
+        }
+      }
+
+      // 3. Последний резерв — прямое русское название
+      if (!extract && birdName) {
+        const apiDirect = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=', encodeURIComponent(birdName), '&format=json&origin=*'].join('');
+        const r3 = await fetch(apiDirect);
+        const d3 = await r3.json();
+        const pages3 = (d3 && d3.query && d3.query.pages) ? Object.values(d3.query.pages) : [];
+        if (pages3[0] && pages3[0].extract) {
+          extract = pages3[0].extract.trim();
+        }
+      }
+
+      if (!extract) {
+        b.innerHTML = '<div>Подробная статья для этой птицы пока не найдена.</div>';
+        return;
+      }
+
+      const trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n…(сокращено для удобного чтения)') : extract;
+      const safeText = trimmed.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      b.innerHTML = '<div style="white-space:pre-line;">' + safeText + '</div>';
+    } catch (_) {
+      b.innerHTML = '<div>Не удалось загрузить справку. Проверьте подключение к интернету.</div>';
+    }
+  }
+
+  function shuffleBirdsPool(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function rotateBirdsCard() {
+    stopBirdAudio();
+    if (neighborBirdsList.length) {
+      currentBirdOffset = (currentBirdOffset + 1) % neighborBirdsList.length;
+    }
+    if (rareBirdsList.length) {
+      rareBirdOffset = (rareBirdOffset + 1) % rareBirdsList.length;
+    }
+    renderBirdsCards();
+  }
+
+  function openAllBirdsModal() {
+    stopBirdAudio();
+    const m = document.getElementById('wikiReaderModal');
+    const t = document.getElementById('wikiReaderTitle');
+    const b = document.getElementById('wikiReaderBody');
+    if (!m || !b || !currentBirdsPool.length) return;
+
+    if (t) t.textContent = 'Птицы рядом в этом месяце (' + currentBirdsPool.length + ')';
+    wikiReturnToBirdsList = false;
+    const botBtn2 = document.getElementById('wikiReaderBottomBtn');
+    if (botBtn2) botBtn2.textContent = 'Закрыть';
+    b.scrollTop = 0;
+    b.style.whiteSpace = 'normal';
+    b.innerHTML = currentBirdsPool.map(item => {
+      const tx = item.taxon || {};
+      const nm = tx.preferred_common_name || tx.name || 'Птица';
+      const lat = tx.name || '';
+      const cnt = item.count || 0;
+      const isRare = cnt > 0 && cnt <= 2;
+      const thumb = (tx.default_photo && tx.default_photo.square_url) ? tx.default_photo.square_url : '';
+      const full = (tx.default_photo && (tx.default_photo.medium_url || tx.default_photo.square_url)) || '';
+      const safeNm = nm.replace(/'/g, "\\'");
+      const safeLat = lat.replace(/'/g, "\\'");
+      return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,163,184,0.18);">' +
+        (thumb ? '<img src="' + thumb + '" alt="" onclick="openPhoto(\'' + full + '\', \'' + safeNm + '\')" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;cursor:zoom-in;">' : '') +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-weight:700;font-size:14.5px;color:#f8fafc;">' + nm + (isRare ? ' <span style="font-size:11px;color:#fbbf24;background:rgba(245,158,11,0.18);padding:1px 6px;border-radius:6px;">🔭 редкий</span>' : '') + '</div>' +
+          (lat && lat !== nm ? '<div style="font-size:12px;color:#94a3b8;font-style:italic;">' + lat + '</div>' : '') +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;">' +
+            '<button type="button" onclick="toggleBirdVoice(this, \'' + safeLat + '\', \'' + safeNm + '\', event)" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.38);color:#bbf7d0;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🔊 Голос</button>' +
+            '<button type="button" class="bird-next-voice-btn" onclick="nextBirdVoice(event)" style="display:none;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">⏭ Ещё</button>' +
+            '<button type="button" onclick="openBirdArticle(\'' + safeNm + '\', \'' + safeLat + '\', event, true)" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📖 О птице</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    m.style.display = 'flex';
+    m.style.zIndex = '9999';
+    m.classList.add('open');
+  }
+
+  function renderBirdsCards() {
+    const box = document.getElementById('birdsBox');
+    if (!box || !dailyBirdItem) return;
+
+    const first = dailyBirdItem;
+    const nLen = neighborBirdsList.length;
+    const second = nLen > 0 ? neighborBirdsList[currentBirdOffset % nLen] : null;
+    const rLen = rareBirdsList.length;
+    const rare = rLen > 0 ? rareBirdsList[rareBirdOffset % rLen] : null;
+
+    const others = [];
+    for (let i = 1; i < Math.min(nLen, 5); i++) {
+      const item = neighborBirdsList[(currentBirdOffset + i) % nLen];
+      const nm = item.taxon.preferred_common_name || item.taxon.name;
+      if (nm && !others.includes(nm)) others.push(nm);
+    }
+
+    const dName = first.taxon.preferred_common_name || first.taxon.name;
+    const dLat = first.taxon.name || '';
+    const dFull = first.taxon.default_photo.medium_url || first.taxon.default_photo.square_url;
+    const dSafeName = dName.replace(/'/g, "\\'");
+    const dSafeLat = dLat.replace(/'/g, "\\'");
+
+    const m = (new Date()).getMonth() + 1;
+    const feederTip = (m >= 11 || m <= 3)
+      ? '<div style="font-size:12.5px;color:#94a3b8;margin-top:8px;">🌻 Зимой птицы особенно рады нежареным семечкам подсолнечника и несолёному салу в кормушке.</div>'
+      : '';
+
+    const topActionsRow = currentBirdsPool.length > 2
+      ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+           <button type="button" onclick="openAllBirdsModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:6px 10px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;">📋 Все виды рядом (${currentBirdsPool.length})</button>
+           <button type="button" onclick="rotateBirdsCard()" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:6px 10px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;">🔄 Другие птицы</button>
+         </div>`
+      : '';
+
+    const renderSingleBird = (tagCls, tagTxt, descTxt, thumbUrl, fullUrl, name, latName, safeName, safeLat, extraBorder) => `
+      <div class="bio-subcard" style="align-items:flex-start;cursor:default;${extraBorder || ''}">
+        <img class="bio-img" src="${thumbUrl}" alt="${name}" onclick="openPhoto('${fullUrl}', '${safeName}')" style="cursor:zoom-in;" title="Увеличить фото">
+        <div style="flex:1;min-width:0;">
+          <div class="${tagCls}">${tagTxt}</div>
+          <div class="bio-name" onclick="openPhoto('${fullUrl}', '${safeName}')" style="cursor:pointer;">${name}</div>
+          <div class="bio-desc">${descTxt}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
+            <button type="button" onclick="toggleBirdVoice(this, '${safeLat}', '${safeName}', event)" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.38);color:#bbf7d0;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;">🔊 Голос</button>
+            <button type="button" class="bird-next-voice-btn" onclick="nextBirdVoice(event)" style="display:none;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:5px 8px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;" title="Следующая запись голоса">⏭ Ещё</button>
+            <button type="button" onclick="openBirdArticle('${safeName}', event)" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">📖 О птице</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    let secondCardHtml = '';
+    if (second) {
+      const wName = second.taxon.preferred_common_name || second.taxon.name;
+      const wLat = second.taxon.name || '';
+      const wFull = second.taxon.default_photo.medium_url || second.taxon.default_photo.square_url;
+      const wSafeName = wName.replace(/'/g, "\\'");
+      const wSafeLat = wLat.replace(/'/g, "\\'");
+      secondCardHtml = renderSingleBird('bio-tag-week', '🏆 СОСЕД ПО УЧАСТКУ', 'Часто встречается неподалёку в этом месяце', second.taxon.default_photo.square_url, wFull, wName, wLat, wSafeName, wSafeLat, '');
+    }
+
+    let rareCardHtml = '';
+    if (rare) {
+      const rName = rare.taxon.preferred_common_name || rare.taxon.name;
+      const rLat = rare.taxon.name || '';
+      const rFull = rare.taxon.default_photo.medium_url || rare.taxon.default_photo.square_url;
+      const rSafeName = rName.replace(/'/g, "\\'");
+      const rSafeLat = rLat.replace(/'/g, "\\'");
+      const obsCnt = rare.count || 1;
+      const razWord = (obsCnt % 10 >= 2 && obsCnt % 10 <= 4 && (obsCnt % 100 < 10 || obsCnt % 100 >= 20)) ? 'раза' : 'раз';
+      const rareDesc = 'Отмечена в этом месяце всего ' + obsCnt + ' ' + razWord + ' — повод взять бинокль!';
+      rareCardHtml = renderSingleBird('bio-tag-week', '🔭 РЕДКИЙ ГОСТЬ', rareDesc, rare.taxon.default_photo.square_url, rFull, rName, rLat, rSafeName, rSafeLat, 'border:1px solid rgba(251,191,36,0.35);background:rgba(245,158,11,0.08);');
+    }
+
+    box.innerHTML =
+      topActionsRow +
+      renderSingleBird('bio-tag-day', '🦩 ПТИЦА ДНЯ РЯДОМ', 'Герой сегодняшнего дня в окрестностях', first.taxon.default_photo.square_url, dFull, dName, dLat, dSafeName, dSafeLat, '') +
+      secondCardHtml +
+      rareCardHtml +
+      (others.length ? `<div style="font-size:12.5px;color:#94a3b8;margin-top:6px;">Также рядом сейчас: ${others.join(', ')}</div>` : '') +
+      feederTip;
+  }
+
   async function loadBirds() {
     const box = document.getElementById('birdsBox');
     if (!box) return;
+    stopBirdAudio();
+
+    const now = new Date();
+    const curMonth = now.getMonth() + 1;
+    const prevMonth = curMonth === 1 ? 12 : curMonth - 1;
+    const nextMonth = curMonth === 12 ? 1 : curMonth + 1;
+    const seasonMonths = `${prevMonth},${curMonth},${nextMonth}`;
+    const latNum = (typeof cfg !== 'undefined' && cfg && Number.isFinite(Number(cfg.lat))) ? Number(cfg.lat) : 55.75;
+    const lonNum = (typeof cfg !== 'undefined' && cfg && Number.isFinite(Number(cfg.lon))) ? Number(cfg.lon) : 37.62;
+    const cacheKey = 'md_birds_v2_' + latNum.toFixed(2) + '_' + lonNum.toFixed(2) + '_m' + curMonth;
+
+    const applyValidPool = (validList) => {
+      const withoutPigeon = validList.filter(r => !(r.taxon.preferred_common_name || '').toLowerCase().includes('сизый голубь'));
+      const pool = withoutPigeon.length >= 6 ? withoutPigeon : validList;
+
+      const commonTop = pool.slice(0, Math.min(20, pool.length));
+      const daySeed = now.getFullYear() * 372 + curMonth * 31 + now.getDate();
+      dailyBirdItem = commonTop[daySeed % commonTop.length];
+
+      const restAll = pool.filter(r => r.taxon.id !== dailyBirdItem.taxon.id);
+      const rareStart = Math.max(1, Math.floor(restAll.length * 0.65));
+      const rareCandidates = restAll.slice(rareStart);
+      rareBirdsList = shuffleBirdsPool(rareCandidates);
+
+      const rareIds = new Set(rareCandidates.map(r => r.taxon.id));
+      const regularCandidates = restAll.filter(r => !rareIds.has(r.taxon.id));
+      neighborBirdsList = shuffleBirdsPool(regularCandidates.length ? regularCandidates : restAll);
+
+      currentBirdsPool = pool;
+      currentBirdOffset = 0;
+      rareBirdOffset = 0;
+      renderBirdsCards();
+    };
+
+    let staleCache = null;
+    try {
+      const rawCache = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (rawCache && Array.isArray(rawCache.items) && rawCache.items.length) {
+        staleCache = rawCache.items;
+        if ((Date.now() - rawCache.ts) < 6 * 3600 * 1000) {
+          applyValidPool(rawCache.items);
+          return;
+        }
+      }
+    } catch (_) {}
+
     try {
       let valid = [];
-      for (const rad of [15, 60]) {
-        const res = await fetch(`${URL_BIRDS}?lat=${cfg.lat}&lng=${cfg.lon}&radius=${rad}&iconic_taxa=Aves&captive=false&locale=ru&per_page=12`);
+      const attempts = [
+        { rad: 25, months: String(curMonth), qg: '&quality_grade=research' },
+        { rad: 50, months: seasonMonths, qg: '' }
+      ];
+
+      for (const step of attempts) {
+        const res = await fetch(`${URL_BIRDS}?lat=${latNum}&lng=${lonNum}&radius=${step.rad}&month=${step.months}${step.qg}&iconic_taxa=Aves&captive=false&locale=ru&per_page=80`);
+        if (!res.ok) continue;
         const data = await res.json();
         const found = (data.results || []).filter(r => r.taxon && r.taxon.default_photo);
         found.forEach(item => {
           if (!valid.some(v => v.taxon.id === item.taxon.id)) valid.push(item);
         });
-        if (valid.length >= 4) break;
+        if (valid.length >= 8) break;
       }
 
       if (!valid.length) {
-        box.textContent = 'Наблюдений рядом пока немного.';
-        return;
-      }
-
-      const now = new Date();
-      const weekBird = valid[0];
-      const nonPigeon = valid.slice(1).filter(r => !(r.taxon.preferred_common_name || "").toLowerCase().includes("сизый голубь")); const dayPool = nonPigeon.length ? nonPigeon : (valid.length > 1 ? valid.slice(1) : valid);
-      const dayBird = dayPool[now.getDate() % dayPool.length];
-      const others = valid.filter(r => r.taxon.id !== weekBird.taxon.id && r.taxon.id !== dayBird.taxon.id)
-        .slice(0, 3).map(r => r.taxon.preferred_common_name || r.taxon.name);
-
-      const dName = dayBird.taxon.preferred_common_name || dayBird.taxon.name;
-      const wName = weekBird.taxon.preferred_common_name || weekBird.taxon.name;
-      const dFull = dayBird.taxon.default_photo.medium_url || dayBird.taxon.default_photo.square_url;
-      const wFull = weekBird.taxon.default_photo.medium_url || weekBird.taxon.default_photo.square_url;
-      const m = now.getMonth() + 1;
-      const feederTip = (m >= 11 || m <= 3)
-        ? '<div style="font-size:12.5px;color:#94a3b8;margin-top:6px;">🌻 Зимой птицы особенно рады нежареным семечкам подсолнечника и несолёному салу в кормушке.</div>'
-        : '';
-
-      box.innerHTML = `
-        <div class="bio-subcard" onclick="openPhoto('${dFull}', '${dName}')">
-          <img class="bio-img" src="${dayBird.taxon.default_photo.square_url}" alt="${dName}">
-          <div>
-            <div class="bio-tag-day">🦩 ПТИЦА ДНЯ РЯДОМ</div>
-            <div class="bio-name">${dName}</div>
-            <div class="bio-desc">Герой сегодняшнего дня в окрестностях</div>
-          </div>
-        </div>
-        <div class="bio-subcard" onclick="openPhoto('${wFull}', '${wName}')">
-          <img class="bio-img" src="${weekBird.taxon.default_photo.square_url}" alt="${wName}">
-          <div>
-            <div class="bio-tag-week">🏆 ПТИЦА НЕДЕЛИ</div>
-            <div class="bio-name">${wName}</div>
-            <div class="bio-desc">Самый частый пернатый сосед в этом сезоне</div>
-          </div>
-        </div>
-        ${others.length ? `<div class="bio-more">Кого ещё можно увидеть и услышать: <b>${others.join(', ')}</b></div>` : ''}
-        ${feederTip}
-      `;
-    } catch (e) {
-      box.textContent = 'Не удалось загрузить данные о птицах.';
-    }
-  }
-
-  function renderAstronomy(d) {
-    const box = document.getElementById('astroBox');
-    if (!box) return;
-
-    const now = new Date();
-    const knownNewMoon = new Date('2025-01-29T12:36:00Z').getTime();
-    const cycle = 29.53058867 * 86400000;
-    const phase = (((now.getTime() - knownNewMoon) % cycle) + cycle) % cycle / cycle;
-    const illum = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
-
-    let phaseName = 'Новолуние', phaseIcon = '🌑';
-    if (phase >= 0.04 && phase < 0.22) { phaseName = 'Растущий серп'; phaseIcon = '🌒'; }
-    else if (phase >= 0.22 && phase < 0.28) { phaseName = 'Первая четверть'; phaseIcon = '🌓'; }
-    else if (phase >= 0.28 && phase < 0.47) { phaseName = 'Растущая Луна'; phaseIcon = '🌔'; }
-    else if (phase >= 0.47 && phase < 0.53) { phaseName = 'Полнолуние'; phaseIcon = '🌕'; }
-    else if (phase >= 0.53 && phase < 0.72) { phaseName = 'Убывающая Луна'; phaseIcon = '🌖'; }
-    else if (phase >= 0.72 && phase < 0.78) { phaseName = 'Последняя четверть'; phaseIcon = '🌗'; }
-    else if (phase >= 0.78 && phase < 0.96) { phaseName = 'Старая Луна'; phaseIcon = '🌘'; }
-
-    const folkMoons = [
-      'Волчья Луна', 'Снежная Луна', 'Червячная Луна', 'Розовая Луна',
-      'Цветочная Луна', 'Клубничная Луна', 'Оленья Луна', 'Осетровая Луна',
-      'Урожайная Луна', 'Охотничья Луна', 'Бобровая Луна', 'Холодная Луна'
-    ];
-    const folkName = folkMoons[now.getMonth()];
-    const moonDir = phase < 0.5 ? 'Растущая Луна' : 'Убывающая Луна';
-    const moonSubExtra = illum >= 96 ? `«${folkName}»` : moonDir;
-
-    const sr = (d.daily.sunrise[14] || '').slice(11, 16);
-    const ss = (d.daily.sunset[14] || '').slice(11, 16);
-    let durStr = '-- ч -- мин';
-    if (sr && ss) {
-      const [h1, m1] = sr.split(':').map(Number);
-      const [h2, m2] = ss.split(':').map(Number);
-      const diffMins = (h2 * 60 + m2) - (h1 * 60 + m1);
-      durStr = `${Math.floor(diffMins / 60)} ч ${String(diffMins % 60).padStart(2, '0')} мин`;
-    }
-
-    const eventsHtml = [];
-    const yr = now.getFullYear();
-    const events = [
-      { m: 1, d: 3, title: 'Звездопад Квадрантиды', desc: 'пик ночного метеорного потока (до 80–100 метеоров в час), виден невооружённым глазом.', isNight: true },
-      { m: 3, d: 20, title: 'Весеннее равноденствие', desc: 'день сравнялся с ночью, световой день начинает стремительно обгонять ночь.', isNight: false },
-      { m: 4, d: 22, title: 'Звездопад Лириды', desc: 'весенний метеорный поток — яркие падающие звёзды видны без телескопа.', isNight: true },
-      { m: 5, d: 6, title: 'Звездопад Эта-Аквариды', desc: 'утренний поток метеоров перед рассветом.', isNight: true },
-      { m: 6, d: 21, title: 'Летнее солнцестояние', desc: 'самый длинный световой день и самая короткая ночь в году.', isNight: false },
-      { m: 8, d: 12, title: 'Главный летний звездопад Персеиды', desc: 'до 100 ярких метеоров в час, лучше всего смотреть после полуночи вдали от фонарей.', isNight: true },
-      { m: 9, d: 22, title: 'Осеннее равноденствие', desc: 'астрономическая осень: день и ночь равны по длительности.', isNight: false },
-      { m: 10, d: 21, title: 'Звездопад Ориониды', desc: 'быстрые яркие метеоры осеннего неба.', isNight: true },
-      { m: 11, d: 17, title: 'Звездопад Леониды', desc: 'осенний метеорный поток на ночном небе.', isNight: true },
-      { m: 12, d: 14, title: 'Мощный звездопад Геминиды', desc: 'до 120 разноцветных метеоров в час — самый яркий поток зимы.', isNight: true },
-      { m: 12, d: 21, title: 'Зимнее солнцестояние', desc: 'самый короткий день в году — после 21 декабря солнце поворачивает на лето и день начнёт прибавляться!', isNight: false },
-      { m: 12, d: 22, title: 'Звездопад Урсиды', desc: 'декабрьский метеорный поток в созвездии Малой Медведицы.', isNight: true }
-    ];
-
-    const daysToFull = phase <= 0.5 ? (0.5 - phase) * 29.53058867 : (1.5 - phase) * 29.53058867;
-    const fullDate = new Date(now.getTime() + daysToFull * 86400000);
-    events.push({
-      m: fullDate.getMonth() + 1,
-      d: fullDate.getDate(),
-      title: `Полнолуние («${folkMoons[fullDate.getMonth()]}»)`,
-      desc: 'яркая полная Луна всю ночь — красиво освещает участок.',
-      isNight: true
-    });
-
-    const todayZero = new Date(yr, now.getMonth(), now.getDate()).getTime();
-    const dayMs = 86400000;
-
-    events.forEach(ev => {
-      [yr, yr + 1].forEach(checkYr => {
-        const evTime = new Date(checkYr, ev.m - 1, ev.d).getTime();
-        const diffDays = Math.round((evTime - todayZero) / dayMs);
-        if (diffDays >= 0 && diffDays <= 7) {
-          const whenStr = diffDays === 0 ? 'сегодня' : (diffDays === 1 ? 'завтра' : `через ${diffDays} дн. (${String(ev.d).padStart(2, '0')}.${String(ev.m).padStart(2, '0')})`);
-          let visNote = '';
-
-          if (ev.isNight && d.hourly && d.hourly.cloud_cover) {
-            const targetDateStr = `${checkYr}-${String(ev.m).padStart(2, '0')}-${String(ev.d).padStart(2, '0')}`;
-            let clouds = [];
-            for (let i = 0; i < d.hourly.time.length; i++) {
-              const ts = d.hourly.time[i];
-              if (ts.startsWith(targetDateStr)) {
-                const hr = parseInt(ts.slice(11, 13), 10);
-                if (hr >= 21 || hr <= 4) clouds.push(d.hourly.cloud_cover[i]);
-              }
-            }
-            if (clouds.length) {
-              const avgCloud = Math.round(clouds.reduce((a, b) => a + b, 0) / clouds.length);
-              if (avgCloud <= 30) visNote = ` ✨ <b>Небо обещает быть ясным (облачность ~${avgCloud}%)</b> — событие будет отлично видно!`;
-              else if (avgCloud <= 65) visNote = ` ⛅ <b>Переменная облачность (~${avgCloud}%)</b> — можно поймать в просветах между тучами.`;
-              else visNote = ` ☁️ <b>Ожидается плотная облачность (~${avgCloud}%)</b> — из-за туч увидеть, скорее всего, не получится.`;
-            }
-          }
-
-          eventsHtml.push(`<div class="advice-item">🌠 <b>${ev.title} (${whenStr}):</b> ${ev.desc}${visNote}</div>`);
-        }
-      });
-    });
-
-    const topClass = eventsHtml.length ? 'astro-top' : 'astro-top no-events';
-    const topBlock = `<div class="${topClass}">
-      <div class="astro-col">
-        <div class="stat-label">☀️ Световой день</div>
-        <div class="stat-val" style="font-size:17px;">${durStr}</div>
-        <div class="stat-sub">Восход ${sr}<br>Закат ${ss}</div>
-      </div>
-      <div class="astro-col">
-        <div class="stat-label">${phaseIcon} Фаза Луны</div>
-        <div class="stat-val" style="font-size:17px;">${phaseName}</div>
-        <div class="stat-sub">Освещённость ${illum}%<br>${moonSubExtra}</div>
-      </div>
-    </div>`;
-
-    box.innerHTML = topBlock + eventsHtml.join('');
-  }
-  let deferredPwaPrompt = null;
-  window.addEventListener('beforeinstallprompt', function(e) {
-    e.preventDefault();
-    deferredPwaPrompt = e;
-    const box = document.getElementById('pwaInstallBox');
-    if (box) box.style.display = 'block';
-  });
-
-  window.addEventListener('appinstalled', function() {
-    deferredPwaPrompt = null;
-    const box = document.getElementById('pwaInstallBox');
-    if (box) box.style.display = 'none';
-  });
-
-  async function installPwaApp() {
-    if (!deferredPwaPrompt) return;
-    deferredPwaPrompt.prompt();
-    try { await deferredPwaPrompt.userChoice; } catch (e) {}
-    deferredPwaPrompt = null;
-    const box = document.getElementById('pwaInstallBox');
-    if (box) box.style.display = 'none';
-  }
-
-  const DEFAULT_SECTIONS = [
-    { id: 'smart_home', title: '🏠 Датчики умного дома' },
-    { id: 'air_quality', title: '🌬 Качество воздуха' },
-    { id: 'pressure',    title: '🧭 Атмосферное давление' },
-    { id: 'forecast',   title: '🌤 Прогноз погоды' },
-    { id: 'charts',     title: '📊 Графики (Температура, Давление, Свет)' },
-    { id: 'soil_snow',  title: '🌱 Почва и снежный покров' },
-    { id: 'tasks',      title: '🧑‍🌾 Чем заняться на участке' },
-    { id: 'ai_helper',  title: '📸 Определить по фото и спросить совет' },
-    { id: 'fishing',    title: '🎣 Рыбалка рядом' },
-    { id: 'foraging',   title: '🍄 Грибы и ягоды' },
-    { id: 'birds',      title: '🐦 Птицы рядом' },
-    { id: 'astro',      title: '🌌 Солнце, Луна и ночное небо' }
-  ];
-
-  let sectionsLayoutState = null;
-  let sectionsHostEl = null;
-  const sectionWrappers = {};
-
-  function loadSectionsLayout() {
-    try {
-      const raw = localStorage.getItem('moya_dacha_sections_v2');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.order)) {
-          const knownIds = DEFAULT_SECTIONS.map(function(s) { return s.id; });
-          const seen = new Set();
-          const cleanOrder = [];
-          parsed.order.forEach(function(id) {
-            if (knownIds.includes(id) && !seen.has(id)) {
-              seen.add(id);
-              cleanOrder.push(id);
-            }
-          });
-          knownIds.forEach(function(id) {
-            if (!seen.has(id)) {
-              seen.add(id);
-              cleanOrder.push(id);
-            }
-          });
-          sectionsLayoutState = { order: cleanOrder, hidden: parsed.hidden || {} };
+        if (staleCache && staleCache.length) {
+          applyValidPool(staleCache);
           return;
         }
-      }
-    } catch (e) {}
-    sectionsLayoutState = {
-      order: DEFAULT_SECTIONS.map(function(s) { return s.id; }),
-      hidden: {}
-    };
-  }
-
-  function saveSectionsLayout() {
-    try {
-      localStorage.setItem('moya_dacha_sections_v2', JSON.stringify(sectionsLayoutState));
-    } catch (e) {}
-  }
-
-  function wrapNodesIntoSection(id, nodes) {
-    const valid = nodes.filter(Boolean);
-    if (!valid.length) return;
-    const parent = valid[0].parentNode;
-    if (!parent) return;
-    if (!sectionsHostEl) {
-      sectionsHostEl = document.createElement('div');
-      sectionsHostEl.id = 'mainSectionsHost';
-      parent.insertBefore(sectionsHostEl, valid[0]);
-    }
-    const wrap = document.createElement('div');
-    wrap.setAttribute('data-section-id', id);
-    valid.forEach(function(n) { wrap.appendChild(n); });
-    sectionsHostEl.appendChild(wrap);
-    sectionWrappers[id] = wrap;
-  }
-
-  function findTitleBlockByText(txt) {
-    const titles = document.querySelectorAll('.chart-title');
-    for (let i = 0; i < titles.length; i++) {
-      if (titles[i].textContent.indexOf(txt) >= 0) return titles[i];
-    }
-    return null;
-  }
-
-  function initSectionsManager() {
-    loadSectionsLayout();
-
-    wrapNodesIntoSection('smart_home', [
-      document.getElementById('smartHomeInvite'),
-      document.getElementById('smartHomeSection')
-    ]);
-
-    const aqiEl = document.getElementById('aqiBadge');
-    const pressEl = document.getElementById('pressBig');
-    const aqiCard = aqiEl ? aqiEl.closest('.health-card') : null;
-    const pressCard = pressEl ? pressEl.closest('.health-card') : null;
-    wrapNodesIntoSection('air_quality', [aqiCard]);
-    wrapNodesIntoSection('pressure', [pressCard]);
-
-    const fTitle = findTitleBlockByText('Прогноз погоды');
-    wrapNodesIntoSection('forecast', [fTitle, document.getElementById('forecastBox')]);
-
-    wrapNodesIntoSection('charts', [
-      document.getElementById('chartToggleBtn'),
-      document.getElementById('chartsCollapsible')
-    ]);
-
-    const soilEl = document.getElementById('soilVal');
-    const soilGrid = soilEl ? soilEl.closest('.grid-2') : null;
-    wrapNodesIntoSection('soil_snow', [soilGrid]);
-
-    const tTitle = findTitleBlockByText('Чем заняться на участке');
-    wrapNodesIntoSection('tasks', [
-      document.getElementById('tickBanner'),
-      tTitle,
-      document.getElementById('gardenBox')
-    ]);
-
-    wrapNodesIntoSection('ai_helper', [document.getElementById('aiAssistantSection')]);
-    wrapNodesIntoSection('fishing',  [document.getElementById('fishingSection')]);
-    wrapNodesIntoSection('foraging', [document.getElementById('foragingSection')]);
-    wrapNodesIntoSection('birds',    [document.getElementById('birdsSection')]);
-    wrapNodesIntoSection('astro',    [document.getElementById('astroSection')]);
-
-    applySectionsLayout();
-  }
-
-  function applySectionsLayout() {
-    if (!sectionsLayoutState || !sectionsHostEl) return;
-    sectionsLayoutState.order.forEach(function(id) {
-      const w = sectionWrappers[id];
-      if (!w) return;
-      sectionsHostEl.appendChild(w);
-      w.style.display = sectionsLayoutState.hidden[id] ? 'none' : '';
-    });
-  }
-
-  function renderLayoutModalList() {
-    const listEl = document.getElementById('layoutOrderList');
-    if (!listEl || !sectionsLayoutState) return;
-    const titleMap = {};
-    DEFAULT_SECTIONS.forEach(function(s) { titleMap[s.id] = s.title; });
-
-    listEl.innerHTML = sectionsLayoutState.order.map(function(id, idx) {
-      const isHidden = !!sectionsLayoutState.hidden[id];
-      const upDis = idx === 0 ? 'disabled' : '';
-      const downDis = idx === sectionsLayoutState.order.length - 1 ? 'disabled' : '';
-      return '<div class="sec-ord-row' + (isHidden ? ' hidden-sec' : '') + '">' +
-        '<span class="sec-ord-title">' + (titleMap[id] || id) + '</span>' +
-        '<div class="sec-ord-actions">' +
-          '<button type="button" class="ord-arrow-btn" ' + upDis + ' onclick="moveSectionOrder(' + idx + ', -1)" title="Выше">⬆️</button>' +
-          '<button type="button" class="ord-arrow-btn" ' + downDis + ' onclick="moveSectionOrder(' + idx + ', 1)" title="Ниже">⬇️</button>' +
-          '<button type="button" class="ord-vis-btn' + (isHidden ? ' show-back' : '') + '" onclick="toggleSectionHidden(\'' + id + '\')">' +
-            (isHidden ? '➕ Вернуть' : '👁 Скрыть') +
-          '</button>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  function moveSectionOrder(idx, dir) {
-    const targetIdx = idx + dir;
-    if (!sectionsLayoutState || targetIdx < 0 || targetIdx >= sectionsLayoutState.order.length) return;
-    const arr = sectionsLayoutState.order;
-    const tmp = arr[idx];
-    arr[idx] = arr[targetIdx];
-    arr[targetIdx] = tmp;
-    saveSectionsLayout();
-    applySectionsLayout();
-    renderLayoutModalList();
-  }
-
-  function toggleSectionHidden(id) {
-    if (!sectionsLayoutState) return;
-    if (sectionsLayoutState.hidden[id]) delete sectionsLayoutState.hidden[id];
-    else sectionsLayoutState.hidden[id] = true;
-    saveSectionsLayout();
-    applySectionsLayout();
-    renderLayoutModalList();
-  }
-
-  function resetSectionsLayout() {
-    sectionsLayoutState = {
-      order: DEFAULT_SECTIONS.map(function(s) { return s.id; }),
-      hidden: {}
-    };
-    saveSectionsLayout();
-    applySectionsLayout();
-    renderLayoutModalList();
-  }
-
-  function openLayoutModal() {
-    renderLayoutModalList();
-    const m = document.getElementById('layoutModal');
-    if (m) m.classList.add('open');
-  }
-
-  function closeLayoutModal() {
-    const m = document.getElementById('layoutModal');
-    if (m) m.classList.remove('open');
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSectionsManager);
-  } else {
-    initSectionsManager();
-  }
-
-  const DEFAULT_IMGBB_KEY = '09c9ec48ff7847a6412456bd1723472b';
-  let currentAiPhotoBlob = null;
-  let currentAiPhotoBase64 = '';
-
-  function detectCanvasBlur(ctx, w, h) {
-    const cw = Math.max(40, Math.round(w * 0.5));
-    const ch = Math.max(40, Math.round(h * 0.5));
-    const sx = Math.round((w - cw) / 2);
-    const sy = Math.round((h - ch) / 2);
-    const data = ctx.getImageData(sx, sy, cw, ch).data;
-    const gray = new Float32Array(cw * ch);
-    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-      gray[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-    }
-    let sum = 0, sumSq = 0, count = 0;
-    for (let y = 1; y < ch - 1; y++) {
-      for (let x = 1; x < cw - 1; x++) {
-        const idx = y * cw + x;
-        const lap = gray[idx - cw] + gray[idx + cw] + gray[idx - 1] + gray[idx + 1] - 4 * gray[idx];
-        sum += lap;
-        sumSq += lap * lap;
-        count++;
-      }
-    }
-    if (!count) return false;
-    const mean = sum / count;
-    const variance = (sumSq / count) - (mean * mean);
-    return variance < 55;
-  }
-
-  let currentAiPhotoIsLive = false;
-
-  function handleAiPhotoSelected(input) {
-    const file = input && input.files && input.files[0];
-    if (!file) return;
-    currentAiPhotoIsLive = Boolean(input && input.id === 'aiCameraInput');
-    const statusEl = document.getElementById('aiPhotoStatus');
-    const prevEl = document.getElementById('aiPhotoPreview');
-    const resEl = document.getElementById('aiPhotoResults');
-    resEl.innerHTML = '';
-    statusEl.textContent = 'Анализируем снимок…';
-
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      const img = new Image();
-      img.onload = function() {
-        const maxSide = 768;
-        let w = img.width;
-        let h = img.height;
-        if (w > maxSide || h > maxSide) {
-          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
-          else { w = Math.round(w * maxSide / h); h = maxSide; }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        try {
-          const isBlurry = detectCanvasBlur(ctx, w, h);
-          let warnEl = document.getElementById('aiPhotoBlurWarn');
-          if (!warnEl && statusEl && statusEl.parentNode) {
-            warnEl = document.createElement('div');
-            warnEl.id = 'aiPhotoBlurWarn';
-            warnEl.style.cssText = 'display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:13px;line-height:1.35;';
-            statusEl.parentNode.insertBefore(warnEl, statusEl);
-          }
-          if (warnEl) {
-            if (isBlurry) {
-              warnEl.innerHTML = '⚠️ <b>Снимок выглядит размытым</b> — результат может быть неточным. Для лучшей точности переснимите ближе и в фокусе.';
-              warnEl.style.display = 'block';
-            } else {
-              warnEl.style.display = 'none';
-            }
-          }
-        } catch (_) {}
-
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        currentAiPhotoBase64 = dataUrl.split(',')[1] || '';
-        prevEl.src = dataUrl;
-        prevEl.style.display = 'block';
-
-        canvas.toBlob(function(blob) {
-          currentAiPhotoBlob = blob;
-          identifyPhotoInApp(blob);
-        }, 'image/jpeg', 0.85);
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  const AI_QUOTA_KEY = 'dachagram_ai_quota_v1';
-  const AI_LIMITS_BASE = {
-    dailyPhoto: 5,
-    monthlyPhoto: 30,
-    dailyText: 10,
-    monthlyText: 80
-  };
-
-  function getAiQuotaState() {
-    const now = new Date();
-    const dayStr = now.toISOString().slice(0, 10);
-    const monthStr = now.toISOString().slice(0, 7);
-    let st = {};
-    try { st = JSON.parse(localStorage.getItem(AI_QUOTA_KEY) || '{}'); } catch (_) {}
-
-    if (st.day !== dayStr) {
-      st.day = dayStr;
-      st.dayPhoto = 0;
-      st.dayText = 0;
-      st.bonusPhoto = 0;
-      st.bonusText = 0;
-    }
-    if (st.month !== monthStr) {
-      st.month = monthStr;
-      st.monthPhoto = 0;
-      st.monthText = 0;
-    }
-    if (st.packUntil && Date.now() > st.packUntil) {
-      st.packUntil = 0;
-      st.packPhoto = 0;
-      st.packText = 0;
-    }
-    st.dayPhoto = st.dayPhoto || 0;
-    st.dayText = st.dayText || 0;
-    st.monthPhoto = st.monthPhoto || 0;
-    st.monthText = st.monthText || 0;
-    st.bonusPhoto = st.bonusPhoto || 0;
-    st.bonusText = st.bonusText || 0;
-    st.packPhoto = st.packPhoto || 0;
-    st.packText = st.packText || 0;
-    st.vipCode = st.vipCode || '';
-    return st;
-  }
-
-  function saveAiQuotaState(st) {
-    try { localStorage.setItem(AI_QUOTA_KEY, JSON.stringify(st)); } catch (_) {}
-    renderAiQuotaBanner();
-  }
-
-  function checkAiQuota(kind) {
-    const st = getAiQuotaState();
-    if (st.vipCode && st.vipCode.toUpperCase() === 'ДАЧА2026') {
-      return { ok: true, vip: true };
-    }
-    if (kind === 'photo') {
-      if (st.packPhoto > 0) return { ok: true, source: 'pack' };
-      const maxDay = AI_LIMITS_BASE.dailyPhoto + st.bonusPhoto;
-      if (st.dayPhoto >= maxDay) {
-        return { ok: false, reason: 'Дневной лимит распознавания фото (' + maxDay + ' в день) исчерпан. Обновится завтра или продлите прямо сейчас:' };
-      }
-      if (st.monthPhoto >= AI_LIMITS_BASE.monthlyPhoto) {
-        return { ok: false, reason: 'Месячный лимит бесплатных фото (' + AI_LIMITS_BASE.monthlyPhoto + ' в месяц) исчерпан. Обновится 1-го числа или откройте пакет:' };
-      }
-      return { ok: true, source: 'base' };
-    } else {
-      if (st.packText > 0) return { ok: true, source: 'pack' };
-      const maxDay = AI_LIMITS_BASE.dailyText + st.bonusText;
-      if (st.dayText >= maxDay) {
-        return { ok: false, reason: 'Дневной лимит вопросов агроному (' + maxDay + ' в день) исчерпан. Обновится завтра или продлите прямо сейчас:' };
-      }
-      if (st.monthText >= AI_LIMITS_BASE.monthlyText) {
-        return { ok: false, reason: 'Месячный лимит бесплатных вопросов (' + AI_LIMITS_BASE.monthlyText + ' в месяц) исчерпан. Обновится 1-го числа или откройте пакет:' };
-      }
-      return { ok: true, source: 'base' };
-    }
-  }
-
-  function consumeAiQuota(kind) {
-    const st = getAiQuotaState();
-    if (st.vipCode && st.vipCode.toUpperCase() === 'ДАЧА2026') return;
-    if (kind === 'photo') {
-      if (st.packPhoto > 0) { st.packPhoto--; }
-      else { st.dayPhoto++; st.monthPhoto++; }
-    } else {
-      if (st.packText > 0) { st.packText--; }
-      else { st.dayText++; st.monthText++; }
-    }
-    saveAiQuotaState(st);
-  }
-
-  function renderAiQuotaBanner(limitReasonMsg) {
-    const txtEl = document.getElementById('aiQuotaText');
-    const payEl = document.getElementById('aiLimitPaywall');
-    const reasonEl = document.getElementById('aiLimitReason');
-    if (!txtEl) return;
-
-    const st = getAiQuotaState();
-    if (st.vipCode && st.vipCode.toUpperCase() === 'ДАЧА2026') {
-      txtEl.innerHTML = '🌟 Режим владельца: <b>без ограничений</b>';
-      if (payEl) payEl.style.display = 'none';
-      return;
-    }
-
-    const remDayPhoto = Math.max(0, (AI_LIMITS_BASE.dailyPhoto + st.bonusPhoto) - st.dayPhoto);
-    const remMonthPhoto = Math.max(0, AI_LIMITS_BASE.monthlyPhoto - st.monthPhoto);
-    const availPhoto = Math.min(remDayPhoto, remMonthPhoto) + st.packPhoto;
-
-    const remDayText = Math.max(0, (AI_LIMITS_BASE.dailyText + st.bonusText) - st.dayText);
-    const remMonthText = Math.max(0, AI_LIMITS_BASE.monthlyText - st.monthText);
-    const availText = Math.min(remDayText, remMonthText) + st.packText;
-
-    txtEl.innerHTML = 'Осталось сегодня: <b>' + availPhoto + ' фото</b> и <b>' + availText + ' вопросов</b>' +
-      (st.packPhoto > 0 || st.packText > 0 ? ' <span style="color:#4ade80;">(пакет активен)</span>' : '');
-
-    if (limitReasonMsg && payEl && reasonEl) {
-      reasonEl.textContent = '⏳ ' + limitReasonMsg;
-      payEl.style.display = 'block';
-    } else if (payEl && availPhoto > 0 && availText > 0) {
-      payEl.style.display = 'none';
-    }
-  }
-
-  function toggleAiPromoBox() {
-    const box = document.getElementById('aiPromoBox');
-    if (!box) return;
-    box.style.display = (box.style.display === 'flex') ? 'none' : 'flex';
-  }
-
-  function applyAiPromoCode() {
-    const inp = document.getElementById('aiPromoInput');
-    const code = inp ? inp.value.trim().toUpperCase() : '';
-    if (code === 'ДАЧА2026' || code === 'DACHA2026') {
-      const st = getAiQuotaState();
-      st.vipCode = 'ДАЧА2026';
-      saveAiQuotaState(st);
-      const box = document.getElementById('aiPromoBox');
-      if (box) box.style.display = 'none';
-    } else {
-      alert('Код доступа не подошёл. Проверьте написание.');
-    }
-  }
-
-  function handleWatchAdBonus() {
-    alert('Показ рекламного ролика (+2 фото и +5 вопросов) подключится сразу после публикации приложения в RuStore и активации РСЯ.');
-  }
-
-  function handleBuyHarvestPack() {
-    alert('Оплата пакета «Урожайный» (+100 фото и +300 вопросов на 30 дней за 99 ₽ через СБП / RuStore Pay) будет подключена перед релизом в RuStore.');
-  }
-
-  function isEmergencyHealthQuery(q) {
-    const s = String(q || '');
-    // Исключаем названия сортов («Бычье сердце», «Сердце дракона»), садовые порезы на деревьях и давление воды/атмосферы
-    const cleaned = s
-      .replace(/«[^»]+»|"[^"]+"/g, '')
-      .replace(/(сорт|томат|помидор|перец|клубник|яблон|дерев|кора|коре|ветк|ствол|куст|привив|насос|водопровод|шинах|атмосфер)[а-яё\s]{0,25}/gi, '');
-    return /(клещ|укус|змея|гадюк|оса|шершен|ожог|травм|перелом|порез|ушиб|кровотеч|отравл|инфаркт|инсульт|болит сердц|приступ сердц|высокое давлен|скачок давлен|криз|задыха|обморок|сознан|скорая|травмпункт|больниц|ветеринар|ветклиник)/i.test(cleaned);
-  }
-
-  function isCriticalAmbulanceQuery(q) {
-    return /(инфаркт|инсульт|сердц|задыха|обморок|сознан|кровотеч)/i.test(String(q || ''));
-  }
-
-  function isPetEmergencyQuery(q) {
-    return /(собак|щенк|кот|кошк|питом|пес|пёс|коров|коз|кролик|ветеринар|ветклиник)/i.test(String(q || ''));
-  }
-
-  async function renderNearestMedicalHelp(containerEl, queryText) {
-    if (!containerEl) return;
-    const c = (typeof cfg !== 'undefined' && cfg) ? cfg : {};
-    const lat = Number(c.lat);
-    const lon = Number(c.lon);
-    const isPet = isPetEmergencyQuery(queryText);
-
-    let box = document.getElementById('aiSosMedicalBox');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'aiSosMedicalBox';
-      containerEl.parentNode.insertBefore(box, containerEl);
-    }
-
-    if (isPet) {
-      box.style.cssText = 'background:rgba(120,53,15,0.42);border:1px solid rgba(251,191,36,0.55);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.4;color:#fef3c7;';
-      box.style.display = 'block';
-      box.innerHTML =
-        '<div style="font-weight:800;font-size:14.5px;color:#fde68a;margin-bottom:6px;">🐾 Срочная ветпомощь рядом с участком</div>' +
-        '<div id="aiSosPlacesList" style="font-size:13px;color:#fef3c7;">⏳ Ищем ближайшие ветеринарные клиники…</div>';
-    } else {
-      box.style.cssText = 'background:rgba(127,29,29,0.38);border:1px solid rgba(248,113,113,0.55);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.4;color:#fee2e2;';
-      box.style.display = 'block';
-      const critNote = isCriticalAmbulanceQuery(queryText)
-        ? '<div style="background:rgba(220,38,38,0.35);border:1px solid #f87171;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-weight:700;color:#fff;font-size:13px;">⚠️ При подозрении на инфаркт, инсульт или потерю сознания не везите человека сами — немедленно звоните 112 и откройте ворота для скорой!</div>'
-        : '';
-      box.innerHTML =
-        '<div style="font-weight:800;font-size:14.5px;color:#fca5a5;margin-bottom:6px;">🚨 Экстренная помощь рядом с участком</div>' +
-        critNote +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
-          '<a href="tel:112" style="flex:1 1 130px;text-align:center;padding:9px 10px;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;text-decoration:none;">📞 Позвонить 112</a>' +
-          '<a href="tel:103" style="flex:1 1 130px;text-align:center;padding:9px 10px;border-radius:10px;background:rgba(220,38,38,0.28);border:1px solid rgba(248,113,113,0.5);color:#fecaca;font-weight:700;text-decoration:none;">🚑 Скорая 103</a>' +
-        '</div>' +
-        '<div id="aiSosPlacesList" style="font-size:13px;color:#fecaca;">⏳ Ищем травмпункты и больницы района…</div>';
-    }
-
-    const listEl = document.getElementById('aiSosPlacesList');
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-      listEl.textContent = 'Укажите местоположение участка в настройках, чтобы показать ближайшие клиники.';
-      return;
-    }
-
-    const renderPlacesList = (places) => {
-      const searchWord = isPet ? 'ветеринарная клиника' : 'травмпункт больница';
-      const yMapSearch = ['https://yandex.', 'ru/maps/?text=', encodeURIComponent(searchWord), '&ll=', lon, ',', lat, '&z=11'].join('');
-      if (!places || !places.length) {
-        listEl.innerHTML = (isPet ? 'В радиусе 30 км ветклиники не отмечены — ' : 'Рядом отметки не найдены — позвоните <b>112</b> или ') +
-          '<a href="' + yMapSearch + '" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;">откройте список на карте</a>.';
+        box.innerHTML = 'Наблюдений за птицами в этом сезоне рядом пока немного. <button type="button" onclick="loadBirds()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 Обновить</button>';
         return;
-      }
-
-      const headerTxt = isPet ? 'Ближайшие ветклиники:' : 'Ближайшие больницы и травмпункты:';
-      const noteHtml = isPet
-        ? '<div style="font-size:12px;color:#fde68a;margin-top:6px;">💡 Перед выездом лучше позвонить в клинику и уточнить наличие дежурного врача и анализа на пироплазмоз.</div>'
-        : '<div style="font-size:12px;color:#fca5a5;margin-top:6px;">💡 Сельские амбулатории работают только днём по будням — вечером, в выходные или при укусе змеи/клеща обращайтесь в круглосуточное приёмное отделение районной больницы или звоните <b>112</b>.</div>';
-
-      listEl.innerHTML = '<div style="font-weight:700;margin-bottom:4px;color:#fff;">' + headerTxt + '</div>' +
-        places.map(p => {
-          const cleanTel = p.phone ? p.phone.split(';')[0].replace(/[^\d+]/g, '') : '';
-          const mapHref = (p.pLat && p.pLon)
-            ? ['https://yandex.', 'ru/maps/?rtext=~', p.pLat, ',', p.pLon, '&rtt=auto'].join('')
-            : '';
-          const infoQuery = [p.name, p.street].filter(Boolean).join(' ');
-          const infoHref = ['https://yandex.', 'ru/maps/?text=', encodeURIComponent(infoQuery), (p.pLat && p.pLon ? '&ll=' + p.pLon + ',' + p.pLat + '&z=15' : '')].join('');
-          const icon = isPet ? '🐾' : '🏥';
-          const telHtml = p.phone
-            ? '<a href="tel:' + cleanTel + '" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">📞 ' + p.phone.split(';')[0].trim() + '</a>'
-            : '<a href="' + infoHref + '" target="_blank" rel="noopener" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">📞 Телефон и часы работы</a>';
-          return '<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,0.16);">' +
-            '<div><b>' + icon + ' ' + p.name + '</b> <span style="opacity:0.85;">(~' + Math.max(1, Math.round(p.dist * 1.3)) + ' км по дороге)</span></div>' +
-            (p.street ? '<div style="font-size:12.5px;opacity:0.92;margin-top:2px;">📍 ' + p.street + '</div>' : '') +
-            '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:4px;">' +
-              telHtml +
-              (mapHref ? '<a href="' + mapHref + '" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;text-decoration:underline;">🧭 Маршрут</a>' : '') +
-            '</div>' +
-          '</div>';
-        }).join('') + noteHtml;
-    };
-
-    const cacheKey = (isPet ? 'md_vet_v1_' : 'md_med_v2_') + lat.toFixed(2) + '_' + lon.toFixed(2);
-    try {
-      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-      if (cached && Array.isArray(cached.items) && (Date.now() - cached.ts) < 7 * 86400 * 1000) {
-        renderPlacesList(cached.items);
-        return;
-      }
-    } catch (_) {}
-
-    const calcDistKm = (lat2, lon2) => {
-      const R = 6371;
-      const dLat = (lat2 - lat) * Math.PI / 180;
-      const dLon = (lon2 - lon) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(lat * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    };
-
-    try {
-      const d = 0.35;
-      const viewbox = [lon - d, lat + d, lon + d, lat - d].join(',');
-      const queries = isPet ? ['ветеринарная клиника', 'ветеринар'] : ['травмпункт', 'больница'];
-      const rawItems = [];
-
-      for (const qWord of queries) {
-        const nomUrl = [
-          'https://nominatim.', 'openstreetmap.org/search?format=jsonv2&accept-language=ru&addressdetails=1&extratags=1&limit=8&bounded=1&viewbox=',
-          viewbox, '&q=', encodeURIComponent(qWord)
-        ].join('');
-        try {
-          const r = await fetch(nomUrl);
-          if (r && r.ok) {
-            const arr = await r.json();
-            if (Array.isArray(arr)) rawItems.push(...arr);
-          }
-        } catch (_) {}
-      }
-
-      const mapped = rawItems.map(it => {
-        const pLat = Number(it.lat);
-        const pLon = Number(it.lon);
-        const a = it.address || {};
-        const ext = it.extratags || {};
-        const fallbackName = isPet ? 'Ветеринарная клиника' : 'Больница / медпункт';
-        const name = (it.name || a.hospital || a.clinic || fallbackName).trim();
-        const loc = a.village || a.town || a.city || a.hamlet || a.suburb || a.municipality || '';
-        const rd = [a.road, a.house_number].filter(Boolean).join(', ');
-        const street = [loc, rd].filter(Boolean).join(', ');
-        const phone = ext.phone || ext['contact:phone'] || '';
-        const dist = (Number.isFinite(pLat) && Number.isFinite(pLon)) ? calcDistKm(pLat, pLon) : 999;
-        return { name, street, phone, dist, pLat, pLon };
-      }).filter(p => p.dist < 40).sort((a, b) => a.dist - b.dist);
-
-      const places = [];
-      for (const item of mapped) {
-        const isGeneric = /^(больница|поликлиника|медпункт|ветеринарная клиника)$/i.test(item.name);
-        const hasNearby = places.some(ex => {
-          const sameSpot = Math.abs(ex.pLat - item.pLat) < 0.003 && Math.abs(ex.pLon - item.pLon) < 0.003;
-          return sameSpot || ex.name.toLowerCase() === item.name.toLowerCase();
-        });
-        if (hasNearby && isGeneric) continue;
-        if (!hasNearby) places.push(item);
-        if (places.length >= 3) break;
       }
 
       try {
-        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: places }));
+        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: valid }));
       } catch (_) {}
 
-      renderPlacesList(places);
-    } catch (_) {
-      renderPlacesList([]);
-    }
-  }
-
-  function buildAiLocationContext(includeDateAndWeather = true) {
-    const c = (typeof cfg !== 'undefined' && cfg) ? cfg : {};
-    const name = c.name || 'Участок';
-    const regEl = document.getElementById('placeRegion');
-    const region = (c.region || (regEl ? regEl.textContent : '') || '').trim();
-    const zoneObj = (typeof detectClimateZone === 'function')
-      ? detectClimateZone(region || name, c.lat)
-      : null;
-    const zoneName = (zoneObj && zoneObj.name) ? zoneObj.name : '';
-    const coords = (typeof c.lat === 'number' && typeof c.lon === 'number')
-      ? (c.lat.toFixed(4) + ', ' + c.lon.toFixed(4))
-      : '';
-
-    const parts = [
-      'Населённый пункт: ' + name + (region ? ' (' + region + ')' : ''),
-      zoneName ? ('Климатическая зона: ' + zoneName) : '',
-      coords ? ('Координаты: ' + coords) : ''
-    ];
-
-    if (includeDateAndWeather) {
-      const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-      const nowTemp = (typeof lastWeatherData !== 'undefined' && lastWeatherData && lastWeatherData.current)
-        ? (Math.round(lastWeatherData.current.temperature_2m) + '°C')
-        : '';
-      parts.push('Дата: ' + dateStr);
-      if (nowTemp) parts.push('Погода сейчас: ' + nowTemp);
-    } else {
-      parts.push('Источник: фото из галереи (дата съёмки неизвестна — не привязывай советы к текущему зимнему/летнему месяцу, дай общие рекомендации по уходу в сезон)');
-    }
-
-    return parts.filter(Boolean).join(' | ');
-  }
-
-  async function identifyPhotoInApp(blob) {
-    const statusEl = document.getElementById('aiPhotoStatus');
-    const resEl = document.getElementById('aiPhotoResults');
-    if (!blob && !currentAiPhotoBase64) return;
-
-    const qCheck = checkAiQuota('photo');
-    if (!qCheck.ok) {
-      statusEl.textContent = 'Дневной или месячный лимит фото исчерпан.';
-      renderAiQuotaBanner(qCheck.reason);
-      return;
-    }
-    statusEl.textContent = '⏳ Определяем объект по фото и готовим рекомендации…';
-    resEl.innerHTML = '';
-
-    try {
-      let b64 = currentAiPhotoBase64;
-      if (!b64 && blob) {
-        b64 = await new Promise((resolve) => {
-          const r = new FileReader();
-          r.onload = () => {
-            const resStr = String(r.result || '');
-            resolve(resStr.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, ''));
-          };
-          r.onerror = () => resolve('');
-          r.readAsDataURL(blob);
-        });
-        if (b64) currentAiPhotoBase64 = b64;
-      }
-
-      if (!b64) {
-        statusEl.textContent = 'Не удалось подготовить снимок для отправки.';
-        return;
-      }
-
-      const userCtx = buildAiLocationContext(currentAiPhotoIsLive);
-
-      const response = await fetch(CLOUDFLARE_AI_PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          imageBase64: b64,
-          context: userCtx,
-          vipCode: getAiQuotaState().vipCode
-        })
-      });
-
-      const data = await response.json();
-      const rawAnswer = (data && data.answer) ? String(data.answer).trim() : '';
-
-      if (!rawAnswer || rawAnswer.startsWith('Ошибка')) {
-        statusEl.innerHTML = (rawAnswer || 'Не удалось распознать объект.') +
-          ' <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти по картинке в сети</a>';
-        return;
-      }
-
-      const lines = rawAnswer.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const titleLine = lines[0].replace(/^[\*\-\d\.\)\s]+/, '').replace(/\*\*/g, '');
-      const bodyLines = lines.slice(1).map(l => l.replace(/\*\*/g, '')).join('<br>');
-      const cleanSubject = titleLine
-        .replace(/^⚠️.*?Похоже на:\s*/i, '')
-        .replace(/^⚠️[^:]+:\s*/i, '')
-        .replace(/\.$/, '')
-        .trim();
-      const safeTitle = (cleanSubject || titleLine).slice(0, 120).replace(/'/g, "\\'");
-
-      consumeAiQuota('photo');
-      statusEl.textContent = 'Результат анализа снимка:';
-      resEl.innerHTML =
-        '<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:12px;margin-top:4px;">' +
-          '<div style="font-size:15.5px;font-weight:800;color:#4ade80;margin-bottom:6px;line-height:1.3;">🌿 ' + titleLine + '</div>' +
-          (bodyLines ? '<div style="font-size:13.5px;color:#e2e8f0;line-height:1.45;margin-bottom:10px;">' + bodyLines + '</div>' : '') +
-          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-            '<button type="button" class="cv-ask-btn" style="width:100%;" onclick="askAboutIdentified(\'Подробнее про: ' + safeTitle + ' — уход, полив и подкормки\')">💬 Спросить подробнее</button>' +
-          '</div>' +
-        '</div>';
+      applyValidPool(valid);
     } catch (e) {
-      statusEl.innerHTML = 'Не удалось связаться со службой распознавания. <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти совпадения в интернете</a>';
-    }
-  }
-  function askAboutIdentified(questionText) {
-    const ta = document.getElementById('aiQuestionInput');
-    if (ta) {
-      ta.value = questionText;
-      ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    askAiSearch();
-  }
-
-  async function fallbackWebImageSearch() {
-    const statusEl = document.getElementById('aiPhotoStatus');
-    const engine = localStorage.getItem('moya_dacha_advice_engine') || 'google';
-    if (!currentAiPhotoBase64 || !DEFAULT_IMGBB_KEY) {
-      window.open(engine === 'yandex' ? 'https://yandex.ru' : 'https://google.com', '_blank');
-      return;
-    }
-    statusEl.textContent = 'Открываем поиск по картинке…';
-    try {
-      const fd = new FormData();
-      fd.append('key', DEFAULT_IMGBB_KEY);
-      fd.append('image', currentAiPhotoBase64);
-      fd.append('expiration', '600');
-      const res = await fetch(['https://', 'api.imgbb', '.com/1/upload'].join(''), { method: 'POST', body: fd });
-      const json = await res.json();
-      if (json && json.success && json.data && json.data.url) {
-        const imgUrl = encodeURIComponent(json.data.url);
-        const target = engine === 'yandex'
-          ? ['https://', 'yandex.ru/images/search?rpt=imageview&url=', imgUrl].join('')
-          : ['https://', 'lens.google', '.com/uploadbyurl?url=', imgUrl].join('');
-        window.open(target, '_blank');
-      }
-    } catch (err) {}
-  }
-
-  function fillAiQuestion(txt) {
-    const ta = document.getElementById('aiQuestionInput');
-    if (ta) {
-      ta.value = txt;
-      ta.focus();
-    }
-  }
-
-  function saveAdviceEngine() {
-    const ae = document.getElementById('adviceEngineSelect');
-    if (ae) localStorage.setItem('moya_dacha_advice_engine', ae.value);
-  }
-
-  // При желании можно вписать бесплатный ключ с enter.pollinations.ai (необязательно — без него сработает база знаний и справочник сортов):
-  const DEFAULT_POLLINATIONS_KEY = '';
-
-  function detectClimateZone(placeName, lat) {
-    const reg = (placeName || '').toLowerCase();
-    const numLat = Number(lat) || 55.7;
-    if (/краснодар|ростов|ставропол|крым|воронеж|белгород|курск|волгоград|астрахан|саратов/.test(reg) || numLat < 51.5) {
-      return {
-        id: 'south',
-        name: 'Юг и Черноземье',
-        tomatoes: '«Розовый мёд», «Волгоградский 5/95», «Бычье сердце», «Де Барао», «Новичок»',
-        cucumbers: '«Конкурент», «Родничок F1», «Феникс Плюс», «Герман F1»',
-        berries: 'клубника «Альба», «Клери», «Мальвина»; малина «Полка», «Геракл»',
-        trees: 'яблони «Голден Делишес», «Симиренко», «Мельба»; черешня «Ипуть», «Ревна»'
-      };
-    }
-    if (/ленинград|петербург|псков|новгород|карел|вологод|архангел|мурман|калининград/.test(reg) || numLat > 58.5) {
-      return {
-        id: 'nw',
-        name: 'Северо-Запад и Нечерноземье',
-        tomatoes: '«Балконное чудо», «Санька», «Благовест F1», «Верлиока Плюс», «Челнок» (ультраранние, устойчивые к фитофторе)',
-        cucumbers: '«Зозуля F1», «Кураж F1», «Мурашка F1», «Апрельский F1» (теневыносливые для теплиц)',
-        berries: 'клубника «Фестивальная», «Царица», «Купчиха»; жимолость «Морена», «Ленинградский великан»',
-        trees: 'яблони «Антоновка», «Белый налив», «Коричное полосатое», «Медуница»'
-      };
-    }
-    if (/свердлов|челябин|тюмен|новосибир|омск|томск|краснояр|алтай|перм|башкортостан|урал|сибир/.test(reg)) {
-      return {
-        id: 'ural_sib',
-        name: 'Урал и Сибирь',
-        tomatoes: '«Сибирский скороспелый», «Демидов», «Алтайский ранний», «Малахитовая шкатулка», «Метелица»',
-        cucumbers: '«Алтайский ранний 166», «Сибирская гирлянда F1», «Герман F1», «Кураж F1»',
-        berries: 'клубника «Фестивальная ромашка», «Солнечная полянка»; облепиха «Чуйская»; жимолость «Синяя птица»',
-        trees: 'яблони «Уральское наливное», «Мельба», «Серебряное копытце», «Белый налив»'
-      };
-    }
-    return {
-      id: 'center',
-      name: 'Подмосковье и Средняя полоса',
-      tomatoes: 'для теплицы — «Благовест F1», «Де Барао», «Бычье сердце», «Интуиция F1»; для открытого грунта — «Санька», «Белый налив 241», «Дубок»',
-      cucumbers: '«Герман F1», «Кураж F1», «Маша F1», «Зозуля F1» (самоопыляемые без горечи)',
-      berries: 'клубника «Купчиха», «Азия», «Фестивальная», «Елизавета II» (ремонтантная); малина «Гусар», «Жёлтый гигант»',
-      trees: 'яблони «Антоновка», «Мельба», «Медуница», «Конфетное»; груша «Чижовская», «Лада»'
-    };
-  }
-
-  // Для будущего подключения Варианта 2 (Cloudflare Worker + Gemini):
-  const CLOUDFLARE_AI_PROXY_URL = ['https://functions.', 'yandexcloud.net/', 'd4e4ch184esh9gquipu5'].join('');
-
-
-  function openWikiReader(title, htmlBody) {
-    const m = document.getElementById('wikiReaderModal');
-    const t = document.getElementById('wikiReaderTitle');
-    const b = document.getElementById('wikiReaderBody');
-    if (t) t.textContent = title || 'Справочник';
-    if (b) b.innerHTML = htmlBody || '';
-    if (m) m.classList.add('open');
-  }
-
-  function closeWikiReader() {
-    const m = document.getElementById('wikiReaderModal');
-    if (m) m.classList.remove('open');
-  }
-
-  async function openFullWikiArticle(pageTitle) {
-    openWikiReader(pageTitle, '<span style="color:#94a3b8;">⏳ Загружаем подробный материал…</span>');
-    try {
-      const api = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=', encodeURIComponent(pageTitle), '&format=json&origin=*'].join('');
-      const r = await fetch(api);
-      const d = await r.json();
-      const pages = d && d.query && d.query.pages ? Object.values(d.query.pages) : [];
-      const extract = pages[0] && pages[0].extract ? pages[0].extract.trim() : '';
-      if (!extract) {
-        openWikiReader(pageTitle, 'Подробное описание временно недоступно.');
+      if (staleCache && staleCache.length) {
+        applyValidPool(staleCache);
         return;
       }
-      const trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n…(сокращено для удобного чтения)') : extract;
-      openWikiReader(pageTitle, trimmed);
-    } catch (e) {
-      openWikiReader(pageTitle, 'Не удалось загрузить статью. Проверьте подключение к интернету.');
+      box.innerHTML = 'Не удалось загрузить список птиц. <button type="button" onclick="loadBirds()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 Повторить</button>';
     }
   }
 
-  function extractTopicKeywords(qRaw) {
-    const stopWords = new Set([
-      'какая','какой','какие','какое','лучше','лучший','лучшие','самый','самая','самые',
-      'что','как','где','когда','почему','зачем','чем','для','или','при','под','над','про',
-      'можно','нужно','надо','стоит','выбрать','посадить','делать','сейчас','моем','моём',
-      'регионе','региона','участке','даче','доме','огороде','саду','теплице','погоде','этом','месяце'
-    ]);
-    const words = qRaw.toLowerCase()
-      .replace(/[^а-яёa-z0-9\s-]/gi, ' ')
-      .split(/\s+/)
-      .filter(function(w) { return w.length >= 3 && !stopWords.has(w); });
-    return words;
-  }
+  function renderAstro(data) {
+    const box = document.getElementById('astroBox');
+    if (!box) return;
+    try {
+      const d = (data && data.daily) ? data.daily : {};
+      const times = Array.isArray(d.time) ? d.time : [];
+      const todayStr = new Date().toISOString().slice(0, 10);
+      let idx = times.indexOf(todayStr);
+      if (idx < 0) idx = Math.max(0, times.length - 10);
 
-  async function searchWikiKnowledge(qRaw, placeName) {
-    const keywords = extractTopicKeywords(qRaw);
-    const coreTopic = keywords.slice(0, 3).join(' ') || qRaw;
-    const isVarietyQuestion = /сорт|какая|какой|какие|лучш|выбрать|посадить/i.test(qRaw);
+      const fmtHm = (iso) => {
+        if (!iso || !String(iso).includes('T')) return '--:--';
+        return String(iso).split('T')[1].slice(0, 5);
+      };
+      const fmtDur = (sec) => {
+        const s = Math.max(0, Math.round(Number(sec) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        return h + ' ч ' + String(m).padStart(2, '0') + ' мин';
+      };
 
-    const queriesToTry = [];
-    if (isVarietyQuestion && keywords.length) {
-      queriesToTry.push('Сорта ' + keywords[0]);
-      if (placeName) queriesToTry.push(keywords[0] + ' сорта ' + placeName.split(',')[0]);
-    }
-    queriesToTry.push(coreTopic);
+      const sunrise = d.sunrise ? fmtHm(d.sunrise[idx]) : '--:--';
+      const sunset = d.sunset ? fmtHm(d.sunset[idx]) : '--:--';
+      const daySec = d.daylight_duration ? Number(d.daylight_duration[idx]) : 0;
+      const prevSec = (d.daylight_duration && idx > 0) ? Number(d.daylight_duration[idx - 1]) : daySec;
+      const diffMin = Math.round((daySec - prevSec) / 60);
+      const diffTxt = diffMin === 0
+        ? 'без изменений за сутки'
+        : (diffMin > 0 ? ('+' + diffMin + ' мин за сутки') : (diffMin + ' мин за сутки'));
 
-    const foundPages = [];
-    const seenTitles = new Set();
+      // Расчёт фазы Луны по синодическому месяцу (29.53058867 сут)
+      const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+      const synodic = 29.53058867 * 86400 * 1000;
+      const phase = (((Date.now() - knownNewMoon) % synodic) + synodic) % synodic / synodic;
+      const illum = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
 
-    for (let i = 0; i < queriesToTry.length; i++) {
-      try {
-        const sUrl = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&list=search&srsearch=', encodeURIComponent(queriesToTry[i]), '&utf8=&format=json&origin=*&srlimit=3'].join('');
-        const res = await fetch(sUrl);
-        const data = await res.json();
-        const hits = (data && data.query && data.query.search) ? data.query.search : [];
-        hits.forEach(function(h) {
-          if (!seenTitles.has(h.title)) {
-            seenTitles.add(h.title);
-            foundPages.push(h);
-          }
-        });
-        if (foundPages.length >= 3) break;
-      } catch (e) {}
-    }
+      let moonIcon = '🌑';
+      let moonName = 'Новолуние';
+      if (phase >= 0.03 && phase < 0.22) { moonIcon = '🌒'; moonName = 'Растущий серп'; }
+      else if (phase >= 0.22 && phase < 0.28) { moonIcon = '🌓'; moonName = 'Первая четверть'; }
+      else if (phase >= 0.28 && phase < 0.47) { moonIcon = '🌔'; moonName = 'Растущая Луна'; }
+      else if (phase >= 0.47 && phase < 0.53) { moonIcon = '🌕'; moonName = 'Полнолуние'; }
+      else if (phase >= 0.53 && phase < 0.72) { moonIcon = '🌖'; moonName = 'Убывающая Луна'; }
+      else if (phase >= 0.72 && phase < 0.78) { moonIcon = '🌗'; moonName = 'Последняя четверть'; }
+      else if (phase >= 0.78 && phase < 0.97) { moonIcon = '🌘'; moonName = 'Стареющий серп'; }
 
-    if (!foundPages.length) return null;
-
-    // Загружаем краткие выжимки по топ-2 найденным статьям
-    const blocks = [];
-    const topPages = foundPages.slice(0, 2);
-    for (let j = 0; j < topPages.length; j++) {
-      const p = topPages[j];
-      try {
-        const sumUrl = ['https://', 'ru.wikipedia', '.org/api/rest_v1/page/summary/', encodeURIComponent(p.title)].join('');
-        const r2 = await fetch(sumUrl);
-        const d2 = await r2.json();
-        if (d2 && d2.extract) {
-          const cleanSnippet = p.snippet ? p.snippet.replace(/<[^>]+>/g, '') : '';
-          const safeTitle = p.title.replace(/'/g, "\\'");
-          let textPart = d2.extract;
-          if (cleanSnippet && cleanSnippet.length > 35 && !textPart.includes(cleanSnippet.slice(0, 25))) {
-            textPart += '\n<i>Из раздела:</i> «' + cleanSnippet + '…»';
-          }
-          blocks.push(
-            '<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(148,163,184,0.15);">' +
-              '<div>• <b>' + d2.title + ':</b> ' + textPart + '</div>' +
-              '<div style="margin-top:5px;">' +
-                '<button type="button" class="cv-ask-btn" onclick="openFullWikiArticle(\'' + safeTitle + '\')">📖 Читать полностью внутри приложения</button>' +
-              '</div>' +
-            '</div>'
-          );
+      // Облачность вечером/ночью (ближайшие вечерние часы)
+      const hTimes = (data && data.hourly && Array.isArray(data.hourly.time)) ? data.hourly.time : [];
+      const hClouds = (data && data.hourly && Array.isArray(data.hourly.cloud_cover)) ? data.hourly.cloud_cover : [];
+      let nightCloud = null;
+      for (let i = 0; i < hTimes.length; i++) {
+        if (String(hTimes[i]).startsWith(todayStr) && (String(hTimes[i]).endsWith('21:00') || String(hTimes[i]).endsWith('22:00'))) {
+          nightCloud = Number(hClouds[i]);
+          break;
         }
-      } catch (err) {}
-    }
-
-    // Если нашлись ещё связанные статьи (например, конкретные сорта), выводим их кликабельными тегами
-    const extraChips = foundPages.slice(2, 5).map(function(ep) {
-      const st = ep.title.replace(/'/g, "\\'");
-      return '<button type="button" class="ai-chip" onclick="openFullWikiArticle(\'' + st + '\')">📄 ' + ep.title + '</button>';
-    }).join('');
-
-    if (extraChips) {
-      blocks.push('<div style="margin-top:4px;"><span style="font-size:11.5px;color:#94a3b8;">Похожие темы:</span><div class="ai-chips" style="margin-top:4px;">' + extraChips + '</div></div>');
-    }
-
-    return blocks.join('');
-  }
-
-  function detectClimateZone(placeName, lat) {
-    const reg = (placeName || '').toLowerCase();
-    const numLat = Number(lat) || 55.7;
-    if (/краснодар|ростов|ставропол|крым|воронеж|белгород|курск|волгоград|астрахан|саратов/.test(reg) || numLat < 51.5) {
-      return {
-        name: 'Юг и Черноземье',
-        tomatoes: '«Розовый мёд», «Волгоградский 5/95», «Бычье сердце», «Де Барао»',
-        cucumbers: '«Конкурент», «Родничок F1», «Феникс Плюс», «Герман F1»',
-        berries: 'клубника «Альба», «Клери», «Мальвина»; малина «Полка», «Геракл»',
-        trees: 'яблони «Голден Делишес», «Симиренко»; вишня «Шпанка», «Чудо-вишня»'
-      };
-    }
-    if (/ленинград|петербург|псков|новгород|карел|вологод|архангел|мурман|калининград/.test(reg) || numLat > 58.5) {
-      return {
-        name: 'Северо-Запад и Нечерноземье',
-        tomatoes: '«Балконное чудо», «Санька», «Благовест F1», «Верлиока Плюс»',
-        cucumbers: '«Зозуля F1», «Кураж F1», «Мурашка F1», «Апрельский F1»',
-        berries: 'клубника «Фестивальная», «Царица», «Купчиха»; жимолость «Морена»',
-        trees: 'яблони «Антоновка», «Белый налив»; вишня «Владимирская», «Шоколадница»'
-      };
-    }
-    if (/свердлов|челябин|тюмен|новосибир|омск|томск|краснояр|алтай|перм|башкортостан|урал|сибир/.test(reg)) {
-      return {
-        name: 'Урал и Сибирь',
-        tomatoes: '«Сибирский скороспелый», «Демидов», «Алтайский ранний», «Малахитовая шкатулка»',
-        cucumbers: '«Алтайский ранний 166», «Сибирская гирлянда F1», «Герман F1»',
-        berries: 'клубника «Фестивальная ромашка»; облепиха «Чуйская»; жимолость «Синяя птица»',
-        trees: 'яблони «Уральское наливное», «Мельба»; вишня «Ашинская», «Маяк»'
-      };
-    }
-    return {
-      name: 'Подмосковье и Средняя полоса',
-      tomatoes: 'теплица — «Благовест F1», «Де Барао», «Бычье сердце»; грунт — «Санька», «Дубок»',
-      cucumbers: '«Герман F1», «Кураж F1», «Маша F1», «Зозуля F1»',
-      berries: 'клубника «Купчиха», «Азия», «Фестивальная», «Елизавета II»; малина «Гусар»',
-      trees: 'яблони «Антоновка», «Мельба», «Медуница»; вишня «Владимирская», «Тургеневка», «Шоколадница»'
-    };
-  }
-
-  function buildSeasonalFallback(qRaw, dateStr, placeName, tempTxt, soilTxt) {
-    const q = qRaw.toLowerCase();
-    const m = new Date().getMonth() + 1;
-    const isWinter = (m === 12 || m <= 2);
-    const lat = (typeof cfg !== 'undefined' && cfg && cfg.lat) ? cfg.lat : 55.7;
-    const zone = detectClimateZone(placeName, lat);
-
-    if (q.includes('сорт') || q.includes('семен') || q.includes('регион') || q.includes('посадить')) {
-      return '• <b>Зона вашего участка:</b> ' + zone.name + (placeName ? ' (' + placeName + ')' : '') + '.\n' +
-        '• <b>Томаты:</b> ' + zone.tomatoes + '.\n' +
-        '• <b>Огурцы:</b> ' + zone.cucumbers + '.\n' +
-        '• <b>Ягоды:</b> ' + zone.berries + '.\n' +
-        '• <b>Плодовые:</b> ' + zone.trees + '.';
-    }
-    if (isWinter) {
-      return '• <b>Работы на участке (' + dateStr + (tempTxt ? ', ' + tempTxt : '') + '):</b> подсыпьте рыхлый снег на грядки с озимым чесноком, клубникой и приствольные круги; проверьте крышу теплицы от снежных шапок.\n' +
-        '• <b>Подготовка к сезону:</b> проверьте сроки годности семян, составьте план посадок и подготовьте грунт для рассады.';
-    }
-    return '• <b>С учётом погоды (' + dateStr + (tempTxt ? ', воздух ' + tempTxt : '') + (soilTxt && soilTxt !== '--°C' ? ', почва ' + soilTxt : '') + '):</b> планируйте полив и подкормки по температуре почвы и ночному прогнозу на 5 дней.';
-  }
-
-  async function askAiSearch() {
-    const tCheck = checkAiQuota('text');
-    if (!tCheck.ok) {
-      renderAiQuotaBanner(tCheck.reason);
-      const b = document.getElementById('adviceAnswerBox');
-      if (b) { b.style.display = 'block'; b.textContent = '⏳ ' + tCheck.reason; }
-      return;
-    }
-    const ta = document.getElementById('aiQuestionInput');
-    const ansBox = document.getElementById('adviceAnswerBox');
-    const btn = document.getElementById('askAdviceBtn');
-    const qRaw = ta ? ta.value.trim() : '';
-    if (!qRaw) {
-      if (ta) ta.focus();
-      return;
-    }
-    const oldSos = document.getElementById('aiSosMedicalBox');
-    if (oldSos) oldSos.style.display = 'none';
-    if (isEmergencyHealthQuery(qRaw) && ansBox) {
-      renderNearestMedicalHelp(ansBox, qRaw);
-    }
-
-    const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-    const placeName = (typeof cfg !== 'undefined' && cfg && cfg.region) ? cfg.region : ((typeof cfg !== 'undefined' && cfg && cfg.name) ? cfg.name : '');
-    const tempTxt = document.getElementById('tempNow') ? document.getElementById('tempNow').textContent.trim() : '';
-    const soilTxt = document.getElementById('soilVal') ? document.getElementById('soilVal').textContent.trim() : '';
-
-    const ctxParts = ['Дата: ' + dateStr];
-    if (placeName) ctxParts.push('Регион: ' + placeName);
-    if (tempTxt && tempTxt !== '--°C') ctxParts.push('погода сейчас ' + tempTxt);
-    if (soilTxt && soilTxt !== '--°C') ctxParts.push('почва ' + soilTxt);
-
-    ansBox.classList.add('open');
-    ansBox.innerHTML = '<span style="color:#94a3b8;">⏳ Ищем ответ в справочнике…</span>';
-    if (btn) btn.disabled = true;
-
-    let finalReply = '';
-
-    // 1. Если подключён ваш Cloudflare Worker (Вариант 2) — спрашиваем его
-    if (CLOUDFLARE_AI_PROXY_URL) {
-      try {
-        const res = await fetch(CLOUDFLARE_AI_PROXY_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question: qRaw, context: ctxParts.join(', ') })
-        });
-        const j = await res.json();
-        if (j && j.answer) finalReply = j.answer.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
-      } catch (e) {}
-    }
-
-    // 2. Встроенный поиск по русской Википедии и справочнику сортов (Вариант 1 + Вариант 3, без ключей и лимитов)
-    if (!finalReply) {
-      const wikiHtml = await searchWikiKnowledge(qRaw, placeName);
-      if (wikiHtml) {
-        finalReply = wikiHtml;
-      } else {
-        finalReply = buildSeasonalFallback(qRaw, dateStr, placeName, tempTxt, soilTxt);
       }
+
+      let skyNote = 'Вечером после заката в ясную погоду хорошо видны Юпитер, Сатурн и яркие зимние созвездия (Орион, Телец, Большая Медведица).';
+      if (nightCloud !== null && Number.isFinite(nightCloud)) {
+        if (nightCloud <= 25) {
+          skyNote = '✨ Сегодня вечером небо ясное (облачность ~' + nightCloud + '%) — отличные условия для наблюдений за звёздами, Луной и яркими планетами.';
+        } else if (nightCloud <= 65) {
+          skyNote = '⛅ Переменная облачность (~' + nightCloud + '%) — в просветах между облаками видны Луна и самые яркие звёзды.';
+        } else {
+          skyNote = '☁️ Сегодня вечером плотная облачность (~' + nightCloud + '%) — звёзды и планеты будут скрыты за облаками.';
+        }
+      }
+
+      box.innerHTML =
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
+          '<div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:8px 10px;">' +
+            '<div style="font-size:11.5px;color:#94a3b8;">☀️ Восход / Закат</div>' +
+            '<div style="font-size:15px;font-weight:800;color:#fde68a;margin-top:2px;">' + sunrise + ' / ' + sunset + '</div>' +
+            '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">День: ' + fmtDur(daySec) + ' (' + diffTxt + ')</div>' +
+          '</div>' +
+          '<div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:8px 10px;">' +
+            '<div style="font-size:11.5px;color:#94a3b8;">' + moonIcon + ' Фаза Луны</div>' +
+            '<div style="font-size:14.5px;font-weight:800;color:#e0f2fe;margin-top:2px;">' + moonName + '</div>' +
+            '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Освещённость: ' + illum + '%</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:13px;color:#cbd5e1;line-height:1.45;">' + skyNote + '</div>';
+    } catch (_) {
+      box.textContent = 'Не удалось рассчитать астрономические данные.';
     }
-
-    ansBox.innerHTML = '<div style="font-size:11.5px;color:#34d399;font-weight:700;margin-bottom:6px;">📋 Ответ справочника (' + dateStr + '):</div>' + finalReply;
-
-    if (btn) btn.disabled = false;
   }
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js').catch(function() {});
-    });
-  }
+
+  // Стартовая инициализация приложения при открытии страницы
+  (function bootDachagram() {
+    try {
+      if (typeof applySettingsToUI === 'function') applySettingsToUI();
+      if (typeof loadAllData === 'function') loadAllData();
+      if (typeof loadBirds === 'function') loadBirds();
+    } catch (err) {
+      console.error('Boot error:', err);
+    }
+  })();
 </script>
 <div class="modal-backdrop" id="sensorsGuideModal" onclick="if(event.target===this)closeSensorsGuide()">
   <div class="modal">
@@ -5251,14 +4547,14 @@ function renderForecast(d) {
     </div>
   </div>
 </div>
-<div class="modal-backdrop" id="wikiReaderModal" onclick="if(event.target===this)closeWikiReader()">
+<div class="modal-backdrop" id="wikiReaderModal" onclick="if(event.target===this){const m=document.getElementById('wikiReaderModal');if(m){m.classList.remove('open');m.style.display='none';}if(typeof stopBirdAudio==='function')stopBirdAudio();}">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
       <h2 id="wikiReaderTitle" style="margin:0;font-size:18px;line-height:1.25;">Справочник дачника</h2>
-      <button type="button" class="sh-close-btn" onclick="closeWikiReader()">✕</button>
+      <button type="button" class="sh-close-btn" onclick="const m=document.getElementById('wikiReaderModal');if(m){m.classList.remove('open');m.style.display='none';}if(typeof stopBirdAudio==='function')stopBirdAudio();">✕</button>
     </div>
     <div id="wikiReaderBody" style="font-size:13.5px;line-height:1.55;color:#e2e8f0;max-height:62vh;overflow-y:auto;padding-right:4px;white-space:pre-line;"></div>
-    <button type="button" class="btn-primary" style="margin-top:12px;" onclick="closeWikiReader()">Закрыть</button>
+    <button type="button" id="wikiReaderBottomBtn" class="btn-primary" style="margin-top:12px;" onclick="closeWikiModalSmart()">Закрыть</button>
   </div>
 </div>
 </body>
