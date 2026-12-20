@@ -634,7 +634,7 @@
   <span id="chartToggleArrow">▾</span>
 </button>
 <div id="chartsCollapsible" style="display:none;">
-  <div class="chart-title"><span>График: архив и прогноз</span><span class="model-tag" id="chartTag">Сегодня (0:00-24:00)</span></div>
+  <div class="chart-title"><span>График: архив и прогноз</span><span class="model-tag" id="chartTag" style="display:none;">Сегодня (0:00-24:00)</span></div>
   <div class="info-card">
     <div class="tabs">
       <button class="tab active" data-m="temp" onclick="switchMetric('temp', this)">Температура</button>
@@ -648,11 +648,14 @@
       <button class="p-tab" onclick="switchPeriod('month', this)">Месяц</button>
       <button class="p-tab" onclick="switchPeriod('year', this)">Год</button>
     </div>
-    <div class="year-bar" id="yearBar">
-      <span>Календарный год:</span>
-      <button class="y-btn active" onclick="selectYear(2026, this)">2026</button>
-      <button class="y-btn" onclick="selectYear(2025, this)">2025</button>
-      <button class="y-btn" onclick="selectYear(2024, this)">2024</button>
+    <div id="calNavBar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0f172a;border:1px solid #263349;border-radius:11px;padding:6px 8px;margin-bottom:8px;">
+      <button type="button" onclick="shiftChartPeriod(-1)" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;width:34px;height:32px;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;" title="Назад">◀</button>
+      <div id="calNavLabel" style="flex:1;text-align:center;font-size:13px;font-weight:700;color:#f1f5f9;">Сегодня</div>
+      <button type="button" onclick="shiftChartPeriod(1)" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;width:34px;height:32px;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;" title="Вперёд">▶</button>
+    </div>
+    <div class="year-bar" id="yearBar" style="flex-wrap:wrap;gap:6px;align-items:center;">
+      <span>Год:</span>
+      <div id="yearBtns" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
     </div>
     <div class="stats-strip">
       <div>Мин: <b id="stMin">--</b><span class="st-when" id="stMinWhen"></span></div>
@@ -701,13 +704,13 @@
         </div>
       </div>
     </div>
-    <div class="ai-sub-title">📸 Определить по фото (растение, гриб, вредитель, птица)</div>
+    <div class="ai-sub-title">📸 Определить по фото (растение, гриб, вредитель, птица, рыба)</div>
       <div class="ai-sub-desc">Снимите находку или выберите фото — результат с названием появится прямо здесь:</div>
       <input type="file" id="aiCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiPhotoSelected(this)">
       <input type="file" id="aiGalleryInput" accept="image/*" style="display:none;" onchange="handleAiPhotoSelected(this)">
       <div class="ai-btn-grid" style="margin-top:0;">
-        <button type="button" class="sh-invite-btn-main" style="flex:1 1 130px;" onclick="document.getElementById('aiCameraInput').click()">📷 Снять фото</button>
-        <button type="button" class="sh-invite-btn-sec" style="flex:1 1 130px;" onclick="document.getElementById('aiGalleryInput').click()">🖼 Из галереи</button>
+        <button type="button" class="sh-invite-btn-main" style="flex:1 1 130px;" onclick="fishCatchMirrorMode=false;document.getElementById('aiCameraInput').click()">📷 Снять фото</button>
+        <button type="button" class="sh-invite-btn-sec" style="flex:1 1 130px;" onclick="fishCatchMirrorMode=false;document.getElementById('aiGalleryInput').click()">🖼 Из галереи</button>
       </div>
       <img id="aiPhotoPreview" class="ai-photo-preview" alt="Выбранное фото">
       <div id="aiPhotoStatus" style="font-size:12.5px;color:#94a3b8;margin-top:6px;"></div>
@@ -732,10 +735,12 @@
   </div>
 </div>
 <div id="fishingSection">
-  <div class="chart-title"><span>Рыбалка рядом</span><span class="model-tag">по давлению, ветру и сезону</span></div>
-  <div class="info-card" id="fishBox">Анализ клёва...</div>
+  <div class="chart-title"><span>Рыбалка и рыбы рядом</span><span class="model-tag">клёв, лёд и способы лова</span></div>
+  <div class="info-card">
+    <div id="fishBox">Анализ клёва...</div>
+    <div id="fishSpeciesBox" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.18);">Поиск рыб в водоёмах рядом...</div>
+  </div>
 </div>
-
 <div id="foragingSection">
   <div class="chart-title"><span>Грибы и ягоды</span><span class="model-tag">участок и лес рядом</span></div>
   <div class="info-card" id="foragingBox">Анализ сезона...</div>
@@ -1053,7 +1058,7 @@
   async function fetchArchiveRange(startStr, endStr) {
     const key = startStr + '_' + endStr;
     if (archiveCache[key]) return archiveCache[key];
-    const url = URL_ARCHIVE + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&start_date=' + startStr + '&end_date=' + endStr + '&daily=temperature_2m_mean,surface_pressure_mean,shortwave_radiation_sum,daylight_duration&timezone=auto';
+    const url = URL_ARCHIVE + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&start_date=' + startStr + '&end_date=' + endStr + '&daily=temperature_2m_mean,temperature_2m_min,temperature_2m_max,surface_pressure_mean,shortwave_radiation_sum,daylight_duration&timezone=auto';
     const res = await fetch(url);
     const data = await res.json();
     archiveCache[key] = data;
@@ -2587,6 +2592,8 @@
     if (!cfg.fishingManualOff && cfg.fishing === undefined) cfg.fishing = true;
     document.getElementById('fishingSection').style.display = (cfg.fishing !== false) ? 'block' : 'none';
     document.getElementById('foragingSection').style.display = (cfg.foraging !== false) ? 'block' : 'none';
+    const fspEl = document.getElementById('fishSpeciesSection');
+    if (fspEl) fspEl.style.display = (cfg.fishSpecies !== false && cfg.fishing !== false) ? 'block' : 'none';
     document.getElementById('birdsSection').style.display = (cfg.birds !== false) ? 'block' : 'none';
     document.getElementById('astroSection').style.display = (cfg.astro !== false) ? 'block' : 'none';
 
@@ -2614,6 +2621,7 @@
         function() { renderFishing(weatherCache); },
         function() { renderForecast(weatherCache); },
         function() { renderAstro(weatherCache); },
+        function() { loadFishSpecies(); },
         function() { loadBirds(); }
       ];
       steps.forEach(function(fn) {
@@ -3236,70 +3244,13 @@
       }
     } catch (e) {}
 
-    const aquariumBan = ['пунтиус', 'барбус', 'гуппи', 'меченосец', 'неон', 'скалярия', 'золотая рыбка', 'puntigrus', 'poecilia', 'danio'];
-    let speciesPool = [];
-
-    async function fetchInatFish(radKm, minCnt) {
-      try {
-        const res = await fetch(`${URL_BIRDS}?lat=${cfg.lat}&lng=${cfg.lon}&radius=${radKm}&iconic_taxa=Actinopterygii&captive=false&locale=ru&per_page=15`);
-        const data = await res.json();
-        const raw = (data.results || []).filter(r => r.taxon && r.taxon.default_photo && r.count >= minCnt);
-        raw.forEach(r => {
-          const ruName = r.taxon.preferred_common_name || r.taxon.name;
-          const low = (ruName + ' ' + r.taxon.name).toLowerCase();
-          if (!aquariumBan.some(b => low.includes(b)) && !speciesPool.some(s => s.name.toLowerCase() === ruName.toLowerCase())) {
-            const fullImg = r.taxon.default_photo.medium_url || r.taxon.default_photo.square_url;
-            speciesPool.push({ name: ruName, img: r.taxon.default_photo.square_url, fullImg, count: r.count });
-          }
-        });
-      } catch (e) {}
-    }
-
-    await fetchInatFish(25, 2);
-    if (speciesPool.length < 5) await fetchInatFish(120, 5);
-
-    let fishCardsHtml = '';
-    if (speciesPool.length >= 1) {
-      const weekFish = speciesPool[0];
-      const dayPool = speciesPool.length > 1 ? speciesPool.slice(1) : speciesPool;
-      const dayFish = dayPool[now.getDate() % dayPool.length];
-      let others = speciesPool.filter(s => s.name !== weekFish.name && s.name !== dayFish.name)
-        .slice(0, 3).map(s => s.name);
-      if (others.length < 3) {
-        for (const f of ['Щука', 'Речной окунь', 'Плотва', 'Лещ', 'Карась']) {
-          if (others.length >= 3) break;
-          if (f.toLowerCase() !== dayFish.name.toLowerCase() && f.toLowerCase() !== weekFish.name.toLowerCase() && !others.includes(f)) others.push(f);
-        }
-      }
-
-      fishCardsHtml = `
-        <div class="bio-subcard" style="margin-top:10px;" onclick="openPhoto('${dayFish.fullImg}', '${dayFish.name}')">
-          <img class="bio-img" src="${dayFish.img}" alt="${dayFish.name}">
-          <div>
-            <div class="bio-tag-day fish">🎣 РЫБА ДНЯ РЯДОМ</div>
-            <div class="bio-name">${dayFish.name}</div>
-            <div class="bio-desc">Герой сегодняшнего дня в местных водоёмах</div>
-          </div>
-        </div>
-        <div class="bio-subcard" onclick="openPhoto('${weekFish.fullImg}', '${weekFish.name}')">
-          <img class="bio-img" src="${weekFish.img}" alt="${weekFish.name}">
-          <div>
-            <div class="bio-tag-week">🏆 РЫБА НЕДЕЛИ</div>
-            <div class="bio-name">${weekFish.name}</div>
-            <div class="bio-desc">Самый частый улов в водоёмах рядом</div>
-          </div>
-        </div>
-        ${others.length ? `<div class="bio-more">Кого ещё можно поймать: <b>${others.join(', ')}</b></div>` : ''}
-      `;
-    }
-
     box.innerHTML = `
       <div class="advice-item" style="padding-top:0;">
         🎣 <b>Прогноз клёва:</b> <span style="color:${biteColor};font-weight:800;">${biteTitle}</span><br>
         <span style="font-size:13.5px;color:#cbd5e1;">${biteNote}</span>
       </div>
       ${iceHtml}
-      ${fishCardsHtml}
+      
     `;
   }
 
@@ -3433,10 +3384,17 @@
     return '#fb7185';
   }
 
+  let chartDayOffset = 0;
+  let chartWeekOffset = 0;
+  let chartMonth = new Date().getMonth();
+  let chartMonthTempMode = 'avg';
+  let chartMonthYear = new Date().getFullYear();
+
   function switchMetric(m, btn) {
     currentMetric = m;
     document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (currentPeriod === 'month') renderYearButtons();
     updateChartView();
   }
 
@@ -3445,7 +3403,7 @@
     document.querySelectorAll('.p-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const yBar = document.getElementById('yearBar');
-    if (p === 'year') {
+    if (p === 'year' || p === 'month') {
       yBar.classList.add('show');
       renderYearButtons();
     } else {
@@ -3454,17 +3412,113 @@
     updateChartView();
   }
 
+  function shiftChartPeriod(dir) {
+    const now = new Date();
+    const curY = now.getFullYear();
+    const minY = 1940;
+    if (currentPeriod === 'day') {
+      chartDayOffset = Math.min(9, chartDayOffset + dir);
+    } else if (currentPeriod === '3d') {
+      chartDayOffset = Math.min(8, chartDayOffset + dir * 3);
+    } else if (currentPeriod === 'week') {
+      chartWeekOffset = Math.min(1, chartWeekOffset + dir);
+    } else if (currentPeriod === 'month') {
+      let m = chartMonth + dir;
+      let y = chartMonthYear;
+      if (m < 0) { m = 11; y--; }
+      else if (m > 11) { m = 0; y++; }
+      if (y >= minY && (y < curY || (y === curY && m <= now.getMonth()))) {
+        chartMonth = m;
+        chartMonthYear = y;
+        renderYearButtons();
+      }
+    } else if (currentPeriod === 'year') {
+      const nextY = selectedYear + dir;
+      if (nextY >= minY && nextY <= curY) {
+        selectedYear = nextY;
+        renderYearButtons();
+      }
+    }
+    updateChartView();
+  }
+
+  function applySelectedArchiveYear(y) {
+    const yr = Number(y);
+    if (!Number.isFinite(yr)) return;
+    if (currentPeriod === 'month') {
+      chartMonthYear = yr;
+      const now = new Date();
+      if (yr === now.getFullYear() && chartMonth > now.getMonth()) {
+        chartMonth = now.getMonth();
+      }
+    } else {
+      selectedYear = yr;
+    }
+    renderYearButtons();
+    updateChartView();
+  }
+
   function renderYearButtons() {
     const curY = new Date().getFullYear();
     const box = document.getElementById('yearBtns');
+    if (!box) return;
     box.innerHTML = '';
-    [curY - 2, curY - 1, curY].forEach(y => {
+    const activeYear = currentPeriod === 'month' ? chartMonthYear : selectedYear;
+
+    [curY, curY - 1, curY - 2, curY - 3].forEach(y => {
       const b = document.createElement('button');
-      b.className = 'y-btn' + (y === selectedYear ? ' active' : '');
+      b.type = 'button';
+      b.className = 'y-btn' + (y === activeYear ? ' active' : '');
       b.textContent = y;
-      b.onclick = () => { selectedYear = y; renderYearButtons(); updateChartView(); };
+      b.onclick = () => applySelectedArchiveYear(y);
       box.appendChild(b);
     });
+
+    const sel = document.createElement('select');
+    sel.style.cssText = 'background:#1e293b;border:1px solid #334155;color:#f1f5f9;border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:700;cursor:pointer;';
+    sel.title = 'Выбрать любой год с 1940';
+    for (let y = curY; y >= 1940; y--) {
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = y + ' г.';
+      if (y === activeYear) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    sel.onchange = function() { applySelectedArchiveYear(this.value); };
+    box.appendChild(sel);
+
+    if (currentPeriod === 'month' && currentMetric === 'temp') {
+      const modeWrap = document.createElement('div');
+      modeWrap.style.cssText = 'display:inline-flex;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:2px;margin-left:auto;';
+      [
+        { id: 'avg', label: 'Средняя' },
+        { id: 'minmax', label: 'День / Ночь' }
+      ].forEach(opt => {
+        const mb = document.createElement('button');
+        mb.type = 'button';
+        const isAct = chartMonthTempMode === opt.id;
+        mb.style.cssText = 'border:none;border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;' +
+          (isAct ? 'background:#334155;color:#f8fafc;' : 'background:transparent;color:#94a3b8;');
+        mb.textContent = opt.label;
+        mb.onclick = () => {
+          chartMonthTempMode = opt.id;
+          renderYearButtons();
+          updateChartView();
+        };
+        modeWrap.appendChild(mb);
+      });
+      box.appendChild(modeWrap);
+    }
+  }
+
+  async function fetchHourlyArchiveRange(startStr, endStr) {
+    const key = 'hr_' + startStr + '_' + endStr;
+    if (archiveCache[key]) return archiveCache[key];
+    const url = URL_ARCHIVE + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&start_date=' + startStr + '&end_date=' + endStr + '&hourly=temperature_2m,surface_pressure,shortwave_radiation&timezone=auto';
+    const res = await fetch(url);
+    const data = await res.json();
+    archiveCache[key] = data;
+    return data;
   }
 
   async function updateChartView() {
@@ -3476,25 +3530,62 @@
     const nowHourStr = todayStr + 'T' + String(nowHour).padStart(2, '0') + ':00';
     const shortDays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
     const shortMonths = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+    const fullMonthsNom = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const monthsGen = ['янв.', 'фев.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сен.', 'окт.', 'ноя.', 'дек.'];
 
+    const navLbl = document.getElementById('calNavLabel');
     let labels = [], values = [], accList = [], forecastIdx = -1;
 
     if (currentPeriod === 'day' || currentPeriod === '3d' || currentPeriod === 'week') {
-      let startStr = todayStr, endStr = todayStr;
-      if (currentPeriod === '3d') {
-        const d1 = new Date(now); d1.setDate(now.getDate() - 1);
-        const d2 = new Date(now); d2.setDate(now.getDate() + 1);
-        startStr = fmtDate(d1); endStr = fmtDate(d2);
-      } else if (currentPeriod === 'week') {
+      let startDt = new Date(now);
+      let endDt = new Date(now);
+
+      if (currentPeriod === 'day') {
+        startDt.setDate(now.getDate() + chartDayOffset);
+        endDt = new Date(startDt);
+        const dayTitle = chartDayOffset === 0 ? 'Сегодня, ' : (chartDayOffset === -1 ? 'Вчера, ' : (chartDayOffset === 1 ? 'Завтра, ' : (shortDays[startDt.getDay()] + ', ')));
+        const lblTxt = dayTitle + startDt.getDate() + ' ' + monthsGen[startDt.getMonth()] + ' ' + startDt.getFullYear();
+        if (navLbl) navLbl.textContent = lblTxt;
+        document.getElementById('chartTag').textContent = lblTxt;
+      } else if (currentPeriod === '3d') {
+        startDt.setDate(now.getDate() - 1 + chartDayOffset);
+        endDt.setDate(now.getDate() + 1 + chartDayOffset);
+        const lblTxt = startDt.getDate() + ' ' + monthsGen[startDt.getMonth()] + ' – ' + endDt.getDate() + ' ' + monthsGen[endDt.getMonth()] + ' ' + endDt.getFullYear();
+        if (navLbl) navLbl.textContent = lblTxt;
+        document.getElementById('chartTag').textContent = lblTxt;
+      } else {
         const dayOfWeek = (now.getDay() + 6) % 7;
-        const mon = new Date(now); mon.setDate(now.getDate() - dayOfWeek);
-        const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-        startStr = fmtDate(mon); endStr = fmtDate(sun);
+        startDt.setDate(now.getDate() - dayOfWeek + chartWeekOffset * 7);
+        endDt = new Date(startDt);
+        endDt.setDate(startDt.getDate() + 6);
+        const lblTxt = 'Пн ' + startDt.getDate() + ' ' + monthsGen[startDt.getMonth()] + ' – Вс ' + endDt.getDate() + ' ' + monthsGen[endDt.getMonth()] + ' ' + endDt.getFullYear();
+        if (navLbl) navLbl.textContent = lblTxt;
+        document.getElementById('chartTag').textContent = 'Календарная неделя';
       }
 
+      const startStr = fmtDate(startDt);
+      const endStr = fmtDate(endDt);
       const hr = weatherCache.hourly;
-      for (let i = 0; i < hr.time.length; i++) {
-        const tStr = hr.time[i];
+      const cacheStart = hr.time[0].slice(0, 10);
+
+      let sourceHr = hr;
+      if (startStr < cacheStart) {
+        try {
+          const archEnd = endStr < cacheStart ? endStr : fmtDate(new Date(new Date(cacheStart + 'T12:00:00').getTime() - 86400000));
+          const archHr = await fetchHourlyArchiveRange(startStr, archEnd);
+          if (archHr && archHr.hourly) {
+            sourceHr = {
+              time: archHr.hourly.time.concat(hr.time),
+              temperature_2m: archHr.hourly.temperature_2m.concat(hr.temperature_2m),
+              surface_pressure: archHr.hourly.surface_pressure.concat(hr.surface_pressure),
+              shortwave_radiation: archHr.hourly.shortwave_radiation.concat(hr.shortwave_radiation)
+            };
+          }
+        } catch (e) {}
+      }
+
+      for (let i = 0; i < sourceHr.time.length; i++) {
+        const tStr = sourceHr.time[i];
         const dPart = tStr.slice(0, 10);
         if (dPart >= startStr && dPart <= endStr) {
           if (tStr === nowHourStr) forecastIdx = labels.length;
@@ -3507,9 +3598,9 @@
           } else {
             labels.push(`${tStr.slice(8, 10)}.${tStr.slice(5, 7)} ${tStr.slice(11, 16)}`);
           }
-          if (currentMetric === 'temp') values.push(hr.temperature_2m[i]);
-          else if (currentMetric === 'press') values.push(Math.round(hr.surface_pressure[i] * 0.750062));
-          else values.push(hr.shortwave_radiation[i]);
+          if (currentMetric === 'temp') values.push(sourceHr.temperature_2m[i]);
+          else if (currentMetric === 'press') values.push(Math.round(sourceHr.surface_pressure[i] * 0.750062));
+          else values.push(sourceHr.shortwave_radiation[i]);
 
           accList.push(ensembleHourlyMap[tStr] || 82);
         }
@@ -3519,21 +3610,20 @@
         values.push(values[values.length - 1]);
         accList.push(accList[accList.length - 1]);
       }
-      document.getElementById('chartTag').textContent = currentPeriod === 'day'
-        ? 'Сегодня (0:00-24:00)'
-        : (currentPeriod === '3d' ? 'Вчера • Сегодня • Завтра' : 'Календарная неделя (Пн–Вс)');
     } else {
       let startStr = '', endStr = '';
-      const curYear = now.getFullYear();
       if (currentPeriod === 'month') {
-        const firstDay = new Date(curYear, now.getMonth(), 1);
-        const lastDay = new Date(curYear, now.getMonth() + 1, 0);
-        startStr = fmtDate(firstDay); endStr = fmtDate(lastDay);
-        const mTitle = firstDay.toLocaleString('ru', { month: 'long' });
-        document.getElementById('chartTag').textContent = mTitle.charAt(0).toUpperCase() + mTitle.slice(1);
+        const firstDay = new Date(chartMonthYear, chartMonth, 1);
+        const lastDay = new Date(chartMonthYear, chartMonth + 1, 0);
+        startStr = fmtDate(firstDay);
+        endStr = fmtDate(lastDay);
+        const mTitle = fullMonthsNom[chartMonth] + ' ' + chartMonthYear;
+        if (navLbl) navLbl.textContent = mTitle;
+        document.getElementById('chartTag').textContent = mTitle;
       } else {
         startStr = `${selectedYear}-01-01`;
         endStr = `${selectedYear}-12-31`;
+        if (navLbl) navLbl.textContent = `${selectedYear} год`;
         document.getElementById('chartTag').textContent = `${selectedYear} год`;
       }
 
@@ -3542,6 +3632,8 @@
       const archEnd = endStr < yestStr ? endStr : yestStr;
 
       const mapVal = new Map();
+      const mapMin = new Map();
+      const mapMax = new Map();
       if (startStr <= archEnd) {
         try {
           const arch = await fetchArchiveRange(startStr, archEnd);
@@ -3549,8 +3641,11 @@
             for (let i = 0; i < arch.daily.time.length; i++) {
               const dt = arch.daily.time[i];
               let v = null;
-              if (currentMetric === 'temp') v = arch.daily.temperature_2m_mean[i];
-              else if (currentMetric === 'press') v = arch.daily.surface_pressure_mean[i] ? Math.round(arch.daily.surface_pressure_mean[i] * 0.750062) : null;
+              if (currentMetric === 'temp') {
+                v = arch.daily.temperature_2m_mean[i];
+                if (arch.daily.temperature_2m_min && arch.daily.temperature_2m_min[i] !== null) mapMin.set(dt, arch.daily.temperature_2m_min[i]);
+                if (arch.daily.temperature_2m_max && arch.daily.temperature_2m_max[i] !== null) mapMax.set(dt, arch.daily.temperature_2m_max[i]);
+              } else if (currentMetric === 'press') v = arch.daily.surface_pressure_mean[i] ? Math.round(arch.daily.surface_pressure_mean[i] * 0.750062) : null;
               else {
                 const radMj = arch.daily.shortwave_radiation_sum[i];
                 const daySec = (arch.daily.daylight_duration && arch.daily.daylight_duration[i]) || 43200;
@@ -3568,8 +3663,11 @@
         const dt = dy.time[i];
         if (dt >= startStr && dt <= endStr) {
           let v = null;
-          if (currentMetric === 'temp') v = +((dy.temperature_2m_max[i] + dy.temperature_2m_min[i]) / 2).toFixed(1);
-          else if (currentMetric === 'press') {
+          if (currentMetric === 'temp') {
+            v = +((dy.temperature_2m_max[i] + dy.temperature_2m_min[i]) / 2).toFixed(1);
+            mapMin.set(dt, dy.temperature_2m_min[i]);
+            mapMax.set(dt, dy.temperature_2m_max[i]);
+          } else if (currentMetric === 'press') {
             const pSlice = weatherCache.hourly.surface_pressure.slice(i * 24, (i + 1) * 24);
             v = Math.round((pSlice.reduce((a, b) => a + b, 0) / pSlice.length) * 0.750062);
           } else {
@@ -3582,7 +3680,8 @@
         }
       }
 
-      const sortedDates = Array.from(mapVal.keys()).sort();
+      const sortedDates = Array.from(mapVal.keys()).sort(); var chartRawDates = sortedDates;
+      var extMinList = [], extMaxList = [];
       sortedDates.forEach((dt, idx) => {
         if (dt === todayStr) forecastIdx = idx;
         if (currentPeriod === 'year') {
@@ -3592,21 +3691,68 @@
           labels.push(dt.slice(8, 10) + '.' + dt.slice(5, 7));
         }
         values.push(mapVal.get(dt));
+        extMinList.push(mapMin.has(dt) ? mapMin.get(dt) : mapVal.get(dt));
+        extMaxList.push(mapMax.has(dt) ? mapMax.get(dt) : mapVal.get(dt));
         accList.push(ensembleDailyMap[dt] || 75);
       });
     }
 
-    drawChart(labels, values, forecastIdx, accList);
+    drawChart(labels, values, forecastIdx, accList, typeof extMinList !== 'undefined' ? extMinList : null, typeof extMaxList !== 'undefined' ? extMaxList : null, typeof chartRawDates !== 'undefined' ? chartRawDates : null);
   }
 
-  function drawChart(labels, values, forecastIdx, accList) {
+  async function resolveExactPeakHour(isoDate, isMin, metric, baseLabel, targetElId) {
+    const el = document.getElementById(targetElId);
+    if (!el || !isoDate) return;
+    try {
+      let hr = null;
+      if (weatherCache && weatherCache.hourly && Array.isArray(weatherCache.hourly.time) && weatherCache.hourly.time.some(t => String(t).startsWith(isoDate))) {
+        hr = weatherCache.hourly;
+      } else {
+        const hrData = await fetchHourlyArchiveRange(isoDate, isoDate);
+        hr = hrData && hrData.hourly;
+      }
+      if (!hr || !Array.isArray(hr.time)) return;
+      let bestVal = isMin ? Infinity : -Infinity;
+      let bestTime = '';
+      for (let i = 0; i < hr.time.length; i++) {
+        if (!String(hr.time[i]).startsWith(isoDate)) continue;
+        let v = null;
+        if (metric === 'temp') v = hr.temperature_2m[i];
+        else if (metric === 'press') v = hr.surface_pressure[i] ? Math.round(hr.surface_pressure[i] * 0.750062) : null;
+        else v = hr.shortwave_radiation[i];
+        if (v !== null && !isNaN(v)) {
+          if ((isMin && v < bestVal) || (!isMin && v > bestVal)) {
+            bestVal = v;
+            bestTime = String(hr.time[i]).slice(11, 16);
+          }
+        }
+      }
+      if (bestTime && el.textContent.startsWith(baseLabel)) {
+        el.textContent = baseLabel + ' в ' + bestTime;
+      }
+    } catch (_) {}
+  }
+
+  function formatPeakWhenLabel(rawLbl, period) {
+    if (!rawLbl) return '';
+    if (period === 'day') return 'в ' + rawLbl;
+    if ((period === '3d' || period === 'week') && rawLbl.includes(' ')) {
+      const parts = rawLbl.split(' ');
+      return parts.slice(0, -1).join(' ') + ' в ' + parts[parts.length - 1];
+    }
+    return rawLbl;
+  }
+
+  function drawChart(labels, values, forecastIdx, accList, extMinList, extMaxList, rawDatesList) {
     const limitIdx = forecastIdx >= 0 ? forecastIdx : values.length - 1;
-    let minV = Infinity, maxV = -Infinity, minLbl = '', maxLbl = '', sumV = 0, cntV = 0;
+    let minV = Infinity, maxV = -Infinity, minLbl = '', maxLbl = '', minIso = '', maxIso = '', sumV = 0, cntV = 0;
     for (let i = 0; i <= limitIdx; i++) {
       const v = values[i];
+      const vMin = (Array.isArray(extMinList) && extMinList[i] !== null && extMinList[i] !== undefined) ? extMinList[i] : v;
+      const vMax = (Array.isArray(extMaxList) && extMaxList[i] !== null && extMaxList[i] !== undefined) ? extMaxList[i] : v;
       if (v !== null && !isNaN(v)) {
-        if (v < minV) { minV = v; minLbl = labels[i] || ''; }
-        if (v > maxV) { maxV = v; maxLbl = labels[i] || ''; }
+        if (vMin < minV) { minV = vMin; minLbl = labels[i] || ''; minIso = (Array.isArray(rawDatesList) && rawDatesList[i]) || ''; }
+        if (vMax > maxV) { maxV = vMax; maxLbl = labels[i] || ''; maxIso = (Array.isArray(rawDatesList) && rawDatesList[i]) || ''; }
         sumV += v; cntV++;
       }
     }
@@ -3617,26 +3763,58 @@
       document.getElementById('stMin').textContent = fmt(minV);
       document.getElementById('stAvg').textContent = fmt(avgV);
       document.getElementById('stMax').textContent = fmt(maxV);
-      document.getElementById('stMinWhen').textContent = minLbl ? (currentPeriod === 'day' ? `в ${minLbl}` : minLbl) : '';
-      document.getElementById('stMaxWhen').textContent = maxLbl ? (currentPeriod === 'day' ? `в ${maxLbl}` : maxLbl) : '';
+      const minFmt = formatPeakWhenLabel(minLbl, currentPeriod);
+      const maxFmt = formatPeakWhenLabel(maxLbl, currentPeriod);
+      document.getElementById('stMinWhen').textContent = minFmt;
+      document.getElementById('stMaxWhen').textContent = maxFmt;
+      if ((currentPeriod === 'month' || currentPeriod === 'year') && minIso) {
+        resolveExactPeakHour(minIso, true, currentMetric, minFmt, 'stMinWhen');
+      }
+      if ((currentPeriod === 'month' || currentPeriod === 'year') && maxIso) {
+        resolveExactPeakHour(maxIso, false, currentMetric, maxFmt, 'stMaxWhen');
+      }
       const avgWhenEl = document.getElementById('stAvgWhen');
       if (avgWhenEl) {
-        avgWhenEl.textContent = (currentPeriod === 'year' && selectedYear < new Date().getFullYear()) ? ('за ' + selectedYear + ' год') : 'до этого часа';
+        const isPastPeriod = forecastIdx < 0 && (
+          (currentPeriod === 'year' && selectedYear < new Date().getFullYear()) ||
+          (currentPeriod === 'month' && (chartMonthYear < new Date().getFullYear() || chartMonth < new Date().getMonth())) ||
+          (currentPeriod === 'day' && chartDayOffset < 0) ||
+          (currentPeriod === 'week' && chartWeekOffset < 0)
+        );
+        avgWhenEl.textContent = isPastPeriod ? 'за период' : 'до этого часа';
       }
     }
 
     if (typeof Chart === 'undefined') return;
 
+    const getProbColor = (idx) => {
+      const acc = (Array.isArray(accList) && accList[idx] !== undefined) ? accList[idx] : 80;
+      if (typeof accToColor === 'function') return accToColor(acc);
+      return acc >= 80 ? '#34d399' : (acc >= 60 ? '#facc15' : '#fb7185');
+    };
+
+    const getTempZeroSplitGradient = (chart) => {
+      const { ctx, chartArea, scales } = chart;
+      if (!chartArea || !scales || !scales.y) return '#38bdf8';
+      const zeroY = scales.y.getPixelForValue(0);
+      const top = chartArea.top;
+      const bottom = chartArea.bottom;
+      if (bottom <= top) return '#38bdf8';
+      if (zeroY <= top) return '#38bdf8';
+      if (zeroY >= bottom) return '#fb7185';
+      const stop = Math.max(0, Math.min(1, (zeroY - top) / (bottom - top)));
+      const grad = ctx.createLinearGradient(0, top, 0, bottom);
+      grad.addColorStop(0, '#fb7185');
+      grad.addColorStop(stop, '#fb7185');
+      grad.addColorStop(stop, '#38bdf8');
+      grad.addColorStop(1, '#38bdf8');
+      return grad;
+    };
+
     const isCold = weatherCache && weatherCache.current && weatherCache.current.temperature_2m < 0;
     const tempColor = isCold ? '#38bdf8' : '#fb7185';
     const baseColor = currentMetric === 'temp' ? tempColor : (currentMetric === 'press' ? '#a78bfa' : '#facc15');
-
-    let avgAcc = 82;
-    if (forecastIdx >= 0 && accList.length > forecastIdx) {
-      const fSlice = accList.slice(forecastIdx);
-      avgAcc = Math.round(fSlice.reduce((a, b) => a + b, 0) / fSlice.length);
-    }
-    const headerForecastColor = accToColor(avgAcc);
+    const headerForecastColor = forecastIdx >= 0 ? getProbColor(forecastIdx) : '#34d399';
 
     const elev = (weatherCache && weatherCache.elevation) || 150;
     const localNormP = Math.round(760 - elev / 10.5);
@@ -3652,7 +3830,79 @@
       const allV = values.filter(v => v !== null && !isNaN(v));
       yMin = Math.min(localNormP - 18, ...(allV.length ? allV : [localNormP]));
       yMax = Math.max(localNormP + 18, ...(allV.length ? allV : [localNormP]));
+    } else if (currentMetric === 'temp') {
+      normZone = { min: 0, max: 0, label: '0°C', isPressure: false };
+      var ySugMin = 0;
+      var ySugMax = 0;
     }
+
+    const fillConfig = currentMetric === 'temp'
+      ? { target: 'origin', above: 'rgba(251, 113, 133, 0.24)', below: 'rgba(56, 189, 248, 0.24)' }
+      : true;
+
+    const isMonthDualTemp = (
+      currentMetric === 'temp' &&
+      currentPeriod === 'month' &&
+      chartMonthTempMode === 'minmax' &&
+      Array.isArray(extMaxList) && extMaxList.length === values.length &&
+      Array.isArray(extMinList) && extMinList.length === values.length
+    );
+
+    const datasetsConfig = isMonthDualTemp
+      ? [
+          {
+            label: 'Днём (макс.)',
+            data: extMaxList,
+            borderColor: '#fb7185',
+            backgroundColor: 'rgba(251, 113, 133, 0.14)',
+            borderWidth: 2.3,
+            pointRadius: 0,
+            fill: '+1',
+            tension: 0.3,
+            segment: {
+              borderDash: sCtx => (forecastIdx >= 0 && sCtx.p0DataIndex >= forecastIdx) ? [5, 5] : undefined,
+              borderColor: sCtx => (forecastIdx >= 0 && sCtx.p0DataIndex >= forecastIdx) ? getProbColor(sCtx.p0DataIndex) : '#fb7185'
+            }
+          },
+          {
+            label: 'Ночью (мин.)',
+            data: extMinList,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.14)',
+            borderWidth: 2.3,
+            pointRadius: 0,
+            fill: false,
+            tension: 0.3,
+            segment: {
+              borderDash: sCtx => (forecastIdx >= 0 && sCtx.p0DataIndex >= forecastIdx) ? [5, 5] : undefined,
+              borderColor: sCtx => (forecastIdx >= 0 && sCtx.p0DataIndex >= forecastIdx) ? getProbColor(sCtx.p0DataIndex) : '#38bdf8'
+            }
+          }
+        ]
+      : [{
+          data: values,
+          borderColor: baseColor,
+          backgroundColor: baseColor + '22',
+          borderWidth: 2.5,
+          pointRadius: 0,
+          fill: fillConfig,
+          tension: 0.3,
+          segment: {
+            borderDash: sCtx => (forecastIdx >= 0 && sCtx.p0DataIndex >= forecastIdx) ? [5, 5] : undefined,
+            borderColor: sCtx => {
+              if (forecastIdx >= 0 && sCtx.p0DataIndex >= forecastIdx) {
+                return getProbColor(sCtx.p0DataIndex);
+              }
+              if (currentMetric === 'temp') {
+                return getTempZeroSplitGradient(sCtx.chart);
+              }
+              if (currentMetric === 'press') {
+                return '#a78bfa';
+              }
+              return '#facc15';
+            }
+          }
+        }];
 
     if (chartInstance) chartInstance.destroy();
     const ctx = document.getElementById('mainCanvas').getContext('2d');
@@ -3662,31 +3912,7 @@
       plugins: [chartZonesAndLinePlugin],
       data: {
         labels,
-        datasets: [{
-          data: values,
-          borderColor: baseColor,
-          backgroundColor: baseColor + '22',
-          borderWidth: 2.5,
-          pointRadius: 0,
-          fill: true,
-          tension: 0.3,
-          segment: {
-            borderDash: sCtx => (forecastIdx >= 0 && sCtx.p0DataIndex >= forecastIdx) ? [5, 5] : undefined,
-            borderColor: sCtx => {
-              const idx = sCtx.p0DataIndex;
-              if (forecastIdx >= 0 && idx >= forecastIdx) {
-                return accToColor(accList[idx] || 75);
-              }
-              if (currentMetric === 'press') {
-                const v = sCtx.p0.parsed.y;
-                if (v > localNormP + 4) return '#fb923c';
-                if (v < localNormP - 4) return '#38bdf8';
-                return '#34d399';
-              }
-              return baseColor;
-            }
-          }
-        }]
+        datasets: datasetsConfig
       },
       options: {
         responsive: true,
@@ -3730,6 +3956,8 @@
           y: {
             min: yMin,
             max: yMax,
+            suggestedMin: typeof ySugMin !== 'undefined' ? ySugMin : undefined,
+            suggestedMax: typeof ySugMax !== 'undefined' ? ySugMax : undefined,
             ticks: {
               color: '#94a3b8',
               font: { size: 11 },
@@ -3738,7 +3966,14 @@
                 return val;
               }
             },
-            grid: { color: 'rgba(148,163,184,0.09)' }
+            grid: {
+              color: function(ctxGrid) {
+                if (currentMetric === 'temp' && ctxGrid.tick && ctxGrid.tick.value === 0) {
+                  return 'rgba(226, 232, 240, 0.45)';
+                }
+                return 'rgba(148,163,184,0.09)';
+              }
+            }
           }
         }
       }
@@ -4077,13 +4312,23 @@ function renderForecast(d) {
 
   let wikiReturnToBirdsList = false;
 
-  function closeWikiModalSmart() {
+  function closeWikiModalSmart(forceCloseAll) {
     if (typeof stopBirdAudio === 'function') stopBirdAudio();
-    if (wikiReturnToBirdsList) {
-      wikiReturnToBirdsList = false;
-      openAllBirdsModal();
-      return;
+    if (!forceCloseAll) {
+      if (wikiReturnTarget === 'fish') {
+        wikiReturnTarget = '';
+        openAllFishModal();
+        return;
+      }
+      if (wikiReturnTarget === 'birds' || wikiReturnToBirdsList) {
+        wikiReturnTarget = '';
+        wikiReturnToBirdsList = false;
+        openAllBirdsModal();
+        return;
+      }
     }
+    wikiReturnTarget = '';
+    wikiReturnToBirdsList = false;
     const m = document.getElementById('wikiReaderModal');
     if (m) {
       m.classList.remove('open');
@@ -4366,7 +4611,12 @@ function renderForecast(d) {
         const res = await fetch(`${URL_BIRDS}?lat=${latNum}&lng=${lonNum}&radius=${step.rad}&month=${step.months}${step.qg}&iconic_taxa=Aves&captive=false&locale=ru&per_page=80`);
         if (!res.ok) continue;
         const data = await res.json();
-        const found = (data.results || []).filter(r => r.taxon && r.taxon.default_photo);
+        const aquariumBan = ['пунтиус', 'барбус', 'гуппи', 'меченосец', 'неон', 'скалярия', 'золотая рыбка', 'puntigrus', 'poecilia', 'danio'];
+        const found = (data.results || []).filter(r => {
+          if (!r.taxon || !r.taxon.default_photo) return false;
+          const low = ((r.taxon.preferred_common_name || '') + ' ' + (r.taxon.name || '')).toLowerCase();
+          return !aquariumBan.some(b => low.includes(b));
+        });
         found.forEach(item => {
           if (!valid.some(v => v.taxon.id === item.taxon.id)) valid.push(item);
         });
@@ -4394,6 +4644,489 @@ function renderForecast(d) {
       }
       box.innerHTML = 'Не удалось загрузить список птиц. <button type="button" onclick="loadBirds()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 Повторить</button>';
     }
+  }
+
+  let currentFishPool = [];
+  let currentFishOffset = 0;
+  let dailyFishItem = null;
+  let neighborFishList = [];
+  let rareFishList = [];
+  let rareFishOffset = 0;
+  let wikiReturnTarget = ''; // '' | 'birds' | 'fish'
+
+  const FISH_TACTICS_DB = [
+    {
+      keys: ['окунь', 'perca fluviatilis'],
+      summer: '• Снасти: ультралайт-спиннинг (микроджиг, вращающиеся блёсны №1–3, мелкие воблеры 40–65 мм) или лёгкая поплавочная удочка у травы и коряг.\n• Наживки: навозный червь, опарыш, малёк-верховка, съедобный силикон (твистеры, виброхвосты 3–5 см).\n• Тактика: ищите стаи на бровках, у свай мостиков и границ кувшинок; лучший клёв на утренней зорьке и за 2 часа до заката.',
+      winter: '• Снасти: зимняя удочка с чувствительным кивком и мормышкой (вольфрамовая «дробинка», «уралка», «чёртик») или отвесное блеснение/балансир 3–5 см.\n• Наживка: крупный мотыль, репейник, глаз окуня на блесну.\n• Тактика: активный поиск по лункам на глубинах 1,5–4 м; при затишье помогает лёгкое постукивание мормышкой по дну.'
+    },
+    {
+      keys: ['щука', 'esox lucius'],
+      summer: '• Снасти: спиннинг тестом 7–28 г с обязательным стальным, титановым или толстым флюорокарбоновым поводком (0,45–0,6 мм); на заросших мелководьях — кружки или живцовая поплавочка.\n• Приманки: колеблющиеся блёсны, воблеры-минноу 90–130 мм (твичинг), силикон 8–12 см, живец (плотва, карасик, пескарь).\n• Тактика: облавливайте окна в водной растительности, свалы в ямы и выходы из заливов; в пасмурную погоду берёт в течение всего дня.',
+      winter: '• Снасти: зимние жерлицы с флажками (леска 0,35–0,4 мм, поводок, тройник №6–8) или крупный виб/балансир 6–8 см.\n• Живец: бойкая плотва, окунёк или карась 7–10 см (цеплять аккуратно за спинку под плавник).\n• Тактика: расставляйте жерлицы вдоль границы камыша и на перепадах глубин; по первому и последнему льду клёв самый активный.'
+    },
+    {
+      keys: ['плотва', 'rutilus rutilus'],
+      summer: '• Снасти: маховая или болонская поплавочная удочка (леска 0,10–0,14 мм, крючок №14–16) либо лёгкий пикер.\n• Наживки и прикормка: мотыль, опарыш, перловка, распаренная пшеница, тесто; мелкофракционная прикормка с панировочными сухарями и кориандром.\n• Тактика: держится на глубине 1,5–3 м со слабым течением или у кромки травы; любит частый докорм небольшими шариками.',
+      winter: '• Снасти: тонкая зимняя снасть (леска 0,08–0,10 мм) с мелкой вольфрамовой мормышкой или поплавочная зимняя удочка с крючком.\n• Наживка: 1–2 личинки мотыля, репейная моль, «бутерброд» мотыль + опарыш.\n• Тактика: закормите 3–4 лунки на поливах 2,5–5 м мелким мотылём с сухарями и облавливайте по кругу с плавной игрой.'
+    },
+    {
+      keys: ['лещ', 'подлещик', 'abramis brama'],
+      summer: '• Снасти: фидер с кормушкой 40–80 г и поводком 50–80 см (леска 0,12–0,16 мм) или классическая донка.\n• Наживки и прикормка: пучок навозных червей, опарыш, мотыль, горох; тяжёлая сладковато-пряная прикормка (горох, пшено, корица, кормовой мотыль).\n• Тактика: ищите русловые бровки и глубокие ямы (4–8 м); крупный лещ часто выходит кормиться на рассвете и в ночные часы.',
+      winter: '• Снасти: зимняя поплавочная удочка с коромыслом или отводным поводком (леска 0,10–0,12 мм) в палатке на закормленных лунках.\n• Наживка: пучок крупного мотыля (4–6 шт.) или мотыль с белым опарышем.\n• Тактика: обязателен стартовый закорм кормушкой-самосвалом прямо на дно на русловом свале (6–10 м) и полная тишина на льду.'
+    },
+    {
+      keys: ['карась', 'carassius'],
+      summer: '• Снасти: чувствительная поплавочная удочка (поплавок 1–2 г, крючок №12–14) или лёгкий фидер/«убийца карася».\n• Наживки: навозный червь, опарыш, манная болтушка, хлебный мякиш с чесноком или нерафинированным подсолнечным маслом.\n• Тактика: в тёплую погоду держится в окнах камыша и рогоза на глубине 0,8–2 м; любит утреннюю зарю и тихие тёплые вечера.',
+      winter: '• Снасти: тонкая зимняя поплавочная или кивковая удочка (леска 0,08–0,10 мм) на водоёмах, где карась не впадает в спячку.\n• Наживка: 1–2 мелких мотыля на миниатюрной мормышке.\n• Тактика: ловля идёт в оттепели на глубинах 1,5–3 м с минимальным прикормом сухарями.'
+    },
+    {
+      keys: ['судак', 'sander lucioperca'],
+      summer: '• Снасти: джиговый спиннинг быстрого строя (тест 10–35 г, плетёнка #1.0–1.5) или троллинг на глубоководные воблеры.\n• Приманки: виброхвосты и поролоновые рыбки 8–11 см на джиг-головке 12–28 г, узкие прогонистые воблеры-минноу.\n• Тактика: строго привязан к твёрдому дну, коряжнику и русловым бровкам (4–10 м); пики клёва — на закате, ночью на перекатах и на рассвете.',
+      winter: '• Снасти: жёсткий зимний удильник с катушкой (флюорокарбон 0,28–0,35 мм) под вибы (раттлины) 65–85 мм и вертикальные блёсны.\n• Приманки: раттлины, бокоплавы, узкие судаковые блёсны с подсадкой тюльки.\n• Тактика: активное сверление вдоль русловых свалов и коряг с плавным покачиванием приманки в 15–30 см ото дна.'
+    },
+    {
+      keys: ['карп', 'сазан', 'cyprinus carpio'],
+      summer: '• Снасти: карповое удилище или мощный фидер с катушкой с байтраннером (основная леска 0,25–0,32 мм, карповый крючок №4–8).\n• Наживки и прикормка: консервированная кукуруза, бойлы, распаренный горох, картофель, пучок червей; обильный прикорм зерновыми и пеллетсом.\n• Тактика: кормится на границе ила и твёрдого дна, у камыша и коряг; не оставляйте удилище без включённого фрикциона.',
+      winter: '• Сезонная особенность: зимой карп и сазан в средней полосе впадают в малоподвижное состояние на зимовальных ямах и практически не ловятся со льда (кроме тёплых водоёмов-охладителей).'
+    },
+    {
+      keys: ['сом', 'silurus glanis'],
+      summer: '• Снасти: мощная донка с берега, ловля с лодки на квок или тяжёлый джиг в глубоких ямах (плетёнка от 0,30 мм).\n• Наживки: пучок выползков, медведка, раковая шейка, кусок рыбы, крупный живец.\n• Тактика: ночной хищник — выходит из русловых ям на отмели и перекаты с наступлением темноты в тёплые летние ночи.',
+      winter: '• Сезонная особенность: зимой сом залегает в глубокие зимовальные ямы и не питается до весеннего прогрева воды выше +8…+10°C.'
+    },
+    {
+      keys: ['налим', 'lota lota'],
+      summer: '• Сезонная особенность: летом при температуре воды выше +15°C налим впадает в летнюю спячку под корягами и камнями и не клюёт.',
+      winter: '• Снасти: ночные донки-поставушки с берега (по открытой воде поздней осенью) или зимние поставушки и джиг-стукалка со льда (декабрь — февраль).\n• Наживки: ерш, пескарь, кусок свежей рыбы (резка), пучок червей.\n• Тактика: чем хуже погода (мокрый снег, ветер, морозная ночь), тем активнее ночной выход налима на каменистых отмелях.'
+    },
+    {
+      keys: ['уклейка', 'alburnus alburnus'],
+      summer: '• Снасти: сверхлёгкая маховая удочка 3–4 м с тонкой оснасткой (леска 0,08–0,10 мм, крючок №16–18, спуск 20–60 см).\n• Наживки и прикормка: один опарыш, мотыль, тесто; пылящая прикормка, создающая облако мути в верхнем слое воды.\n• Тактика: держится стаями у самой поверхности, отлично ловится весь световой день.',
+      winter: '• Снасти: самая деликатная зимняя удочка с микромормышкой на глубине 0,5–1,5 м подо льдом.\n• Наживка: мелкий мотыль или кусочек опарыша с постоянным подбрасыванием щепотки панировочных сухарей в лунку.'
+    },
+    {
+      keys: ['голавль', 'squalius cephalus'],
+      summer: '• Снасти: спиннинг (кренки 30–45 мм, микроколебалки, жуки-тараканы) или ловля впроводку поплавочной удочкой.\n• Наживки: майский жук, кузнечик, вишня, консервированная кукуруза, куриная печень.\n• Тактика: держится на быстрых перекатах, под нависшими над водой кустами и ветвями деревьев.',
+      winter: '• Снасти: зимой малоактивен, изредка попадается на глубинных участках с течением на мотыля или мелкую мормышку.'
+    },
+    {
+      keys: ['линь', 'tinca tinca'],
+      summer: '• Снасти: прочная поплавочная удочка (леска 0,18–0,22 мм, крючок №8–10) для ловли в густой траве.\n• Наживки: навозный червь, выползок, опарыш, творожное тесто; прикормка с добавлением творога и рубленого червя.\n• Тактика: выдаёт себя цепочками мелких пузырьков со дна в окнах кувшинок; лучший клёв на рассвете в тихую погоду.',
+      winter: '• Сезонная особенность: зимой линь зарывается в ил и впадает в спячку до конца апреля — мая.'
+    }
+  ];
+
+  const RED_BOOK_FISH_KEYS = [
+    'стерлядь', 'осётр', 'осетр', 'белуга', 'севрюга', 'шип', 'калуга',
+    'таймень', 'нельма', 'белорыбица', 'кумжа', 'форель', 'хариус', 'муксун', 'чир',
+    'подкаменщик', 'быстрянка', 'вырезуб', 'шемая', 'рыбец', 'усач', 'подуст', 'синец',
+    'acipenser', 'huso', 'hucho', 'stenodus', 'salmo trutta', 'thymallus', 'cottus gobio', 'alburnoides', 'rutilus frisii', 'chalcalburnus', 'vimba', 'barbus'
+  ];
+
+  function isRedBookFish(ruName, latName) {
+    const low = ((ruName || '') + ' ' + (latName || '')).toLowerCase();
+    return RED_BOOK_FISH_KEYS.some(k => low.includes(k));
+  }
+
+  let fishCatchMirrorMode = false;
+  let fishCatchObserverInit = false;
+
+  function ensureFishCatchElements() {
+    const box = document.getElementById('fishCatchPhotoBox');
+    if (!box) return null;
+    box.style.display = 'block';
+    if (!document.getElementById('fishCatchStatus')) {
+      box.innerHTML =
+        '<img id="fishCatchPreview" alt="Улов" style="display:none;width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:8px;">' +
+        '<div id="fishCatchStatus" style="font-size:12.5px;color:#94a3b8;margin-bottom:6px;"></div>' +
+        '<div id="fishCatchResults" class="cv-res-list"></div>';
+    }
+    return {
+      box,
+      prev: document.getElementById('fishCatchPreview'),
+      status: document.getElementById('fishCatchStatus'),
+      res: document.getElementById('fishCatchResults')
+    };
+  }
+
+  function startIdentifyCaughtFish(useGallery) {
+    fishCatchMirrorMode = true;
+    const els = ensureFishCatchElements();
+    if (els) {
+      if (els.prev) { els.prev.style.display = 'none'; els.prev.removeAttribute('src'); }
+      if (els.res) els.res.innerHTML = '';
+      if (els.status) els.status.textContent = '📷 Выберите фото улова…';
+    }
+    const inp = document.getElementById(useGallery ? 'aiGalleryInput' : 'aiCameraInput');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  }
+
+  function getBuiltInFishTactics(ruName, latName) {
+    const hay = ((ruName || '') + ' ' + (latName || '')).toLowerCase();
+    const m = (new Date()).getMonth() + 1;
+    const isWinter = (m >= 11 || m <= 3);
+    const hit = FISH_TACTICS_DB.find(item => item.keys.some(k => hay.includes(k)));
+    if (hit) {
+      return {
+        seasonLabel: isWinter ? '❄️ Зимний сезон (со льда / холодная вода)' : '☀️ Открытая вода (весна — осень)',
+        text: isWinter ? hit.winter : hit.summer
+      };
+    }
+    return {
+      seasonLabel: isWinter ? '❄️ Зимний сезон' : '☀️ Открытая вода',
+      text: isWinter
+        ? '• Снасти: чувствительная зимняя удочка с вольфрамовой мормышкой (леска 0,09–0,12 мм) или поплавочная снасть на прикормленной лунке.\n• Наживки: мотыль, опарыш, «бутерброд» мотыль + опарыш.\n• Тактика: ищите перепады глубин и границы водной растительности; в глухозимье используйте минимальный прикорм.'
+        : '• Снасти: поплавочная удочка для прибрежной зоны или фидер/донка для русловых бровок (леска 0,14–0,18 мм).\n• Наживки: навозный червь, опарыш, мотыль, перловка или кукуруза.\n• Тактика: лучший клёв на утренней и вечерней зорьке при ровном атмосферном давлении.'
+    };
+  }
+
+  function openFishHowToCatch(ruName, latName, ev, fromAllList) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const m = document.getElementById('wikiReaderModal');
+    const t = document.getElementById('wikiReaderTitle');
+    const b = document.getElementById('wikiReaderBody');
+    if (!m || !b) return;
+
+    if (t) t.textContent = '🎣 Как ловить: ' + (ruName || 'Рыба');
+    wikiReturnTarget = fromAllList ? 'fish' : '';
+    const botBtn = document.getElementById('wikiReaderBottomBtn');
+    if (botBtn) botBtn.textContent = fromAllList ? '← Назад к списку рыб' : 'Закрыть';
+
+    const tactics = getBuiltInFishTactics(ruName, latName);
+    const redBook = isRedBookFish(ruName, latName);
+    const safeName = (ruName || '').replace(/'/g, "\\'");
+
+    const redBookAlertHtml = redBook
+      ? '<div style="background:rgba(127,29,29,0.45);border:1px solid rgba(248,113,113,0.65);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+          '<b>📕 Красная книга — вылов запрещён!</b><br>' +
+          'Если эта рыба случайно попалась на крючок, максимально аккуратно снимите её <b>мокрыми руками</b> (не берите за жабры и не кладите на сухую траву/землю) и <b>сразу отпустите обратно в водоём</b>.' +
+        '</div>'
+      : '';
+
+    b.scrollTop = 0;
+    b.style.whiteSpace = 'normal';
+    b.innerHTML =
+      redBookAlertHtml +
+      '<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px;font-weight:700;color:#bae6fd;">' +
+        tactics.seasonLabel +
+      '</div>' +
+      '<div style="white-space:pre-line;line-height:1.55;font-size:13.5px;color:#e2e8f0;margin-bottom:12px;">' +
+        tactics.text +
+      '</div>' +
+      '<button type="button" onclick="closeWikiModalSmart(true); askAboutIdentified(\'Подробно расскажи, как, на какие снасти и наживки ловить рыбу (и есть ли запреты на вылов): ' + safeName + ' в моём регионе в этом месяце\')" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid rgba(74,222,128,0.45);background:rgba(22,163,74,0.2);color:#dcfce7;font-weight:700;font-size:13px;cursor:pointer;">💬 Спросить подробнее у справочника</button>';
+
+    m.style.display = 'flex';
+    m.style.zIndex = '9999';
+    m.classList.add('open');
+  }
+
+  function rotateFishCard() {
+    if (neighborFishList.length) {
+      currentFishOffset = (currentFishOffset + 1) % neighborFishList.length;
+    }
+    if (rareFishList.length) {
+      rareFishOffset = (rareFishOffset + 1) % rareFishList.length;
+    }
+    renderFishSpeciesCards();
+  }
+
+  function openAllFishModal() {
+    const m = document.getElementById('wikiReaderModal');
+    const t = document.getElementById('wikiReaderTitle');
+    const b = document.getElementById('wikiReaderBody');
+    if (!m || !b || !currentFishPool.length) return;
+
+    if (t) t.textContent = 'Рыбы в водоёмах рядом (' + currentFishPool.length + ')';
+    wikiReturnTarget = '';
+    const botBtn = document.getElementById('wikiReaderBottomBtn');
+    if (botBtn) botBtn.textContent = 'Закрыть';
+
+    b.scrollTop = 0;
+    b.style.whiteSpace = 'normal';
+    b.innerHTML = currentFishPool.map(item => {
+      const tx = item.taxon || {};
+      const nm = tx.preferred_common_name || tx.name || 'Рыба';
+      const lat = tx.name || '';
+      const cnt = item.count || 0;
+      const isRare = cnt > 0 && cnt <= 2;
+      const isRb = isRedBookFish(nm, lat);
+      const thumb = (tx.default_photo && tx.default_photo.square_url) ? tx.default_photo.square_url : '';
+      const full = (tx.default_photo && (tx.default_photo.medium_url || tx.default_photo.square_url)) || '';
+      const safeNm = nm.replace(/'/g, "\\'");
+      const safeLat = lat.replace(/'/g, "\\'");
+      return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,163,184,0.18);">' +
+        (thumb ? '<img src="' + thumb + '" alt="" onclick="openPhoto(\'' + full + '\', \'' + safeNm + '\')" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;cursor:zoom-in;">' : '') +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-weight:700;font-size:14.5px;color:#f8fafc;">' + nm +
+            (isRb ? ' <span style="font-size:11px;color:#fca5a5;background:rgba(220,38,38,0.28);border:1px solid rgba(248,113,113,0.45);padding:1px 6px;border-radius:6px;">📕 Красная книга</span>' : '') +
+            (isRare ? ' <span style="font-size:11px;color:#fbbf24;background:rgba(245,158,11,0.18);padding:1px 6px;border-radius:6px;">🔭 редкий</span>' : '') +
+          '</div>' +
+          (lat && lat !== nm ? '<div style="font-size:12px;color:#94a3b8;font-style:italic;">' + lat + '</div>' : '') +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;">' +
+            '<button type="button" onclick="openFishHowToCatch(\'' + safeNm + '\', \'' + safeLat + '\', event, true)" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🎣 Как ловить</button>' +
+            '<button type="button" onclick="openSpeciesArticleFromList(\'' + safeNm + '\', \'' + safeLat + '\', event, \'fish\')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📖 О рыбе</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    m.style.display = 'flex';
+    m.style.zIndex = '9999';
+    m.classList.add('open');
+  }
+
+  async function openSpeciesArticleFromList(ruName, latName, ev, backType) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const m = document.getElementById('wikiReaderModal');
+    const t = document.getElementById('wikiReaderTitle');
+    const b = document.getElementById('wikiReaderBody');
+    if (!m || !b) return;
+
+    if (t) t.textContent = ruName || 'Справка';
+    wikiReturnTarget = backType || '';
+    const botBtn = document.getElementById('wikiReaderBottomBtn');
+    if (botBtn) {
+      botBtn.textContent = backType === 'fish' ? '← Назад к списку рыб' : (backType === 'birds' ? '← Назад к списку птиц' : 'Закрыть');
+    }
+
+    b.scrollTop = 0;
+    b.style.whiteSpace = 'normal';
+    b.innerHTML = '<span style="color:#94a3b8;">⏳ Загружаем справку…</span>';
+    m.style.display = 'flex';
+    m.style.zIndex = '9999';
+    m.classList.add('open');
+
+    try {
+      let extract = '';
+      if (latName) {
+        const apiLat = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent('"' + latName + '"'), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
+        const r1 = await fetch(apiLat);
+        const d1 = await r1.json();
+        const pages1 = (d1 && d1.query && d1.query.pages) ? Object.values(d1.query.pages) : [];
+        if (pages1[0] && pages1[0].extract) extract = pages1[0].extract.trim();
+      }
+      if (!extract && ruName) {
+        const apiSearch = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent(ruName + (backType === 'fish' ? ' рыба' : ' птица')), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
+        const r2 = await fetch(apiSearch);
+        const d2 = await r2.json();
+        const pages2 = (d2 && d2.query && d2.query.pages) ? Object.values(d2.query.pages) : [];
+        if (pages2[0] && pages2[0].extract) extract = pages2[0].extract.trim();
+      }
+      if (!extract && ruName) {
+        const apiDirect = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=', encodeURIComponent(ruName), '&format=json&origin=*'].join('');
+        const r3 = await fetch(apiDirect);
+        const d3 = await r3.json();
+        const pages3 = (d3 && d3.query && d3.query.pages) ? Object.values(d3.query.pages) : [];
+        if (pages3[0] && pages3[0].extract) extract = pages3[0].extract.trim();
+      }
+
+      if (!extract) {
+        b.innerHTML = '<div>Подробная статья для этого вида пока не найдена.</div>';
+        return;
+      }
+
+      const trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n…(сокращено для удобного чтения)') : extract;
+      const safeText = trimmed.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      b.innerHTML = '<div style="white-space:pre-line;">' + safeText + '</div>';
+    } catch (_) {
+      b.innerHTML = '<div>Не удалось загрузить справку. Проверьте подключение к интернету.</div>';
+    }
+  }
+
+  function renderFishSpeciesCards() {
+    const box = document.getElementById('fishSpeciesBox');
+    if (!box || !dailyFishItem) return;
+
+    const first = dailyFishItem;
+    const nLen = neighborFishList.length;
+    const second = nLen > 0 ? neighborFishList[currentFishOffset % nLen] : null;
+    const rLen = rareFishList.length;
+    const rare = rLen > 0 ? rareFishList[rareFishOffset % rLen] : null;
+
+    const others = [];
+    for (let i = 1; i < Math.min(nLen, 5); i++) {
+      const item = neighborFishList[(currentFishOffset + i) % nLen];
+      const nm = item.taxon.preferred_common_name || item.taxon.name;
+      if (nm && !others.includes(nm)) others.push(nm);
+    }
+
+    const dName = first.taxon.preferred_common_name || first.taxon.name;
+    const dLat = first.taxon.name || '';
+    const dFull = first.taxon.default_photo.medium_url || first.taxon.default_photo.square_url;
+    const dSafeName = dName.replace(/'/g, "\\'");
+    const dSafeLat = dLat.replace(/'/g, "\\'");
+
+    const topActionsRow = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+      ${currentFishPool.length > 2 ? `<button type="button" onclick="openAllFishModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:7px 11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">📋 Все рыбы (${currentFishPool.length})</button>` : ''}
+      <div style="display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
+        <button type="button" onclick="startIdentifyCaughtFish(false)" style="display:inline-flex;align-items:center;gap:5px;background:rgba(22,163,74,0.22);border:1px solid rgba(74,222,128,0.45);color:#bbf7d0;padding:7px 11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;"><span style="font-size:16px;line-height:1;">📸</span><span>Снять улов</span></button>
+        <button type="button" onclick="startIdentifyCaughtFish(true)" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;" title="Выбрать фото улова из галереи"><span style="font-size:15px;line-height:1;">📁</span><span>Галерея</span></button>
+      </div>
+    </div>
+    <div id="fishCatchPhotoBox" style="display:none;background:rgba(15,23,42,0.65);border:1px solid rgba(74,222,128,0.35);border-radius:11px;padding:9px 10px;margin-bottom:10px;"></div>`;
+
+    const renderSingleFish = (tagCls, tagTxt, descTxt, thumbUrl, fullUrl, name, latName, safeName, safeLat, extraBorder) => {
+      const rbWarn = isRedBookFish(name, latName)
+        ? '<div style="font-size:12px;color:#fca5a5;background:rgba(220,38,38,0.22);border:1px solid rgba(248,113,113,0.4);border-radius:7px;padding:4px 7px;margin-top:5px;">📕 <b>Красная книга:</b> при поимке аккуратно снимите с крючка и отпустите!</div>'
+        : '';
+      return `
+      <div class="bio-subcard" style="align-items:flex-start;cursor:default;${extraBorder || ''}">
+        <img class="bio-img" src="${thumbUrl}" alt="${name}" onclick="openPhoto('${fullUrl}', '${safeName}')" style="cursor:zoom-in;" title="Увеличить фото">
+        <div style="flex:1;min-width:0;">
+          <div class="${tagCls}">${tagTxt}</div>
+          <div class="bio-name" onclick="openPhoto('${fullUrl}', '${safeName}')" style="cursor:pointer;">${name}</div>
+          <div class="bio-desc">${descTxt}</div>
+          ${rbWarn}
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
+            <button type="button" onclick="openFishHowToCatch('${safeName}', '${safeLat}', event, false)" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;">🎣 Как ловить</button>
+            <button type="button" onclick="openSpeciesArticleFromList('${safeName}', '${safeLat}', event, '')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">📖 О рыбе</button>
+          </div>
+        </div>
+      </div>`;
+    };
+
+    let secondCardHtml = '';
+    if (second) {
+      const wName = second.taxon.preferred_common_name || second.taxon.name;
+      const wLat = second.taxon.name || '';
+      const wFull = second.taxon.default_photo.medium_url || second.taxon.default_photo.square_url;
+      const wSafeName = wName.replace(/'/g, "\\'");
+      const wSafeLat = wLat.replace(/'/g, "\\'");
+      secondCardHtml = renderSingleFish('bio-tag-week', '🏆 ОБИТАТЕЛЬ ВОДОЁМОВ', 'Часто встречается в реках и прудах района', second.taxon.default_photo.square_url, wFull, wName, wLat, wSafeName, wSafeLat, '');
+    }
+
+    let rareCardHtml = '';
+    if (rare) {
+      const rName = rare.taxon.preferred_common_name || rare.taxon.name;
+      const rLat = rare.taxon.name || '';
+      const rFull = rare.taxon.default_photo.medium_url || rare.taxon.default_photo.square_url;
+      const rSafeName = rName.replace(/'/g, "\\'");
+      const rSafeLat = rLat.replace(/'/g, "\\'");
+      const obsCnt = rare.count || 1;
+      const razWord = (obsCnt % 10 >= 2 && obsCnt % 10 <= 4 && (obsCnt % 100 < 10 || obsCnt % 100 >= 20)) ? 'раза' : 'раз';
+      const rareDesc = 'Отмечена в районе всего ' + obsCnt + ' ' + razWord + ' — редкий трофей!';
+      rareCardHtml = renderSingleFish('bio-tag-week', '🔭 РЕДКИЙ ТРОФЕЙ', rareDesc, rare.taxon.default_photo.square_url, rFull, rName, rLat, rSafeName, rSafeLat, 'border:1px solid rgba(251,191,36,0.35);background:rgba(245,158,11,0.08);');
+    }
+
+    box.innerHTML =
+      topActionsRow +
+      renderSingleFish('bio-tag-day', '🐟 РЫБА ДНЯ РЯДОМ', 'Популярный обитатель местных водоёмов', first.taxon.default_photo.square_url, dFull, dName, dLat, dSafeName, dSafeLat, '') +
+      secondCardHtml +
+      rareCardHtml +
+      (others.length ? `<div style="font-size:12.5px;color:#94a3b8;margin-top:6px;">Также водятся рядом: ${others.join(', ')}</div>` : '');
+  }
+
+  async function loadFishSpecies() {
+    const box = document.getElementById('fishSpeciesBox');
+    if (!box) return;
+
+    const now = new Date();
+    const curMonth = now.getMonth() + 1;
+    const latNum = (typeof cfg !== 'undefined' && cfg && Number.isFinite(Number(cfg.lat))) ? Number(cfg.lat) : 55.75;
+    const lonNum = (typeof cfg !== 'undefined' && cfg && Number.isFinite(Number(cfg.lon))) ? Number(cfg.lon) : 37.62;
+    const cacheKey = 'md_fish_v1_' + latNum.toFixed(2) + '_' + lonNum.toFixed(2);
+
+    const applyFishPool = (validList) => {
+      const curTempNow = (typeof weatherCache !== 'undefined' && weatherCache && weatherCache.current && Number.isFinite(Number(weatherCache.current.temperature_2m)))
+        ? Number(weatherCache.current.temperature_2m)
+        : ((curMonth >= 11 || curMonth <= 3) && latNum >= 48 ? -3 : 5);
+      const hasIceOrFrost = (curMonth >= 11 || curMonth <= 3) && (curTempNow <= 1 || latNum >= 51);
+      const winterSleepers = [
+        'карп', 'сазан', 'линь', 'сом', 'карась',
+        'толстолобик', 'амур', 'жерех', 'чехонь', 'подуст', 'змееголов',
+        'cyprinus', 'tinca', 'silurus', 'carassius', 'hypophthalmichthys', 'ctenopharyngodon', 'leuciscus aspius', 'pelecus', 'chondrostoma', 'channa'
+      ];
+      const activeSeasonList = hasIceOrFrost
+        ? validList.filter(r => {
+            const low = ((r.taxon.preferred_common_name || '') + ' ' + (r.taxon.name || '')).toLowerCase();
+            return !winterSleepers.some(w => low.includes(w));
+          })
+        : validList;
+      const seasonalPool = activeSeasonList.length >= 3 ? activeSeasonList : validList;
+
+      const commonTop = seasonalPool.slice(0, Math.min(12, seasonalPool.length));
+      const daySeed = now.getFullYear() * 372 + curMonth * 31 + now.getDate();
+      dailyFishItem = commonTop[daySeed % commonTop.length];
+
+      const restAll = seasonalPool.filter(r => r.taxon.id !== dailyFishItem.taxon.id);
+      const rareStart = Math.max(1, Math.floor(restAll.length * 0.65));
+      const rareCandidates = restAll.slice(rareStart);
+      rareFishList = shuffleBirdsPool(rareCandidates);
+
+      const rareIds = new Set(rareCandidates.map(r => r.taxon.id));
+      const regularCandidates = restAll.filter(r => !rareIds.has(r.taxon.id));
+      neighborFishList = shuffleBirdsPool(regularCandidates.length ? regularCandidates : restAll);
+
+      currentFishPool = validList;
+      currentFishOffset = 0;
+      rareFishOffset = 0;
+      renderFishSpeciesCards();
+    };
+
+    let staleCache = null;
+    try {
+      const rawCache = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (rawCache && Array.isArray(rawCache.items) && rawCache.items.length) {
+        staleCache = rawCache.items;
+        if ((Date.now() - rawCache.ts) < 6 * 3600 * 1000) {
+          applyFishPool(rawCache.items);
+          return;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      let valid = [];
+      const attempts = [
+        { rad: 35, qg: '&quality_grade=research' },
+        { rad: 60, qg: '' }
+      ];
+
+      for (const step of attempts) {
+        const res = await fetch(`${URL_BIRDS}?lat=${latNum}&lng=${lonNum}&radius=${step.rad}${step.qg}&iconic_taxa=Actinopterygii&captive=false&locale=ru&per_page=60`);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const aquariumBan = ['пунтиус', 'барбус', 'гуппи', 'меченосец', 'неон', 'скалярия', 'золотая рыбка', 'puntigrus', 'poecilia', 'danio'];
+        const found = (data.results || []).filter(r => {
+          if (!r.taxon || !r.taxon.default_photo) return false;
+          const low = ((r.taxon.preferred_common_name || '') + ' ' + (r.taxon.name || '')).toLowerCase();
+          return !aquariumBan.some(b => low.includes(b));
+        });
+        found.forEach(item => {
+          if (!valid.some(v => v.taxon.id === item.taxon.id)) valid.push(item);
+        });
+        if (valid.length >= 6) break;
+      }
+
+      if (!valid.length) {
+        if (staleCache && staleCache.length) {
+          applyFishPool(staleCache);
+          return;
+        }
+        box.innerHTML = 'Наблюдений по видам рыб в этом районе пока немного. <button type="button" onclick="loadFishSpecies()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 Обновить</button>';
+        return;
+      }
+
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: valid }));
+      } catch (_) {}
+
+      applyFishPool(valid);
+    } catch (_) {
+      if (staleCache && staleCache.length) {
+        applyFishPool(staleCache);
+        return;
+      }
+      box.innerHTML = 'Не удалось загрузить список рыб. <button type="button" onclick="loadFishSpecies()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 Повторить</button>';
+    }
+  }
+
+  function renderAstronomy(data) {
+    return renderAstro(data);
   }
 
   function renderAstro(data) {
@@ -4483,11 +5216,1170 @@ function renderForecast(d) {
     }
   }
 
+    const LAYOUT_ORDER_KEY = 'moya_dacha_layout_v2';
+  const LAYOUT_SECTIONS_META = [
+    { id: 'aiAssistantSection', cfgKey: 'aiAssistant', title: '📸 Определить по фото и спросить совет' },
+    { id: 'fishingSection', cfgKey: 'fishing', title: '🎣 Рыбалка и рыбы рядом' },
+    { id: 'foragingSection', cfgKey: 'foraging', title: '🍄 Грибы и ягоды' },
+    { id: 'birdsSection', cfgKey: 'birds', title: '🦩 Птицы рядом' },
+    { id: 'astroSection', cfgKey: 'astro', title: '🌙 Солнце, Луна и ночное небо' }
+  ];
+
+  function getSavedLayoutOrder() {
+    const defaultIds = LAYOUT_SECTIONS_META.map(m => m.id);
+    try {
+      const raw = JSON.parse(localStorage.getItem(LAYOUT_ORDER_KEY) || 'null');
+      if (Array.isArray(raw) && raw.length) {
+        const valid = raw.filter(id => defaultIds.includes(id));
+        defaultIds.forEach(id => { if (!valid.includes(id)) valid.push(id); });
+        return valid;
+      }
+    } catch (_) {}
+    return defaultIds;
+  }
+
+  function applySectionsLayout() {
+    try { localStorage.removeItem('moya_dacha_layout_v1'); } catch (_) {}
+    const order = getSavedLayoutOrder();
+    const anchorBar = document.querySelector('.layout-btn-bar');
+    if (!anchorBar || !anchorBar.parentNode) return;
+    const parent = anchorBar.parentNode;
+
+    order.forEach(id => {
+      const meta = LAYOUT_SECTIONS_META.find(m => m.id === id);
+      if (!meta) return;
+      const el = document.getElementById(meta.id);
+      if (!el) return;
+      parent.insertBefore(el, anchorBar);
+      const isVisible = (!cfg || cfg[meta.cfgKey] !== false);
+      el.style.display = isVisible ? 'block' : 'none';
+    });
+  }
+
+  function renderLayoutOrderList() {
+    const listEl = document.getElementById('layoutOrderList');
+    if (!listEl) return;
+    const order = getSavedLayoutOrder();
+    listEl.innerHTML = order.map((id, idx) => {
+      const meta = LAYOUT_SECTIONS_META.find(m => m.id === id);
+      if (!meta) return '';
+      const isVis = (!cfg || cfg[meta.cfgKey] !== false);
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin-bottom:6px;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.2);border-radius:10px;">' +
+        '<label style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;font-size:13.5px;font-weight:600;color:' + (isVis ? '#f1f5f9' : '#64748b') + ';">' +
+          '<input type="checkbox" ' + (isVis ? 'checked' : '') + ' onchange="toggleLayoutSectionVis(\'' + meta.cfgKey + '\', this.checked)" style="width:17px;height:17px;accent-color:#38bdf8;cursor:pointer;">' +
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + meta.title + '</span>' +
+        '</label>' +
+        '<div style="display:flex;gap:4px;flex-shrink:0;">' +
+          '<button type="button" onclick="moveLayoutSection(' + idx + ', -1)" ' + (idx === 0 ? 'disabled' : '') + ' style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;width:30px;height:30px;border-radius:7px;cursor:pointer;opacity:' + (idx === 0 ? '0.35' : '1') + ';">⬆️</button>' +
+          '<button type="button" onclick="moveLayoutSection(' + idx + ', 1)" ' + (idx === order.length - 1 ? 'disabled' : '') + ' style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;width:30px;height:30px;border-radius:7px;cursor:pointer;opacity:' + (idx === order.length - 1 ? '0.35' : '1') + ';">⬇️</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function moveLayoutSection(idx, dir) {
+    const order = getSavedLayoutOrder();
+    const targetIdx = idx + dir;
+    if (targetIdx < 0 || targetIdx >= order.length) return;
+    const tmp = order[idx];
+    order[idx] = order[targetIdx];
+    order[targetIdx] = tmp;
+    localStorage.setItem(LAYOUT_ORDER_KEY, JSON.stringify(order));
+    applySectionsLayout();
+    renderLayoutOrderList();
+  }
+
+  function toggleLayoutSectionVis(cfgKey, checked) {
+    if (!cfg) return;
+    cfg[cfgKey] = Boolean(checked);
+    if (cfgKey === 'fishing') cfg.fishingManualOff = !checked;
+    if (typeof persistPlaces === 'function') persistPlaces();
+    applySectionsLayout();
+    renderLayoutOrderList();
+  }
+
+  function resetSectionsLayout() {
+    localStorage.removeItem(LAYOUT_ORDER_KEY);
+    if (cfg) {
+      LAYOUT_SECTIONS_META.forEach(m => { cfg[m.cfgKey] = true; });
+      cfg.fishingManualOff = false;
+      if (typeof persistPlaces === 'function') persistPlaces();
+    }
+    applySectionsLayout();
+    renderLayoutOrderList();
+  }
+
+  function openLayoutModal() {
+    const m = document.getElementById('layoutModal');
+    if (!m) return;
+    renderLayoutOrderList();
+    m.style.display = 'flex';
+    m.style.zIndex = '9999';
+    m.classList.add('open');
+  }
+
+  function closeLayoutModal() {
+    const m = document.getElementById('layoutModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.style.display = 'none';
+  }
+
+  
+  // === ВОССТАНОВЛЕННЫЙ МОДУЛЬ ИИ-ПОМОЩНИКА (YANDEX CLOUD) ===
+  const DEFAULT_IMGBB_KEY = '09c9ec48ff7847a6412456bd1723472b';
+  let currentAiPhotoBlob = null;
+  let currentAiPhotoBase64 = '';
+
+  function detectCanvasBlur(ctx, w, h) {
+    const cw = Math.max(40, Math.round(w * 0.5));
+    const ch = Math.max(40, Math.round(h * 0.5));
+    const sx = Math.round((w - cw) / 2);
+    const sy = Math.round((h - ch) / 2);
+    const data = ctx.getImageData(sx, sy, cw, ch).data;
+    const gray = new Float32Array(cw * ch);
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      gray[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    }
+    let sum = 0, sumSq = 0, count = 0;
+    for (let y = 1; y < ch - 1; y++) {
+      for (let x = 1; x < cw - 1; x++) {
+        const idx = y * cw + x;
+        const lap = gray[idx - cw] + gray[idx + cw] + gray[idx - 1] + gray[idx + 1] - 4 * gray[idx];
+        sum += lap;
+        sumSq += lap * lap;
+        count++;
+      }
+    }
+    if (!count) return false;
+    const mean = sum / count;
+    const variance = (sumSq / count) - (mean * mean);
+    return variance < 55;
+  }
+
+  let currentAiPhotoIsLive = false;
+
+  function handleAiPhotoSelected(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    currentAiPhotoIsLive = Boolean(input && input.id === 'aiCameraInput');
+    const isFishMode = Boolean(typeof fishCatchMirrorMode !== 'undefined' && fishCatchMirrorMode);
+    const fishEls = isFishMode ? ensureFishCatchElements() : null;
+    const statusEl = fishEls ? fishEls.status : document.getElementById('aiPhotoStatus');
+    const prevEl = fishEls ? fishEls.prev : document.getElementById('aiPhotoPreview');
+    const resEl = fishEls ? fishEls.res : document.getElementById('aiPhotoResults');
+    resEl.innerHTML = '';
+    statusEl.textContent = 'Анализируем снимок…';
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const maxSide = 896;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          const isBlurry = !fishCatchMirrorMode && detectCanvasBlur(ctx, w, h);
+          let warnEl = document.getElementById('aiPhotoBlurWarn');
+          if (!warnEl && statusEl && statusEl.parentNode) {
+            warnEl = document.createElement('div');
+            warnEl.id = 'aiPhotoBlurWarn';
+            warnEl.style.cssText = 'display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:13px;line-height:1.35;';
+            statusEl.parentNode.insertBefore(warnEl, statusEl);
+          }
+          if (warnEl) {
+            if (isBlurry) {
+              warnEl.innerHTML = '⚠️ <b>Снимок выглядит размытым</b> — результат может быть неточным. Для лучшей точности переснимите ближе и в фокусе.';
+              warnEl.style.display = 'block';
+            } else {
+              warnEl.style.display = 'none';
+            }
+          }
+        } catch (_) {}
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        currentAiPhotoBase64 = dataUrl.split(',')[1] || '';
+        prevEl.src = dataUrl;
+        prevEl.style.display = 'block';
+
+        canvas.toBlob(function(blob) {
+          currentAiPhotoBlob = blob;
+  const FISH_LOOKALIKES_DB = [
+    {
+      keys: ['голавль', 'squalius cephalus'],
+      text: 'Язь или Плотва. У голавля очень крупная чешуя с тёмной сеткой, широкий лоб и большой рот; у язя чешуя мелкая и жёлтые глаза; у плотвы красно-оранжевая радужка глаза и маленький рот.',
+      candidates: ['Язь', 'Плотва', 'Краснопёрка']
+    },
+    {
+      keys: ['язь', 'leuciscus idus'],
+      text: 'Голавль или Краснопёрка. У язя мелкая чешуя, жёлтые глаза и спинной плавник строго над брюшными; у голавля крупная чешуя и широкий рот; у краснопёрки спинной плавник сдвинут к хвосту и алые плавники.',
+      candidates: ['Голавль', 'Краснопёрка', 'Плотва']
+    },
+    {
+      keys: ['плотва', 'rutilus rutilus'],
+      text: 'Краснопёрка или Язь. У плотвы красно-оранжевые глаза и рот направлен вперёд; у краснопёрки глаза золотистые и рот скошен вверх; у язя чешуя заметно мельче.',
+      candidates: ['Краснопёрка', 'Язь', 'Голавль']
+    },
+    {
+      keys: ['краснопёрка', 'красноперка', 'scardinius'],
+      text: 'Плотва или Язь. У краснопёрки золотистая радужка глаз, верхний рот и сдвинутый назад спинной плавник; у плотвы глаза красно-оранжевые.',
+      candidates: ['Плотва', 'Язь', 'Голавль']
+    },
+    {
+      keys: ['карась', 'carassius'],
+      text: 'Карп или Сазан. У карася в углах рта нет усов; у карпа и сазана всегда есть 2 пары усов.',
+      candidates: ['Карп', 'Сазан', 'Подлещик']
+    },
+    {
+      keys: ['карп', 'сазан', 'cyprinus'],
+      text: 'Серебряный или золотой карась. У карпа и сазана 2 пары усов в углах рта, у карася усов нет.',
+      candidates: ['Карась', 'Подлещик', 'Линь']
+    },
+    {
+      keys: ['лещ', 'подлещик', 'abramis'],
+      text: 'Густера. У подлещика глаза меньше, а грудные плавники серые с тёмными кончиками; у густеры глаза крупные, а грудные плавники у основания красноватые.',
+      candidates: ['Густера', 'Карась', 'Плотва']
+    },
+    {
+      keys: ['густера', 'blicca'],
+      text: 'Подлещик (молодой лещ). У густеры крупнее глаза и красноватые у основания грудные плавники; у подлещика плавники серые и чешуя мельче.',
+      candidates: ['Подлещик', 'Плотва', 'Карась']
+    },
+    {
+      keys: ['судак', 'sander lucioperca'],
+      text: 'Берш. У судака на челюстях есть крупные клыки и жаберная крышка голая; у берша клыков нет, а полосы по бокам чётче.',
+      candidates: ['Берш', 'Окунь', 'Щука']
+    },
+    {
+      keys: ['берш', 'sander volgensis'],
+      text: 'Судак. У берша полностью отсутствуют клыки на челюстях, а голова короче.',
+      candidates: ['Судак', 'Окунь']
+    },
+    {
+      keys: ['стерлядь', 'acipenser ruthenus'],
+      text: 'Русский или сибирский осётр (оба в Красной книге!). У стерляди узкое, длинное заострённое рыло и бахромчатые усики; у осетра рыло короткое и тупое.',
+      candidates: ['Осётр', 'Севрюга']
+    },
+    {
+      keys: ['осётр', 'осетр', 'acipenser'],
+      text: 'Стерлядь (тоже в Красной книге!). У стерляди нос узкий, длинный и заострённый; у осетра рыло короткое и тупое.',
+      candidates: ['Стерлядь']
+    },
+    {
+      keys: ['подкаменщик', 'cottus'],
+      text: 'Головешка-ротан. У краснокнижного подкаменщика голова приплюснута сверху и огромные веерные грудные плавники; у ротана голова сжата с боков и выдаётся нижняя челюсть.',
+      candidates: ['Ротан', 'Налим']
+    },
+    {
+      keys: ['ротан', 'perccottus'],
+      text: 'Обыкновенный подкаменщик (Красная книга!). Если голова шире туловища и приплюснута сверху, а грудные плавники как огромные веера — это подкаменщик, его нужно сразу отпустить!',
+      candidates: ['Подкаменщик', 'Налим']
+    },
+    {
+      keys: ['хариус', 'thymallus'],
+      text: 'Сиг, елец или форель. Главное отличие хариуса — огромный высокий спинной плавник-«парус» с рядами ярких пятен.',
+      candidates: ['Сиг', 'Форель', 'Елец']
+    }
+  ];
+
+  function getFishLookalikeInfo(fishText) {
+    const low = String(fishText || '').toLowerCase();
+    return FISH_LOOKALIKES_DB.find(item => item.keys.some(k => low.includes(k))) || null;
+  }
+
+  function renderFishLookalikeBlock(fishText) {
+    const info = getFishLookalikeInfo(fishText);
+    if (!info) return '';
+    return '<div style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:12.5px;line-height:1.45;color:#e0f2fe;">' +
+      '🔍 <b>Возможный двойник:</b> ' + info.text +
+    '</div>';
+  }
+
+  window.applyManualFishSpecies = function(speciesName) {
+    const cleanName = String(speciesName || '').trim();
+    if (!cleanName) return;
+    const resEl = document.getElementById('fishCatchResults');
+    const statusEl = document.getElementById('fishCatchStatus');
+    if (!resEl) return;
+
+    const isRb = (typeof isRedBookFish === 'function') && isRedBookFish(cleanName, '');
+    const tactics = (typeof getBuiltInFishTactics === 'function') ? getBuiltInFishTactics(cleanName, '') : null;
+    const safeName = cleanName.replace(/'/g, "\\'");
+
+    const redBookBannerHtml = isRb
+      ? '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+          '<b>📕 Красная книга — вылов запрещён законом!</b><br>' +
+          'При случайной поимке максимально аккуратно снимите рыбу с крючка <b>мокрыми руками</b> (не берите за жабры и не кладите на землю) и <b>сразу отпустите обратно в водоём</b>.' +
+        '</div>'
+      : '';
+
+    const tacticsHtml = tactics
+      ? '<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:9px;padding:6px 9px;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#bae6fd;">' + tactics.seasonLabel + '</div>' +
+        '<div style="font-size:13px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;white-space:pre-line;">' + tactics.text + '</div>'
+      : '';
+
+    const refineBlockHtml =
+      '<div style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(148,163,184,0.2);">' +
+        '<div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">❓ Похоже на двойника? Уточнить вид вручную:</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;">' +
+          ['Голавль', 'Язь', 'Плотва', 'Краснопёрка', 'Карась', 'Карп', 'Подлещик', 'Густера'].map(sp =>
+            '<button type="button" onclick="applyManualFishSpecies(\'' + sp + '\')" style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#bae6fd;padding:4px 8px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;">' + sp + '</button>'
+          ).join('') +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<input type="text" id="manualFishSpeciesInput" placeholder="Или впишите свой вариант..." style="flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#f8fafc;font-size:12.5px;">' +
+          '<button type="button" onclick="applyManualFishSpecies(document.getElementById(\'manualFishSpeciesInput\').value)" style="background:#16a34a;border:none;color:#fff;padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;">ОК</button>' +
+        '</div>' +
+      '</div>';
+
+    if (statusEl) statusEl.textContent = 'Уточнённый вид улова:';
+    resEl.innerHTML =
+      '<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(74,222,128,0.45);border-radius:12px;padding:12px;margin-top:4px;">' +
+        redBookBannerHtml + (isFishResult && typeof renderFishLookalikeBlock === 'function' ? renderFishLookalikeBlock(titleLine) : '') +
+        '<div style="font-size:15.5px;font-weight:800;color:#4ade80;margin-bottom:8px;line-height:1.3;">🐟 ' + cleanName + '</div>' + (typeof renderFishLookalikeBlock === 'function' ? renderFishLookalikeBlock(cleanName) : '') +
+        tacticsHtml +
+        '<button type="button" class="cv-ask-btn" style="width:100%;" onclick="askAboutIdentified(\'Подробнее про рыбу: ' + safeName + ' — отличия от двойников, правила рыболовства, как ловить и как приготовить в моём регионе\')">💬 Спросить подробнее</button>' +
+        refineBlockHtml +
+      '</div>';
+  };
+          identifyPhotoInApp(blob);
+        }, 'image/jpeg', 0.85);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  const AI_QUOTA_KEY = 'dachagram_ai_quota_v1';
+  const AI_LIMITS_BASE = {
+    dailyPhoto: 5,
+    monthlyPhoto: 30,
+    dailyText: 10,
+    monthlyText: 80
+  };
+
+  function getAiQuotaState() {
+    const now = new Date();
+    const dayStr = now.toISOString().slice(0, 10);
+    const monthStr = now.toISOString().slice(0, 7);
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem(AI_QUOTA_KEY) || '{}'); } catch (_) {}
+
+    if (st.day !== dayStr) {
+      st.day = dayStr;
+      st.dayPhoto = 0;
+      st.dayText = 0;
+      st.bonusPhoto = 0;
+      st.bonusText = 0;
+    }
+    if (st.month !== monthStr) {
+      st.month = monthStr;
+      st.monthPhoto = 0;
+      st.monthText = 0;
+    }
+    if (st.packUntil && Date.now() > st.packUntil) {
+      st.packUntil = 0;
+      st.packPhoto = 0;
+      st.packText = 0;
+    }
+    st.dayPhoto = st.dayPhoto || 0;
+    st.dayText = st.dayText || 0;
+    st.monthPhoto = st.monthPhoto || 0;
+    st.monthText = st.monthText || 0;
+    st.bonusPhoto = st.bonusPhoto || 0;
+    st.bonusText = st.bonusText || 0;
+    st.packPhoto = st.packPhoto || 0;
+    st.packText = st.packText || 0;
+    st.vipCode = st.vipCode || '';
+    return st;
+  }
+
+  function saveAiQuotaState(st) {
+    try { localStorage.setItem(AI_QUOTA_KEY, JSON.stringify(st)); } catch (_) {}
+    renderAiQuotaBanner();
+  }
+
+  function checkAiQuota(kind) {
+    const st = getAiQuotaState();
+    if (st.vipCode && st.vipCode.toUpperCase() === 'ДАЧА2026') {
+      return { ok: true, vip: true };
+    }
+    if (kind === 'photo') {
+      if (st.packPhoto > 0) return { ok: true, source: 'pack' };
+      const maxDay = AI_LIMITS_BASE.dailyPhoto + st.bonusPhoto;
+      if (st.dayPhoto >= maxDay) {
+        return { ok: false, reason: 'Дневной лимит распознавания фото (' + maxDay + ' в день) исчерпан. Обновится завтра или продлите прямо сейчас:' };
+      }
+      if (st.monthPhoto >= AI_LIMITS_BASE.monthlyPhoto) {
+        return { ok: false, reason: 'Месячный лимит бесплатных фото (' + AI_LIMITS_BASE.monthlyPhoto + ' в месяц) исчерпан. Обновится 1-го числа или откройте пакет:' };
+      }
+      return { ok: true, source: 'base' };
+    } else {
+      if (st.packText > 0) return { ok: true, source: 'pack' };
+      const maxDay = AI_LIMITS_BASE.dailyText + st.bonusText;
+      if (st.dayText >= maxDay) {
+        return { ok: false, reason: 'Дневной лимит вопросов агроному (' + maxDay + ' в день) исчерпан. Обновится завтра или продлите прямо сейчас:' };
+      }
+      if (st.monthText >= AI_LIMITS_BASE.monthlyText) {
+        return { ok: false, reason: 'Месячный лимит бесплатных вопросов (' + AI_LIMITS_BASE.monthlyText + ' в месяц) исчерпан. Обновится 1-го числа или откройте пакет:' };
+      }
+      return { ok: true, source: 'base' };
+    }
+  }
+
+  function consumeAiQuota(kind) {
+    const st = getAiQuotaState();
+    if (st.vipCode && st.vipCode.toUpperCase() === 'ДАЧА2026') return;
+    if (kind === 'photo') {
+      if (st.packPhoto > 0) { st.packPhoto--; }
+      else { st.dayPhoto++; st.monthPhoto++; }
+    } else {
+      if (st.packText > 0) { st.packText--; }
+      else { st.dayText++; st.monthText++; }
+    }
+    saveAiQuotaState(st);
+  }
+
+  function renderAiQuotaBanner(limitReasonMsg) {
+    const txtEl = document.getElementById('aiQuotaText');
+    const payEl = document.getElementById('aiLimitPaywall');
+    const reasonEl = document.getElementById('aiLimitReason');
+    if (!txtEl) return;
+
+    const st = getAiQuotaState();
+    if (st.vipCode && st.vipCode.toUpperCase() === 'ДАЧА2026') {
+      txtEl.innerHTML = '🌟 Режим владельца: <b>без ограничений</b>';
+      if (payEl) payEl.style.display = 'none';
+      return;
+    }
+
+    const remDayPhoto = Math.max(0, (AI_LIMITS_BASE.dailyPhoto + st.bonusPhoto) - st.dayPhoto);
+    const remMonthPhoto = Math.max(0, AI_LIMITS_BASE.monthlyPhoto - st.monthPhoto);
+    const availPhoto = Math.min(remDayPhoto, remMonthPhoto) + st.packPhoto;
+
+    const remDayText = Math.max(0, (AI_LIMITS_BASE.dailyText + st.bonusText) - st.dayText);
+    const remMonthText = Math.max(0, AI_LIMITS_BASE.monthlyText - st.monthText);
+    const availText = Math.min(remDayText, remMonthText) + st.packText;
+
+    txtEl.innerHTML = 'Осталось сегодня: <b>' + availPhoto + ' фото</b> и <b>' + availText + ' вопросов</b>' +
+      (st.packPhoto > 0 || st.packText > 0 ? ' <span style="color:#4ade80;">(пакет активен)</span>' : '');
+
+    if (limitReasonMsg && payEl && reasonEl) {
+      reasonEl.textContent = '⏳ ' + limitReasonMsg;
+      payEl.style.display = 'block';
+    } else if (payEl && availPhoto > 0 && availText > 0) {
+      payEl.style.display = 'none';
+    }
+  }
+
+  function toggleAiPromoBox() {
+    const box = document.getElementById('aiPromoBox');
+    if (!box) return;
+    box.style.display = (box.style.display === 'flex') ? 'none' : 'flex';
+  }
+
+  function applyAiPromoCode() {
+    const inp = document.getElementById('aiPromoInput');
+    const code = inp ? inp.value.trim().toUpperCase() : '';
+    if (code === 'ДАЧА2026' || code === 'DACHA2026') {
+      const st = getAiQuotaState();
+      st.vipCode = 'ДАЧА2026';
+      saveAiQuotaState(st);
+      const box = document.getElementById('aiPromoBox');
+      if (box) box.style.display = 'none';
+    } else {
+      alert('Код доступа не подошёл. Проверьте написание.');
+    }
+  }
+
+  function handleWatchAdBonus() {
+    alert('Показ рекламного ролика (+2 фото и +5 вопросов) подключится сразу после публикации приложения в RuStore и активации РСЯ.');
+  }
+
+  function handleBuyHarvestPack() {
+    alert('Оплата пакета «Урожайный» (+100 фото и +300 вопросов на 30 дней за 99 ₽ через СБП / RuStore Pay) будет подключена перед релизом в RuStore.');
+  }
+
+  function isEmergencyHealthQuery(q) {
+    const s = String(q || '');
+    // Исключаем названия сортов («Бычье сердце», «Сердце дракона»), садовые порезы на деревьях и давление воды/атмосферы
+    const cleaned = s
+      .replace(/«[^»]+»|"[^"]+"/g, '')
+      .replace(/(сорт|томат|помидор|перец|клубник|яблон|дерев|кора|коре|ветк|ствол|куст|привив|насос|водопровод|шинах|атмосфер)[а-яё\s]{0,25}/gi, '');
+    return /(клещ|укус|змея|гадюк|оса|шершен|ожог|травм|перелом|порез|ушиб|кровотеч|отравл|инфаркт|инсульт|болит сердц|приступ сердц|высокое давлен|скачок давлен|криз|задыха|обморок|сознан|скорая|травмпункт|больниц|ветеринар|ветклиник)/i.test(cleaned);
+  }
+
+  function isCriticalAmbulanceQuery(q) {
+    return /(инфаркт|инсульт|сердц|задыха|обморок|сознан|кровотеч)/i.test(String(q || ''));
+  }
+
+  function isPetEmergencyQuery(q) {
+    return /(собак|щенк|кот|кошк|питом|пес|пёс|коров|коз|кролик|ветеринар|ветклиник)/i.test(String(q || ''));
+  }
+
+  async function renderNearestMedicalHelp(containerEl, queryText) {
+    if (!containerEl) return;
+    const c = (typeof cfg !== 'undefined' && cfg) ? cfg : {};
+    const lat = Number(c.lat);
+    const lon = Number(c.lon);
+    const isPet = isPetEmergencyQuery(queryText);
+
+    let box = document.getElementById('aiSosMedicalBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'aiSosMedicalBox';
+      containerEl.parentNode.insertBefore(box, containerEl);
+    }
+
+    if (isPet) {
+      box.style.cssText = 'background:rgba(120,53,15,0.42);border:1px solid rgba(251,191,36,0.55);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.4;color:#fef3c7;';
+      box.style.display = 'block';
+      box.innerHTML =
+        '<div style="font-weight:800;font-size:14.5px;color:#fde68a;margin-bottom:6px;">🐾 Срочная ветпомощь рядом с участком</div>' +
+        '<div id="aiSosPlacesList" style="font-size:13px;color:#fef3c7;">⏳ Ищем ближайшие ветеринарные клиники…</div>';
+    } else {
+      box.style.cssText = 'background:rgba(127,29,29,0.38);border:1px solid rgba(248,113,113,0.55);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.4;color:#fee2e2;';
+      box.style.display = 'block';
+      const critNote = isCriticalAmbulanceQuery(queryText)
+        ? '<div style="background:rgba(220,38,38,0.35);border:1px solid #f87171;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-weight:700;color:#fff;font-size:13px;">⚠️ При подозрении на инфаркт, инсульт или потерю сознания не везите человека сами — немедленно звоните 112 и откройте ворота для скорой!</div>'
+        : '';
+      box.innerHTML =
+        '<div style="font-weight:800;font-size:14.5px;color:#fca5a5;margin-bottom:6px;">🚨 Экстренная помощь рядом с участком</div>' +
+        critNote +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+          '<a href="tel:112" style="flex:1 1 130px;text-align:center;padding:9px 10px;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;text-decoration:none;">📞 Позвонить 112</a>' +
+          '<a href="tel:103" style="flex:1 1 130px;text-align:center;padding:9px 10px;border-radius:10px;background:rgba(220,38,38,0.28);border:1px solid rgba(248,113,113,0.5);color:#fecaca;font-weight:700;text-decoration:none;">🚑 Скорая 103</a>' +
+        '</div>' +
+        '<div id="aiSosPlacesList" style="font-size:13px;color:#fecaca;">⏳ Ищем травмпункты и больницы района…</div>';
+    }
+
+    const listEl = document.getElementById('aiSosPlacesList');
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      listEl.textContent = 'Укажите местоположение участка в настройках, чтобы показать ближайшие клиники.';
+      return;
+    }
+
+    const renderPlacesList = (places) => {
+      const searchWord = isPet ? 'ветеринарная клиника' : 'травмпункт больница';
+      const yMapSearch = ['https://yandex.', 'ru/maps/?text=', encodeURIComponent(searchWord), '&ll=', lon, ',', lat, '&z=11'].join('');
+      if (!places || !places.length) {
+        listEl.innerHTML = (isPet ? 'В радиусе 30 км ветклиники не отмечены — ' : 'Рядом отметки не найдены — позвоните <b>112</b> или ') +
+          '<a href="' + yMapSearch + '" target="_blank" rel="noopener" style="color:#fde68a;text-decoration:underline;">откройте список на карте</a>.';
+        return;
+      }
+
+      const headerTxt = isPet ? 'Ближайшие ветклиники:' : 'Ближайшие больницы и травмпункты:';
+      const noteHtml = isPet
+        ? '<div style="font-size:12px;color:#fde68a;margin-top:6px;">💡 Перед выездом лучше позвонить в клинику и уточнить наличие дежурного врача и анализа на пироплазмоз.</div>'
+        : '<div style="font-size:12px;color:#fca5a5;margin-top:6px;">💡 Сельские амбулатории работают только днём по будням — вечером, в выходные или при укусе змеи/клеща обращайтесь в круглосуточное приёмное отделение районной больницы или звоните <b>112</b>.</div>';
+
+      listEl.innerHTML = '<div style="font-weight:700;margin-bottom:4px;color:#fff;">' + headerTxt + '</div>' +
+        places.map(p => {
+          const cleanTel = p.phone ? p.phone.split(';')[0].replace(/[^\d+]/g, '') : '';
+          const mapHref = (p.pLat && p.pLon)
+            ? ['https://yandex.', 'ru/maps/?rtext=~', p.pLat, ',', p.pLon, '&rtt=auto'].join('')
+            : '';
+          const infoQuery = [p.name, p.street].filter(Boolean).join(' ');
+          const infoHref = ['https://yandex.', 'ru/maps/?text=', encodeURIComponent(infoQuery), (p.pLat && p.pLon ? '&ll=' + p.pLon + ',' + p.pLat + '&z=15' : '')].join('');
+          const icon = isPet ? '🐾' : '🏥';
+          const telHtml = p.phone
+            ? '<a href="tel:' + cleanTel + '" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">📞 ' + p.phone.split(';')[0].trim() + '</a>'
+            : '<a href="' + infoHref + '" target="_blank" rel="noopener" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">📞 Телефон и часы работы</a>';
+          return '<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,0.16);">' +
+            '<div><b>' + icon + ' ' + p.name + '</b> <span style="opacity:0.85;">(~' + Math.max(1, Math.round(p.dist * 1.3)) + ' км по дороге)</span></div>' +
+            (p.street ? '<div style="font-size:12.5px;opacity:0.92;margin-top:2px;">📍 ' + p.street + '</div>' : '') +
+            '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:4px;">' +
+              telHtml +
+              (mapHref ? '<a href="' + mapHref + '" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;text-decoration:underline;">🧭 Маршрут</a>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('') + noteHtml;
+    };
+
+    const cacheKey = (isPet ? 'md_vet_v1_' : 'md_med_v2_') + lat.toFixed(2) + '_' + lon.toFixed(2);
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (cached && Array.isArray(cached.items) && (Date.now() - cached.ts) < 7 * 86400 * 1000) {
+        renderPlacesList(cached.items);
+        return;
+      }
+    } catch (_) {}
+
+    const calcDistKm = (lat2, lon2) => {
+      const R = 6371;
+      const dLat = (lat2 - lat) * Math.PI / 180;
+      const dLon = (lon2 - lon) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    };
+
+    try {
+      const d = 0.35;
+      const viewbox = [lon - d, lat + d, lon + d, lat - d].join(',');
+      const queries = isPet ? ['ветеринарная клиника', 'ветеринар'] : ['травмпункт', 'больница'];
+      const rawItems = [];
+
+      for (const qWord of queries) {
+        const nomUrl = [
+          'https://nominatim.', 'openstreetmap.org/search?format=jsonv2&accept-language=ru&addressdetails=1&extratags=1&limit=8&bounded=1&viewbox=',
+          viewbox, '&q=', encodeURIComponent(qWord)
+        ].join('');
+        try {
+          const r = await fetch(nomUrl);
+          if (r && r.ok) {
+            const arr = await r.json();
+            if (Array.isArray(arr)) rawItems.push(...arr);
+          }
+        } catch (_) {}
+      }
+
+      const mapped = rawItems.map(it => {
+        const pLat = Number(it.lat);
+        const pLon = Number(it.lon);
+        const a = it.address || {};
+        const ext = it.extratags || {};
+        const fallbackName = isPet ? 'Ветеринарная клиника' : 'Больница / медпункт';
+        const name = (it.name || a.hospital || a.clinic || fallbackName).trim();
+        const loc = a.village || a.town || a.city || a.hamlet || a.suburb || a.municipality || '';
+        const rd = [a.road, a.house_number].filter(Boolean).join(', ');
+        const street = [loc, rd].filter(Boolean).join(', ');
+        const phone = ext.phone || ext['contact:phone'] || '';
+        const dist = (Number.isFinite(pLat) && Number.isFinite(pLon)) ? calcDistKm(pLat, pLon) : 999;
+        return { name, street, phone, dist, pLat, pLon };
+      }).filter(p => p.dist < 40).sort((a, b) => a.dist - b.dist);
+
+      const places = [];
+      for (const item of mapped) {
+        const isGeneric = /^(больница|поликлиника|медпункт|ветеринарная клиника)$/i.test(item.name);
+        const hasNearby = places.some(ex => {
+          const sameSpot = Math.abs(ex.pLat - item.pLat) < 0.003 && Math.abs(ex.pLon - item.pLon) < 0.003;
+          return sameSpot || ex.name.toLowerCase() === item.name.toLowerCase();
+        });
+        if (hasNearby && isGeneric) continue;
+        if (!hasNearby) places.push(item);
+        if (places.length >= 3) break;
+      }
+
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: places }));
+      } catch (_) {}
+
+      renderPlacesList(places);
+    } catch (_) {
+      renderPlacesList([]);
+    }
+  }
+
+  function buildAiLocationContext(includeDateAndWeather = true) {
+    const c = (typeof cfg !== 'undefined' && cfg) ? cfg : {};
+    const name = c.name || 'Участок';
+    const regEl = document.getElementById('placeRegion');
+    const region = (c.region || (regEl ? regEl.textContent : '') || '').trim();
+    const zoneObj = (typeof detectClimateZone === 'function')
+      ? detectClimateZone(region || name, c.lat)
+      : null;
+    const zoneName = (zoneObj && zoneObj.name) ? zoneObj.name : '';
+    const coords = (typeof c.lat === 'number' && typeof c.lon === 'number')
+      ? (c.lat.toFixed(4) + ', ' + c.lon.toFixed(4))
+      : '';
+
+    const parts = [
+      'Населённый пункт: ' + name + (region ? ' (' + region + ')' : ''),
+      zoneName ? ('Климатическая зона: ' + zoneName) : '',
+      coords ? ('Координаты: ' + coords) : ''
+    ];
+
+    if (includeDateAndWeather) {
+      const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+      const nowTemp = (typeof lastWeatherData !== 'undefined' && lastWeatherData && lastWeatherData.current)
+        ? (Math.round(lastWeatherData.current.temperature_2m) + '°C')
+        : '';
+      parts.push('Дата: ' + dateStr);
+      if (nowTemp) parts.push('Погода сейчас: ' + nowTemp);
+    } else {
+      parts.push('Источник: фото из галереи (дата съёмки неизвестна — не привязывай советы к текущему зимнему/летнему месяцу, дай общие рекомендации по уходу в сезон)');
+    }
+
+    return parts.filter(Boolean).join(' | ');
+  }
+
+  async function identifyPhotoInApp(blob) {
+    const isFishMode = Boolean(typeof fishCatchMirrorMode !== 'undefined' && fishCatchMirrorMode);
+    const fishEls = isFishMode ? ensureFishCatchElements() : null;
+    const statusEl = fishEls ? fishEls.status : document.getElementById('aiPhotoStatus');
+    const resEl = fishEls ? fishEls.res : document.getElementById('aiPhotoResults');
+    if (!blob && !currentAiPhotoBase64) return;
+
+    const qCheck = checkAiQuota('photo');
+    if (!qCheck.ok) {
+      statusEl.textContent = 'Дневной или месячный лимит фото исчерпан.';
+      renderAiQuotaBanner(qCheck.reason);
+      return;
+    }
+    statusEl.textContent = '⏳ Определяем объект по фото и готовим рекомендации…';
+    resEl.innerHTML = '';
+
+    try {
+      let b64 = currentAiPhotoBase64;
+      if (!b64 && blob) {
+        b64 = await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => {
+            const resStr = String(r.result || '');
+            resolve(resStr.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, ''));
+          };
+          r.onerror = () => resolve('');
+          r.readAsDataURL(blob);
+        });
+        if (b64) currentAiPhotoBase64 = b64;
+      }
+
+      if (!b64) {
+        statusEl.textContent = 'Не удалось подготовить снимок для отправки.';
+        return;
+      }
+
+      let userCtx = '';
+      if (isFishMode) {
+        userCtx = 'ЗАДАЧА: Определить вид дикой рыбы на фото (улов рыбака, НЕ растение и НЕ аквариум). Сначала мысленно проверь видимые признаки: один мягкий спинной плавник или два/колючие лучи (у карповых — один мягкий спинной плавник, без клыков и полос окунёвых), тип чешуи или жучек, цвет плавников и глаз. Не пиши про нерезкость, если рыба видна чётко. Ответь строго в 4 коротких пункта без лишней воды:\n1. Основной вид: [Официальное русское название] ([Латынь])\n2. Возможный двойник и как отличить: [1–2 ближайших похожих вида и главный признак различия]\n3. Охранный статус: [Красная книга / ограничения вылова или разрешён к вылову]\n4. Кулинария: [как лучше приготовить улов].';
+      } else {
+        userCtx = buildAiLocationContext(currentAiPhotoIsLive);
+      }
+
+      const response = await fetch(CLOUDFLARE_AI_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageBase64: b64,
+          context: userCtx,
+          vipCode: getAiQuotaState().vipCode
+        })
+      });
+
+      const data = await response.json();
+      const rawAnswer = (data && data.answer) ? String(data.answer).trim() : '';
+
+      if (!rawAnswer || rawAnswer.startsWith('Ошибка') || rawAnswer.startsWith('Служба распознавания') || rawAnswer.startsWith('LIMIT_REACHED')) {
+        statusEl.innerHTML = (rawAnswer || 'Не удалось распознать объект.') +
+          ' <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти по картинке в сети</a>';
+        return;
+      }
+
+      const lines = rawAnswer.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let titleLine = lines[0].replace(/^[\*\-\d\.\)\s]+/, '').replace(/\*\*/g, '');
+      const cleanSubject = titleLine
+        .replace(/^⚠️.*?Похоже на:\s*/i, '')
+        .replace(/^⚠️[^:]+:\s*/i, '')
+        .replace(/\.$/, '')
+        .trim();
+
+      const isFishResult = (typeof fishCatchMirrorMode !== 'undefined' && fishCatchMirrorMode);
+      if (isFishResult && cleanSubject) {
+        titleLine = cleanSubject;
+      }
+
+      const hasNegation = /не\s+(занес[её]н[аоы]?|входит|включен[аоы]?)\s+в\s+красную\s+книгу|обычный\s+вид|вылов\s+разреш[её]н/i.test(rawAnswer);
+      const aiMentionsRedBook = isFishResult && !hasNegation && /красн(ую|ой)\s+книг|вылов\s+запрещ/i.test(rawAnswer);
+      const isRedBookHit = isFishResult && (((typeof isRedBookFish === 'function') && isRedBookFish(titleLine, '')) || aiMentionsRedBook);
+
+      let detailLines = lines.slice(1).map(l => l.replace(/\*\*/g, ''));
+      if (isFishResult && !isRedBookHit) {
+        detailLines = detailLines.filter(l => !/охранный статус|обычный вид|не\s+занес[её]н[аоы]?\s+в\s+красную\s+книгу|вылов\s+разреш[её]н/i.test(l));
+      }
+      const bodyLines = detailLines.join('<br>');
+
+      const redBookBannerHtml = isRedBookHit
+        ? '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+            '<b>📕 Красная книга — вылов запрещён законом!</b><br>' +
+            'При случайной поимке максимально аккуратно снимите рыбу с крючка <b>мокрыми руками</b> (не берите за жабры и не кладите на землю) и <b>сразу отпустите обратно в водоём</b>.' +
+          '</div>'
+        : '';
+
+      const safeTitle = (cleanSubject || titleLine).slice(0, 120).replace(/'/g, "\\'");
+      const titleIcon = isFishResult ? '🐟' : '🌿';
+      const askPromptText = 'Подробнее про: ' + safeTitle + ' — уход, полив и подкормки';
+
+      consumeAiQuota('photo');
+      statusEl.textContent = 'Результат анализа снимка:';
+      resEl.innerHTML =
+        '<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:12px;margin-top:4px;">' +
+          redBookBannerHtml +
+          '<div style="font-size:15.5px;font-weight:800;color:#4ade80;margin-bottom:6px;line-height:1.3;">' + titleIcon + ' ' + titleLine + '</div>' +
+          (bodyLines ? '<div style="font-size:13.5px;color:#e2e8f0;line-height:1.45;' + (isFishResult ? '' : 'margin-bottom:10px;') + '">' + bodyLines + '</div>' : '') +
+          (isFishResult ? '' : (
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<button type="button" class="cv-ask-btn" style="width:100%;" onclick="askAboutIdentified(\'' + askPromptText + '\')">💬 Спросить подробнее</button>' +
+            '</div>'
+          )) +
+        '</div>';
+    } catch (e) {
+      statusEl.innerHTML = 'Не удалось связаться со службой распознавания. <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти совпадения в интернете</a>';
+    }
+  }
+  function askAboutIdentified(questionText) {
+    const ta = document.getElementById('aiQuestionInput');
+    if (ta) {
+      ta.value = questionText;
+      ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    askAiSearch();
+  }
+
+  async function fallbackWebImageSearch() {
+    const statusEl = document.getElementById('aiPhotoStatus');
+    const engine = localStorage.getItem('moya_dacha_advice_engine') || 'google';
+    if (!currentAiPhotoBase64 || !DEFAULT_IMGBB_KEY) {
+      window.open(engine === 'yandex' ? 'https://yandex.ru' : 'https://google.com', '_blank');
+      return;
+    }
+    statusEl.textContent = 'Открываем поиск по картинке…';
+    try {
+      const fd = new FormData();
+      fd.append('key', DEFAULT_IMGBB_KEY);
+      fd.append('image', currentAiPhotoBase64);
+      fd.append('expiration', '600');
+      const res = await fetch(['https://', 'api.imgbb', '.com/1/upload'].join(''), { method: 'POST', body: fd });
+      const json = await res.json();
+      if (json && json.success && json.data && json.data.url) {
+        const imgUrl = encodeURIComponent(json.data.url);
+        const target = engine === 'yandex'
+          ? ['https://', 'yandex.ru/images/search?rpt=imageview&url=', imgUrl].join('')
+          : ['https://', 'lens.google', '.com/uploadbyurl?url=', imgUrl].join('');
+        window.open(target, '_blank');
+      }
+    } catch (err) {}
+  }
+
+  function fillAiQuestion(txt) {
+    const ta = document.getElementById('aiQuestionInput');
+    if (ta) {
+      ta.value = txt;
+      ta.focus();
+    }
+  }
+
+  function saveAdviceEngine() {
+    const ae = document.getElementById('adviceEngineSelect');
+    if (ae) localStorage.setItem('moya_dacha_advice_engine', ae.value);
+  }
+
+  // При желании можно вписать бесплатный ключ с enter.pollinations.ai (необязательно — без него сработает база знаний и справочник сортов):
+  const DEFAULT_POLLINATIONS_KEY = '';
+
+  function detectClimateZone(placeName, lat) {
+    const reg = (placeName || '').toLowerCase();
+    const numLat = Number(lat) || 55.7;
+    if (/краснодар|ростов|ставропол|крым|воронеж|белгород|курск|волгоград|астрахан|саратов/.test(reg) || numLat < 51.5) {
+      return {
+        id: 'south',
+        name: 'Юг и Черноземье',
+        tomatoes: '«Розовый мёд», «Волгоградский 5/95», «Бычье сердце», «Де Барао», «Новичок»',
+        cucumbers: '«Конкурент», «Родничок F1», «Феникс Плюс», «Герман F1»',
+        berries: 'клубника «Альба», «Клери», «Мальвина»; малина «Полка», «Геракл»',
+        trees: 'яблони «Голден Делишес», «Симиренко», «Мельба»; черешня «Ипуть», «Ревна»'
+      };
+    }
+    if (/ленинград|петербург|псков|новгород|карел|вологод|архангел|мурман|калининград/.test(reg) || numLat > 58.5) {
+      return {
+        id: 'nw',
+        name: 'Северо-Запад и Нечерноземье',
+        tomatoes: '«Балконное чудо», «Санька», «Благовест F1», «Верлиока Плюс», «Челнок» (ультраранние, устойчивые к фитофторе)',
+        cucumbers: '«Зозуля F1», «Кураж F1», «Мурашка F1», «Апрельский F1» (теневыносливые для теплиц)',
+        berries: 'клубника «Фестивальная», «Царица», «Купчиха»; жимолость «Морена», «Ленинградский великан»',
+        trees: 'яблони «Антоновка», «Белый налив», «Коричное полосатое», «Медуница»'
+      };
+    }
+    if (/свердлов|челябин|тюмен|новосибир|омск|томск|краснояр|алтай|перм|башкортостан|урал|сибир/.test(reg)) {
+      return {
+        id: 'ural_sib',
+        name: 'Урал и Сибирь',
+        tomatoes: '«Сибирский скороспелый», «Демидов», «Алтайский ранний», «Малахитовая шкатулка», «Метелица»',
+        cucumbers: '«Алтайский ранний 166», «Сибирская гирлянда F1», «Герман F1», «Кураж F1»',
+        berries: 'клубника «Фестивальная ромашка», «Солнечная полянка»; облепиха «Чуйская»; жимолость «Синяя птица»',
+        trees: 'яблони «Уральское наливное», «Мельба», «Серебряное копытце», «Белый налив»'
+      };
+    }
+    return {
+      id: 'center',
+      name: 'Подмосковье и Средняя полоса',
+      tomatoes: 'для теплицы — «Благовест F1», «Де Барао», «Бычье сердце», «Интуиция F1»; для открытого грунта — «Санька», «Белый налив 241», «Дубок»',
+      cucumbers: '«Герман F1», «Кураж F1», «Маша F1», «Зозуля F1» (самоопыляемые без горечи)',
+      berries: 'клубника «Купчиха», «Азия», «Фестивальная», «Елизавета II» (ремонтантная); малина «Гусар», «Жёлтый гигант»',
+      trees: 'яблони «Антоновка», «Мельба», «Медуница», «Конфетное»; груша «Чижовская», «Лада»'
+    };
+  }
+
+  // Для будущего подключения Варианта 2 (Cloudflare Worker + Gemini):
+  const CLOUDFLARE_AI_PROXY_URL = ['https://functions.', 'yandexcloud.net/', 'd4e4ch184esh9gquipu5'].join('');
+
+
+  function openWikiReader(title, htmlBody) {
+    const m = document.getElementById('wikiReaderModal');
+    const t = document.getElementById('wikiReaderTitle');
+    const b = document.getElementById('wikiReaderBody');
+    if (t) t.textContent = title || 'Справочник';
+    if (b) b.innerHTML = htmlBody || '';
+    if (m) m.classList.add('open');
+  }
+
+  function closeWikiReader() {
+    const m = document.getElementById('wikiReaderModal');
+    if (m) m.classList.remove('open');
+  }
+
+  async function openFullWikiArticle(pageTitle) {
+    openWikiReader(pageTitle, '<span style="color:#94a3b8;">⏳ Загружаем подробный материал…</span>');
+    try {
+      const api = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=', encodeURIComponent(pageTitle), '&format=json&origin=*'].join('');
+      const r = await fetch(api);
+      const d = await r.json();
+      const pages = d && d.query && d.query.pages ? Object.values(d.query.pages) : [];
+      const extract = pages[0] && pages[0].extract ? pages[0].extract.trim() : '';
+      if (!extract) {
+        openWikiReader(pageTitle, 'Подробное описание временно недоступно.');
+        return;
+      }
+      const trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n…(сокращено для удобного чтения)') : extract;
+      openWikiReader(pageTitle, trimmed);
+    } catch (e) {
+      openWikiReader(pageTitle, 'Не удалось загрузить статью. Проверьте подключение к интернету.');
+    }
+  }
+
+  function extractTopicKeywords(qRaw) {
+    const stopWords = new Set([
+      'какая','какой','какие','какое','лучше','лучший','лучшие','самый','самая','самые',
+      'что','как','где','когда','почему','зачем','чем','для','или','при','под','над','про',
+      'можно','нужно','надо','стоит','выбрать','посадить','делать','сейчас','моем','моём',
+      'регионе','региона','участке','даче','доме','огороде','саду','теплице','погоде','этом','месяце'
+    ]);
+    const words = qRaw.toLowerCase()
+      .replace(/[^а-яёa-z0-9\s-]/gi, ' ')
+      .split(/\s+/)
+      .filter(function(w) { return w.length >= 3 && !stopWords.has(w); });
+    return words;
+  }
+
+  async function searchWikiKnowledge(qRaw, placeName) {
+    const keywords = extractTopicKeywords(qRaw);
+    const coreTopic = keywords.slice(0, 3).join(' ') || qRaw;
+    const isVarietyQuestion = /сорт|какая|какой|какие|лучш|выбрать|посадить/i.test(qRaw);
+
+    const queriesToTry = [];
+    if (isVarietyQuestion && keywords.length) {
+      queriesToTry.push('Сорта ' + keywords[0]);
+      if (placeName) queriesToTry.push(keywords[0] + ' сорта ' + placeName.split(',')[0]);
+    }
+    queriesToTry.push(coreTopic);
+
+    const foundPages = [];
+    const seenTitles = new Set();
+
+    for (let i = 0; i < queriesToTry.length; i++) {
+      try {
+        const sUrl = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&list=search&srsearch=', encodeURIComponent(queriesToTry[i]), '&utf8=&format=json&origin=*&srlimit=3'].join('');
+        const res = await fetch(sUrl);
+        const data = await res.json();
+        const hits = (data && data.query && data.query.search) ? data.query.search : [];
+        hits.forEach(function(h) {
+          if (!seenTitles.has(h.title)) {
+            seenTitles.add(h.title);
+            foundPages.push(h);
+          }
+        });
+        if (foundPages.length >= 3) break;
+      } catch (e) {}
+    }
+
+    if (!foundPages.length) return null;
+
+    // Загружаем краткие выжимки по топ-2 найденным статьям
+    const blocks = [];
+    const topPages = foundPages.slice(0, 2);
+    for (let j = 0; j < topPages.length; j++) {
+      const p = topPages[j];
+      try {
+        const sumUrl = ['https://', 'ru.wikipedia', '.org/api/rest_v1/page/summary/', encodeURIComponent(p.title)].join('');
+        const r2 = await fetch(sumUrl);
+        const d2 = await r2.json();
+        if (d2 && d2.extract) {
+          const cleanSnippet = p.snippet ? p.snippet.replace(/<[^>]+>/g, '') : '';
+          const safeTitle = p.title.replace(/'/g, "\\'");
+          let textPart = d2.extract;
+          if (cleanSnippet && cleanSnippet.length > 35 && !textPart.includes(cleanSnippet.slice(0, 25))) {
+            textPart += '\n<i>Из раздела:</i> «' + cleanSnippet + '…»';
+          }
+          blocks.push(
+            '<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(148,163,184,0.15);">' +
+              '<div>• <b>' + d2.title + ':</b> ' + textPart + '</div>' +
+              '<div style="margin-top:5px;">' +
+                '<button type="button" class="cv-ask-btn" onclick="openFullWikiArticle(\'' + safeTitle + '\')">📖 Читать полностью внутри приложения</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+      } catch (err) {}
+    }
+
+    // Если нашлись ещё связанные статьи (например, конкретные сорта), выводим их кликабельными тегами
+    const extraChips = foundPages.slice(2, 5).map(function(ep) {
+      const st = ep.title.replace(/'/g, "\\'");
+      return '<button type="button" class="ai-chip" onclick="openFullWikiArticle(\'' + st + '\')">📄 ' + ep.title + '</button>';
+    }).join('');
+
+    if (extraChips) {
+      blocks.push('<div style="margin-top:4px;"><span style="font-size:11.5px;color:#94a3b8;">Похожие темы:</span><div class="ai-chips" style="margin-top:4px;">' + extraChips + '</div></div>');
+    }
+
+    return blocks.join('');
+  }
+
+  function detectClimateZone(placeName, lat) {
+    const reg = (placeName || '').toLowerCase();
+    const numLat = Number(lat) || 55.7;
+    if (/краснодар|ростов|ставропол|крым|воронеж|белгород|курск|волгоград|астрахан|саратов/.test(reg) || numLat < 51.5) {
+      return {
+        name: 'Юг и Черноземье',
+        tomatoes: '«Розовый мёд», «Волгоградский 5/95», «Бычье сердце», «Де Барао»',
+        cucumbers: '«Конкурент», «Родничок F1», «Феникс Плюс», «Герман F1»',
+        berries: 'клубника «Альба», «Клери», «Мальвина»; малина «Полка», «Геракл»',
+        trees: 'яблони «Голден Делишес», «Симиренко»; вишня «Шпанка», «Чудо-вишня»'
+      };
+    }
+    if (/ленинград|петербург|псков|новгород|карел|вологод|архангел|мурман|калининград/.test(reg) || numLat > 58.5) {
+      return {
+        name: 'Северо-Запад и Нечерноземье',
+        tomatoes: '«Балконное чудо», «Санька», «Благовест F1», «Верлиока Плюс»',
+        cucumbers: '«Зозуля F1», «Кураж F1», «Мурашка F1», «Апрельский F1»',
+        berries: 'клубника «Фестивальная», «Царица», «Купчиха»; жимолость «Морена»',
+        trees: 'яблони «Антоновка», «Белый налив»; вишня «Владимирская», «Шоколадница»'
+      };
+    }
+    if (/свердлов|челябин|тюмен|новосибир|омск|томск|краснояр|алтай|перм|башкортостан|урал|сибир/.test(reg)) {
+      return {
+        name: 'Урал и Сибирь',
+        tomatoes: '«Сибирский скороспелый», «Демидов», «Алтайский ранний», «Малахитовая шкатулка»',
+        cucumbers: '«Алтайский ранний 166», «Сибирская гирлянда F1», «Герман F1»',
+        berries: 'клубника «Фестивальная ромашка»; облепиха «Чуйская»; жимолость «Синяя птица»',
+        trees: 'яблони «Уральское наливное», «Мельба»; вишня «Ашинская», «Маяк»'
+      };
+    }
+    return {
+      name: 'Подмосковье и Средняя полоса',
+      tomatoes: 'теплица — «Благовест F1», «Де Барао», «Бычье сердце»; грунт — «Санька», «Дубок»',
+      cucumbers: '«Герман F1», «Кураж F1», «Маша F1», «Зозуля F1»',
+      berries: 'клубника «Купчиха», «Азия», «Фестивальная», «Елизавета II»; малина «Гусар»',
+      trees: 'яблони «Антоновка», «Мельба», «Медуница»; вишня «Владимирская», «Тургеневка», «Шоколадница»'
+    };
+  }
+
+  function buildSeasonalFallback(qRaw, dateStr, placeName, tempTxt, soilTxt) {
+    const q = qRaw.toLowerCase();
+    const m = new Date().getMonth() + 1;
+    const isWinter = (m === 12 || m <= 2);
+    const lat = (typeof cfg !== 'undefined' && cfg && cfg.lat) ? cfg.lat : 55.7;
+    const zone = detectClimateZone(placeName, lat);
+
+    if (q.includes('сорт') || q.includes('семен') || q.includes('регион') || q.includes('посадить')) {
+      return '• <b>Зона вашего участка:</b> ' + zone.name + (placeName ? ' (' + placeName + ')' : '') + '.\n' +
+        '• <b>Томаты:</b> ' + zone.tomatoes + '.\n' +
+        '• <b>Огурцы:</b> ' + zone.cucumbers + '.\n' +
+        '• <b>Ягоды:</b> ' + zone.berries + '.\n' +
+        '• <b>Плодовые:</b> ' + zone.trees + '.';
+    }
+    if (isWinter) {
+      return '• <b>Работы на участке (' + dateStr + (tempTxt ? ', ' + tempTxt : '') + '):</b> подсыпьте рыхлый снег на грядки с озимым чесноком, клубникой и приствольные круги; проверьте крышу теплицы от снежных шапок.\n' +
+        '• <b>Подготовка к сезону:</b> проверьте сроки годности семян, составьте план посадок и подготовьте грунт для рассады.';
+    }
+    return '• <b>С учётом погоды (' + dateStr + (tempTxt ? ', воздух ' + tempTxt : '') + (soilTxt && soilTxt !== '--°C' ? ', почва ' + soilTxt : '') + '):</b> планируйте полив и подкормки по температуре почвы и ночному прогнозу на 5 дней.';
+  }
+
+  async function askAiSearch() {
+    const tCheck = checkAiQuota('text');
+    if (!tCheck.ok) {
+      renderAiQuotaBanner(tCheck.reason);
+      const b = document.getElementById('adviceAnswerBox');
+      if (b) { b.style.display = 'block'; b.textContent = '⏳ ' + tCheck.reason; }
+      return;
+    }
+    const ta = document.getElementById('aiQuestionInput');
+    const ansBox = document.getElementById('adviceAnswerBox');
+    const btn = document.getElementById('askAdviceBtn');
+    const qRaw = ta ? ta.value.trim() : '';
+    if (!qRaw) {
+      if (ta) ta.focus();
+      return;
+    }
+    const oldSos = document.getElementById('aiSosMedicalBox');
+    if (oldSos) oldSos.style.display = 'none';
+    if (isEmergencyHealthQuery(qRaw) && ansBox) {
+      renderNearestMedicalHelp(ansBox, qRaw);
+    }
+
+    const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const placeName = (typeof cfg !== 'undefined' && cfg && cfg.region) ? cfg.region : ((typeof cfg !== 'undefined' && cfg && cfg.name) ? cfg.name : '');
+    const tempTxt = document.getElementById('tempNow') ? document.getElementById('tempNow').textContent.trim() : '';
+    const soilTxt = document.getElementById('soilVal') ? document.getElementById('soilVal').textContent.trim() : '';
+
+    const ctxParts = ['Дата: ' + dateStr];
+    if (placeName) ctxParts.push('Регион: ' + placeName);
+    if (tempTxt && tempTxt !== '--°C') ctxParts.push('погода сейчас ' + tempTxt);
+    if (soilTxt && soilTxt !== '--°C') ctxParts.push('почва ' + soilTxt);
+
+    ansBox.classList.add('open');
+    ansBox.innerHTML = '<span style="color:#94a3b8;">⏳ Ищем ответ в справочнике…</span>';
+    if (btn) btn.disabled = true;
+
+    let finalReply = '';
+
+    // 1. Если подключён ваш Cloudflare Worker (Вариант 2) — спрашиваем его
+    if (CLOUDFLARE_AI_PROXY_URL) {
+      try {
+        const res = await fetch(CLOUDFLARE_AI_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: qRaw, context: ctxParts.join(', ') })
+        });
+        const j = await res.json();
+        if (j && j.answer) finalReply = j.answer.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+      } catch (e) {}
+    }
+
+    // 2. Встроенный поиск по русской Википедии и справочнику сортов (Вариант 1 + Вариант 3, без ключей и лимитов)
+    if (!finalReply) {
+      const wikiHtml = await searchWikiKnowledge(qRaw, placeName);
+      if (wikiHtml) {
+        finalReply = wikiHtml;
+      } else {
+        finalReply = buildSeasonalFallback(qRaw, dateStr, placeName, tempTxt, soilTxt);
+      }
+    }
+
+    ansBox.innerHTML = '<div style="font-size:11.5px;color:#34d399;font-weight:700;margin-bottom:6px;">📋 Ответ справочника (' + dateStr + '):</div>' + finalReply;
+
+    if (btn) btn.disabled = false;
+  }
+  
+  renderAiQuotaBanner();
+
   // Стартовая инициализация приложения при открытии страницы
   (function bootDachagram() {
     try {
       if (typeof applySettingsToUI === 'function') applySettingsToUI();
+      if (typeof applySectionsLayout === 'function') applySectionsLayout();
       if (typeof loadAllData === 'function') loadAllData();
+      if (typeof loadFishSpecies === 'function') loadFishSpecies();
       if (typeof loadBirds === 'function') loadBirds();
     } catch (err) {
       console.error('Boot error:', err);
