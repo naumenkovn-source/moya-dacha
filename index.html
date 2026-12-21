@@ -9,9 +9,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Моя Дача">
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>Моя Дача — Погода, участок и природа</title>
+<title>Зато своё — сад, дом и погода на участке</title>
 <meta name="theme-color" content="#0b1120">
 <style>
   :root {
@@ -480,7 +481,7 @@
 
   .photo-modal {
     position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); display: none;
-    flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 200; cursor: zoom-out;
+    flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 10050; cursor: zoom-out;
   }
   .photo-modal.open { display: flex; }
   .photo-modal img { max-width: 100%; max-height: 75vh; border-radius: 16px; border: 1px solid #334155; object-fit: contain; }
@@ -526,7 +527,8 @@
 
 <div class="header">
   <div>
-    <div class="place-title">🏡 <span id="placeName">Моя Дача</span></div>
+    <div class="place-title" style="display:flex;align-items:center;gap:8px;"><img src="./icon.svg" alt="Зато своё!" style="width:28px;height:28px;border-radius:7px;flex-shrink:0;border:1px solid rgba(146,182,54,0.45);"><span id="placeName">Зато своё!</span></div>
+    <div style="font-size:11.5px;font-weight:700;color:#92b636;letter-spacing:0.2px;margin-top:2px;">Зато своё!</div>
     <div class="place-sub" id="placeRegion" style="display:none;"></div>
   </div>
   <div class="header-right">
@@ -709,8 +711,8 @@
       <input type="file" id="aiCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiPhotoSelected(this)">
       <input type="file" id="aiGalleryInput" accept="image/*" style="display:none;" onchange="handleAiPhotoSelected(this)">
       <div class="ai-btn-grid" style="margin-top:0;">
-        <button type="button" class="sh-invite-btn-main" style="flex:1 1 130px;" onclick="fishCatchMirrorMode=false;document.getElementById('aiCameraInput').click()">📷 Снять фото</button>
-        <button type="button" class="sh-invite-btn-sec" style="flex:1 1 130px;" onclick="fishCatchMirrorMode=false;document.getElementById('aiGalleryInput').click()">🖼 Из галереи</button>
+        <button type="button" class="sh-invite-btn-main" style="flex:1 1 130px;" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;document.getElementById('aiCameraInput').click()">📷 Снять фото</button>
+        <button type="button" class="sh-invite-btn-sec" style="flex:1 1 130px;" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;document.getElementById('aiGalleryInput').click()">🖼 Из галереи</button>
       </div>
       <img id="aiPhotoPreview" class="ai-photo-preview" alt="Выбранное фото">
       <div id="aiPhotoStatus" style="font-size:12.5px;color:#94a3b8;margin-top:6px;"></div>
@@ -742,10 +744,9 @@
   </div>
 </div>
 <div id="foragingSection">
-  <div class="chart-title"><span>Грибы и ягоды</span><span class="model-tag">участок и лес рядом</span></div>
-  <div class="info-card" id="foragingBox">Анализ сезона...</div>
+  <div class="chart-title"><span>Грибы и ягоды</span><span class="model-tag">прогноз слоя и справочник</span></div>
+  <div class="info-card" id="foragingBox">Анализ сезона и погоды...</div>
 </div>
-
 <div id="birdsSection">
   <div class="chart-title"><span>Птицы рядом</span><span class="model-tag">радиус 15 км • iNaturalist</span></div>
   <div class="info-card" id="birdsBox">Поиск наблюдений рядом...</div>
@@ -767,7 +768,7 @@
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <h2 id="modalTitle">Где находится ваш дом или дача?</h2>
-    <p id="modalSub">Укажите местоположение — мы сразу покажем погоду, советы для теплиц и полива, состояние почвы и природу вокруг.</p>
+    <p id="modalSub"><span style="display:block;color:#a3e635;font-weight:700;margin-bottom:5px;">Хлопот хватает — зато своё: погода на участке, советы по саду, досуг и присмотр за домом.</span>Укажите местоположение — мы сразу настроим прогноз, подсказки для сада и контроль участка.</p>
     <div id="modalCoordsInfo" style="font-size:12.5px;color:#94a3b8;margin:-6px 0 10px;"></div>
 
     <div class="places-manage-box" id="placesManageBox" style="display:none;">
@@ -1076,7 +1077,7 @@
     if (!url) return;
     document.getElementById('photoModalImg').src = url;
     document.getElementById('photoModalTitle').textContent = title;
-    document.getElementById('photoModal').classList.add('open');
+    const pm = document.getElementById('photoModal'); pm.style.zIndex = '10050'; pm.classList.add('open');
   }
 
   async function detectWaterBody() {
@@ -3088,19 +3089,282 @@
     box.innerHTML = tips.map(t => `<div class="advice-item">${t}</div>`).join('');
   }
 
+  const FORAGING_DB = {
+    spring: {
+      mushrooms: [
+        { name: 'Сморчок съедобный', lat: 'Morchella esculenta', place: 'Опушки лиственных лесов, старые гари и прогреваемые поляны у осин и берёз', warn: 'Схож со строчком обыкновенным — обязательна варка 15–20 мин со сливом отвара.' },
+        { name: 'Сморчковая шапочка', lat: 'Verpa bohemica', place: 'Сырые осинники и лиственные перелески сразу после схода снега', warn: 'Условно-съедобный весенний гриб: перед готовкой отваривать 15 мин и сливать отвар.' },
+        { name: 'Майская рядовка', lat: 'Calocybe gambosa', place: 'Светлые опушки, луга и лесные поляны в конце мая', warn: 'Отличается мучным запахом и частыми белыми пластинками; не путать с ядовитой волоконницей.' }
+      ],
+      berries: [
+        { name: 'Клюква весенняя (подснежная)', lat: 'Vaccinium oxycoccos', place: 'Верховые сфагновые болота и торфяники сразу после таяния снега', warn: 'Перезимовавшая клюква слаще осенней, но очень нежная — собирайте аккуратно.' }
+      ]
+    },
+    earlySummer: {
+      mushrooms: [
+        { name: 'Лисичка обыкновенная', lat: 'Cantharellus cibarius', place: 'Мшистые хвойные и смешанные леса, опушки березняков после тёплых дождей', warn: 'Двойник — ложная лисичка (ярко-оранжевые тонкие частые пластинки вместо толстых складок).' },
+        { name: 'Маслёнок зернистый', lat: 'Suillus granulatus', place: 'Молодые сосняки, песчаные опушки и посадки сосны рядом с участками', warn: 'Не путать с перечным грибом (мелкий, с красноватыми порами и жгучим вкусом).' },
+        { name: 'Подберёзовик обыкновенный', lat: 'Leccinum scabrum', place: 'Берёзовые рощи, светлые перелески и заросшие края полей (первые «колосовики»)', warn: 'Схож с желчным грибом (у желчного розоватый низ шляпки, тёмная сетка на ножке и сильная горечь).' }
+      ],
+      berries: [
+        { name: 'Земляника лесная', lat: 'Fragaria vesca', place: 'Солнечные вырубки, лесные поляны, сухие пригорки и опушки', warn: 'Отличается от костяники и лапчатки поникающими ароматными ягодами и тройчатыми листьями.' },
+        { name: 'Черника обыкновенная', lat: 'Vaccinium myrtillus', place: 'Влажные сосновые и еловые леса с зеленомошным покровом', warn: 'Опасно путать с ядовитым вороньим глазом (одна крупная чёрная ягода в центре 4 листьев).' }
+      ]
+    },
+    lateSummerAutumn: {
+      mushrooms: [
+        { name: 'Белый гриб (боровик)', lat: 'Boletus edulis', place: 'Ельники, сосновые боры, дубравы и старые березняки после прохладных рос', warn: 'Опасный двойник — желчный гриб (розовые поры и чёрная сетка на ножке) и сатанинский гриб.' },
+        { name: 'Подосиновик красный', lat: 'Leccinum aurantiacum', place: 'Осинники, смешанные леса, молодые поросли осины и берёзы', warn: 'Мякоть на срезе синеет и чернеет — это нормальный признак для подосиновиков.' },
+        { name: 'Опёнок осенний', lat: 'Armillaria mellea', place: 'Пни, валежник и комли старых лиственных и хвойных деревьев большими семьями', warn: 'Смертельно опасный двойник — галерина окаймлённая и ложноопёнок серно-жёлтый (без плёнчатого кольца и с зеленовато-серыми пластинками).' },
+        { name: 'Рыжик настоящий', lat: 'Lactarius deliciosus', place: 'Молодые ельники и сосняки на прогреваемых опушках в конце лета и осенью', warn: 'На изломе выделяет оранжевый млечный сок, который постепенно зеленеет.' }
+      ],
+      berries: [
+        { name: 'Брусника обыкновенная', lat: 'Vaccinium vitis-idaea', place: 'Сухие сосновые боры, брусничники и кочки на окраинах болот', warn: 'Схожа с толокнянкой (у толокнянки листья сужены к основанию и мучнистая безвкусная ягода).' },
+        { name: 'Малина лесная', lat: 'Rubus idaeus', place: 'Старые вырубки, лесные овраги, гари и опушки с богатой почвой', warn: 'Не путать с ядовитым волчьим лыком (ярко-красные ягоды сидят пучками прямо на голой коре стволика).' },
+        { name: 'Клюква болотная', lat: 'Vaccinium oxycoccos', place: 'Сфагновые верховые болота с сентября до самых заморозков', warn: 'Собирайте только полностью окрашенные тёмно-красные ягоды.' }
+      ]
+    },
+    winter: {
+      mushrooms: [
+        { name: 'Зимний опёнок (фламмулина)', lat: 'Flammulina velutipes', place: 'Пни и стволы ивы, осины, клёна и тополя в оттепели с ноября по март', warn: 'Отличается бархатистой тёмно-коричневой ножкой без кольца и бледно-жёлтыми пластинками.' },
+        { name: 'Вёшенка устричная', lat: 'Pleurotus ostreatus', place: 'Валежник и сухостой лиственных деревьев в позднюю осень и мягкие зимние оттепели', warn: 'Растёт плотными многоярусными сростками с белыми нисходящими пластинками.' },
+        { name: 'Чага (берёзовый гриб)', lat: 'Inonotus obliquus', place: 'Стволы взрослых живых берёз в любое время года', warn: 'Не путать с ложным трутовиком (у чаги бесформенный чёрный растрескавшийся нарост без копытообразной шляпки).' }
+      ],
+      berries: [
+        { name: 'Калина обыкновенная', lat: 'Viburnum opulus', place: 'Опушки влажных лесов, берега рек и лесные овраги после первых морозов', warn: 'После подмораживания горечь уходит; не путать с крушиной ломкой (у крушины чёрные ягоды без косточки-сердечка).' },
+        { name: 'Шиповник майский', lat: 'Rosa majalis', place: 'Лесные поляны, пойменные луга и заросли кустарников по берегам рек', warn: 'При заваривании процеживайте настой через марлю, чтобы убрать мелкие волоски внутри плодов.' }
+      ]
+    }
+  };
+
+  let lastForagingWeather = null;
+  let foragingPreviewSeason = 'auto';
+  let currentForagingPool = [];
+  let foragingPoolCoordsKey = '';
+
+  const FORAGING_TOXIC_WORDS = [
+    'поганка', 'мухомор', 'галерина', 'ложноопёнок', 'ложноопенок', 'сатанинский',
+    'свинушка', 'строчок', 'волоконница', 'говорушка беловатая', 'энтолома',
+    'паутинник', 'лепиота', 'рядовка тигровая', 'рядовка ядовитая',
+    'волчье лыко', 'волчеягодник', 'вороний глаз', 'белладонна', 'красавка',
+    'белена', 'дурман', 'ландыш', 'паслён', 'паслен', 'крушина', 'бересклет',
+    'amanita', 'galerina', 'hypholoma', 'paxillus', 'gyromitra', 'inocybe', 'daphne', 'paris quadrifolia'
+  ];
+
+  const FORAGING_REDBOOK_WORDS = [
+    'грифола', 'гриб-баран', 'ежовик коралловидный', 'ежевик коралловидный',
+    'спарассис', 'саркосома', 'мухомор шишкообразный', 'трюфель летний',
+    'шишкогриб', 'княженика', 'grifola', 'hericium coralloides', 'sparassis', 'sarcosoma', 'rubus arcticus'
+  ];
+
+  function isToxicLocalForaging(ru, lat) {
+    const low = ((ru || '') + ' ' + (lat || '')).toLowerCase();
+    return FORAGING_TOXIC_WORDS.some(w => low.includes(w));
+  }
+
+  function isRedBookLocalForaging(ru, lat) {
+    const low = ((ru || '') + ' ' + (lat || '')).toLowerCase();
+    return FORAGING_REDBOOK_WORDS.some(w => low.includes(w));
+  }
+
+  function setForagingSeasonTab(seasonKey) {
+    foragingPreviewSeason = seasonKey;
+    if (lastForagingWeather) renderForaging(lastForagingWeather);
+  }
+
+  async function enrichBerryFruitingPhotos(mergedList, cacheKey) {
+    const obsBase = ['https://api.', 'inaturalist.', 'org/v1/observations'].join('');
+    let updated = false;
+    for (const item of mergedList) {
+      if (item.kind !== 'berry' || !item.taxon || !item.taxon.id) continue;
+      try {
+        // term_id=12 & term_value_id=14 в iNaturalist — фенология "Плодоношение" (фото с ягодами, а не цветами)
+        const u = `${obsBase}?taxon_id=${item.taxon.id}&term_id=12&term_value_id=14&photos=true&quality_grade=research&per_page=1`;
+        const res = await fetch(u);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const obs = data && Array.isArray(data.results) ? data.results[0] : null;
+        const ph = obs && Array.isArray(obs.photos) ? obs.photos[0] : null;
+        if (ph && ph.url) {
+          item.taxon.default_photo = {
+            square_url: ph.url,
+            medium_url: ph.url.replace('/square.', '/medium.')
+          };
+          updated = true;
+        }
+      } catch (_) {}
+    }
+    if (updated) {
+      try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: mergedList })); } catch (_) {}
+      const m = document.getElementById('wikiReaderModal');
+      const t = document.getElementById('wikiReaderTitle');
+      if (m && m.classList.contains('open') && t && t.textContent.startsWith('Грибы и ягоды в радиусе 25 км')) {
+        openAllForagingModal();
+      }
+    }
+  }
+
+  async function loadLocalForagingPool() {
+    const latNum = (typeof cfg !== 'undefined' && cfg && Number.isFinite(Number(cfg.lat))) ? Number(cfg.lat) : 55.75;
+    const lonNum = (typeof cfg !== 'undefined' && cfg && Number.isFinite(Number(cfg.lon))) ? Number(cfg.lon) : 37.62;
+    const coordKey = latNum.toFixed(2) + '_' + lonNum.toFixed(2);
+    if (foragingPoolCoordsKey === coordKey && currentForagingPool.length) {
+      return;
+    }
+
+    const cacheKey = 'md_forage_25km_v2_' + coordKey;
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (cached && Array.isArray(cached.items) && cached.items.length && (Date.now() - cached.ts) < 12 * 3600 * 1000) {
+        currentForagingPool = cached.items;
+        foragingPoolCoordsKey = coordKey;
+        updateForagingAllBtn();
+        return;
+      }
+    } catch (_) {}
+
+    try {
+      const baseApi = ['https://api.', 'inaturalist.', 'org/v1/observations/species_counts'].join('');
+      // 1) Крупные грибы в радиусе 25 км (без лишайников Lecanoromycetes=54743 и ржавчинных Pucciniales=48251)
+      const fungiUrl = `${baseApi}?lat=${latNum}&lng=${lonNum}&radius=25&iconic_taxa=Fungi&without_taxon_id=54743,48251&quality_grade=research&locale=ru&per_page=35`;
+      // 2) Только настоящие лесные и луговые ягодные роды (Fragaria=50298, Vaccinium=48353, Rubus=47544, Viburnum=54586, Rosa=53438, Sorbus=53783, Ribes=47130)
+      const berryUrl = `${baseApi}?lat=${latNum}&lng=${lonNum}&radius=25&taxon_id=50298,48353,47544,54586,53438,53783,47130&quality_grade=research&locale=ru&per_page=20`;
+
+      const [rFungi, rBerries] = await Promise.all([
+        fetch(fungiUrl).then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch(berryUrl).then(r => r.ok ? r.json() : null).catch(() => null)
+      ]);
+
+      const merged = [];
+      const seenIds = new Set();
+      const treeBan = ['черёмуха', 'черемуха', 'вишня', 'слива', 'яблоня', 'груша', 'prunus', 'malus', 'pyrus'];
+
+      const pushItems = (list, kind, limit) => {
+        let added = 0;
+        for (const item of (list || [])) {
+          if (added >= limit) break;
+          const tx = item && item.taxon;
+          if (!tx || !tx.default_photo || !tx.preferred_common_name) continue;
+          if (seenIds.has(tx.id)) continue;
+          if (!/[а-яё]/i.test(tx.preferred_common_name)) continue;
+          const lowCheck = (tx.preferred_common_name + ' ' + (tx.name || '')).toLowerCase();
+          if (kind === 'berry' && treeBan.some(b => lowCheck.includes(b))) continue;
+          seenIds.add(tx.id);
+          merged.push({ kind, count: item.count || 0, taxon: tx });
+          added++;
+        }
+      };
+
+      pushItems(rBerries && rBerries.results, 'berry', 10);
+      pushItems(rFungi && rFungi.results, 'mushroom', 18);
+
+      if (merged.length) {
+        currentForagingPool = merged;
+        foragingPoolCoordsKey = coordKey;
+        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: merged })); } catch (_) {}
+        updateForagingAllBtn();
+        enrichBerryFruitingPhotos(merged, cacheKey);
+      }
+    } catch (_) {}
+  }
+  function updateForagingAllBtn() {
+    const btn = document.getElementById('btnAllForaging25km');
+    if (btn && currentForagingPool.length) {
+      btn.style.display = 'inline-flex';
+      btn.textContent = '📋 Все грибы и ягоды (' + currentForagingPool.length + ')';
+    }
+  }
+
+  function openAllForagingModal() {
+    const m = document.getElementById('wikiReaderModal');
+    const t = document.getElementById('wikiReaderTitle');
+    const b = document.getElementById('wikiReaderBody');
+    if (!m || !b || !currentForagingPool.length) return;
+
+    if (t) t.textContent = 'Грибы и ягоды в радиусе 25 км (' + currentForagingPool.length + ')';
+    wikiReturnTarget = '';
+    const botBtn = document.getElementById('wikiReaderBottomBtn');
+    if (botBtn) botBtn.textContent = 'Закрыть';
+
+    b.scrollTop = 0;
+    b.style.whiteSpace = 'normal';
+    b.innerHTML =
+      '<div style="font-size:12.5px;color:#fde68a;background:rgba(146,64,14,0.28);border:1px solid rgba(251,191,36,0.35);border-radius:9px;padding:7px 9px;margin-bottom:8px;">⚠️ Отмечены натуралистами в радиусе 25 км. В списке есть как съедобные, так и ядовитые виды — берите только 100% знакомые!<br><span style="color:#bbf7d0;">🌲 Мы заранее подскажем по погоде и прогреву почвы, когда начнётся активный слой сбора — заглядывайте в приложение почаще!</span></div>' +
+      currentForagingPool.map(item => {
+        const tx = item.taxon || {};
+        const nm = tx.preferred_common_name || tx.name || 'Вид';
+        const lat = tx.name || '';
+        const cnt = item.count || 0;
+        const isTox = isToxicLocalForaging(nm, lat);
+        const isRb = isRedBookLocalForaging(nm, lat);
+        const kindBadge = item.kind === 'berry' ? '🍓 Ягода' : '🍄 Гриб';
+        const thumb = (tx.default_photo && tx.default_photo.square_url) ? tx.default_photo.square_url : '';
+        const full = (tx.default_photo && (tx.default_photo.medium_url || tx.default_photo.square_url)) || '';
+        const safeNm = nm.replace(/'/g, "\\'");
+        const safeLat = lat.replace(/'/g, "\\'");
+
+        return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,163,184,0.18);">' +
+          (thumb ? '<img src="' + thumb + '" alt="" onclick="openPhoto(\'' + full + '\', \'' + safeNm + '\')" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;cursor:zoom-in;">' : '') +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:700;font-size:14.5px;color:#f8fafc;">' + nm +
+              ' <span style="font-size:11px;color:#cbd5e1;background:rgba(255,255,255,0.08);padding:1px 6px;border-radius:6px;">' + kindBadge + '</span>' +
+              (isTox ? ' <span style="font-size:11px;color:#fca5a5;background:rgba(220,38,38,0.32);border:1px solid rgba(248,113,113,0.5);padding:1px 6px;border-radius:6px;">☠️ Ядовит / несъедобен</span>' : '') +
+              (isRb ? ' <span style="font-size:11px;color:#fca5a5;background:rgba(220,38,38,0.28);border:1px solid rgba(248,113,113,0.45);padding:1px 6px;border-radius:6px;">📕 Красная книга</span>' : '') +
+            '</div>' +
+            (lat && lat !== nm ? '<div style="font-size:12px;color:#94a3b8;font-style:italic;">' + lat + (cnt ? ' • находок рядом: ' + cnt : '') + '</div>' : '') +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;">' +
+              '<button type="button" onclick="openSpeciesArticleFromList(\'' + safeNm + '\', \'' + safeLat + '\', event, \'foraging\')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📖 О виде и двойниках</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+    m.style.display = 'flex';
+    m.style.zIndex = '9999';
+    m.classList.add('open');
+  }
+
+  async function fetchTaxonPhotoCached(latName) {
+    const key = 'md_taxon_img_v2_' + latName.toLowerCase().replace(/\s+/g, '_');
+    try {
+      const cached = JSON.parse(localStorage.getItem(key) || 'null');
+      if (cached && cached.url && (Date.now() - cached.ts) < 7 * 24 * 3600 * 1000) {
+        return cached;
+      }
+    } catch (_) {}
+
+    try {
+      const apiUrl = ['https://api.', 'inaturalist.', 'org/v1/taxa?q=', encodeURIComponent(latName), '&rank=species&per_page=1&locale=ru'].join('');
+      const res = await fetch(apiUrl);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const t = data && Array.isArray(data.results) ? data.results[0] : null;
+      if (t && t.default_photo) {
+        const obj = {
+          ts: Date.now(),
+          thumb: t.default_photo.square_url || t.default_photo.medium_url,
+          url: t.default_photo.medium_url || t.default_photo.square_url
+        };
+        try { localStorage.setItem(key, JSON.stringify(obj)); } catch (_) {}
+        return obj;
+      }
+    } catch (_) {}
+    return null;
+  }
   function renderForaging(w) {
-    const h = w.hourly || {};
-    const d = w.daily || {};
-    const cur = w.current || {};
+    lastForagingWeather = w;
+    const box = document.getElementById('foragingBox');
+    if (!box) return;
+
+    const h = (w && w.hourly) || {};
+    const d = (w && w.daily) || {};
+    const cur = (w && w.current) || {};
     const idxNow = (typeof findCurrentHourIdx === 'function') ? findCurrentHourIdx(h.time, cur.time) : 0;
 
     const nowDate = new Date();
     const month = nowDate.getMonth() + 1;
     const absLat = cfg && cfg.lat ? Math.abs(cfg.lat) : 55;
     const isColdRegion = absLat >= 46;
-    const isWinter = isColdRegion && (month === 12 || month <= 3);
-    const isSpring = isColdRegion && (month === 4 || month === 5);
-    const isSummer = month >= 6 && month <= 7;
 
     let rain7d = 0;
     const pSum = d.precipitation_sum || [];
@@ -3116,60 +3380,112 @@
       tempSwing = (d.temperature_2m_max[0] || 0) - (d.temperature_2m_min[0] || 0);
     }
 
-    const box = document.getElementById('foragingBox');
-    if (!box) return;
+    // Определяем реальный сезон по дате и широте
+    let realSeason = 'lateSummerAutumn';
+    if (isColdRegion && (month === 12 || month <= 3)) realSeason = 'winter';
+    else if (isColdRegion && (month === 4 || month === 5)) realSeason = 'spring';
+    else if (month >= 6 && month <= 7) realSeason = 'earlySummer';
 
-    if (isWinter) {
+    const activeSeason = foragingPreviewSeason === 'auto' ? realSeason : foragingPreviewSeason;
+    const pool = FORAGING_DB[activeSeason] || FORAGING_DB.lateSummerAutumn;
+
+    const daySeed = nowDate.getFullYear() * 372 + month * 31 + nowDate.getDate();
+    const mushItem = pool.mushrooms[daySeed % pool.mushrooms.length];
+    const berryItem = pool.berries[daySeed % pool.berries.length];
+
+    // Формируем прогноз слоя по погоде
+    let forecastBadge = '';
+    let forecastColor = '#34d399';
+    let forecastText = '';
+
+    if (realSeason === 'winter') {
       const curT = cur.temperature_2m !== undefined ? cur.temperature_2m : soilT;
-      const thawNote = curT >= 0
-        ? 'Сейчас оттепель (' + (curT > 0 ? '+' : '') + curT.toFixed(1) + '°C): на старых лиственных пнях и валежнике изредка встречается зимний опёнок (фламмулина).'
-        : 'Почва и лесная подстилка промёрзли, грибница спит под снегом до весны.';
-      box.innerHTML =
-        '<div class="forage-item">🍄 <b>Обстановка:</b> <span style="color:#7dd3fc;font-weight:700;">❄️ Сезон грибов и ягод закрыт до весны</span><br>' +
-        thawNote + '</div>' +
-        '<div class="forage-item">🌲 <b>Памятка для прогулок в лесу:</b> берите только 100% знакомые грибы, не сбивайте незнакомые и не повреждайте кору живых деревьев — через трещины в ствол попадают споры трутовиков и дерево начинает болеть.</div>';
-      return;
-    }
-
-    let statusTitle = '';
-    let statusDesc = '';
-
-    if (soilT < 5) {
-      statusTitle = '❄️ Почва слишком холодная (' + soilT.toFixed(1) + '°C)';
-      statusDesc = 'Грибница ещё не прогрелась — ждём устойчивого тепла выше +7…+8°C и тёплых дождей.';
+      forecastColor = '#7dd3fc';
+      if (curT >= 0) {
+        forecastBadge = '🌡 Зимняя оттепель (' + (curT > 0 ? '+' : '') + curT.toFixed(1) + '°C)';
+        forecastText = 'Основной сезон закрыт до весны, но в оттепель на лиственных пнях и валежнике идёт зимний опёнок (фламмулина) и вёшенка.';
+      } else {
+        forecastBadge = '❄️ Снежный покров и мороз (' + curT.toFixed(1) + '°C)';
+        forecastText = 'Грибница спит под снегом до весеннего прогрева почвы. Сейчас доступны только чага на берёзах и подмороженная калина/шиповник.';
+      }
+    } else if (soilT < 5) {
+      forecastColor = '#7dd3fc';
+      forecastBadge = '🌡 Почва ещё холодная (' + soilT.toFixed(1) + '°C)';
+      forecastText = 'Массовый слой ещё не начался — ждём прогрева верхнего слоя почвы выше +7…+8°C, первыми пойдут ' + pool.mushrooms.map(m => m.name.toLowerCase()).slice(0, 2).join(' и ') + '.';
     } else if (rain7d < 6 && soilM < 32) {
-      statusTitle = '🏜 В лесу суховато (осадков ~' + Math.round(rain7d) + ' мм)';
-      statusDesc = 'Грибам не хватает влаги — проверяйте только низины, овраги, мшистые места и берега лесных ручьёв.';
+      forecastColor = '#facc15';
+      forecastBadge = '🏜 В лесу суховато (осадков ~' + Math.round(rain7d) + ' мм)';
+      forecastText = 'Грибница ждёт дождей: сейчас единичные находки возможны только в сырых низинах, оврагах и мхах.';
     } else if (rain7d >= 12 && soilT >= 8 && soilT <= 24) {
-      statusTitle = '🧺 Самое время с корзиной!';
-      statusDesc = 'За неделю прошли хорошие дожди (~' + Math.round(rain7d) + ' мм)' +
-        (tempSwing >= 7 ? ' и был освежающий перепад температур' : '') +
-        ' — отличные условия для роста грибов.';
+      forecastColor = '#34d399';
+      forecastBadge = '🧺 Вовсю идёт слой! (дожди ~' + Math.round(rain7d) + ' мм)';
+      forecastText = 'Почва тёплая (' + soilT.toFixed(1) + '°C) и влажная (' + soilM + '%)' +
+        (tempSwing >= 7 ? ', а ночной перепад температур запустил волну роста' : '') +
+        ' — сейчас активно идут ' + pool.mushrooms.map(m => m.name.toLowerCase()).join(', ') + '.';
     } else {
-      statusTitle = '🌿 Умеренный выход грибов';
-      statusDesc = 'Влажность почвы ' + soilM + '%, температура ' + soilT.toFixed(1) + '°C — локально грибы уже есть в прогреваемых местах и на опушках.';
+      forecastColor = '#34d399';
+      forecastBadge = '🌿 Умеренный выход слоя';
+      forecastText = 'Влажность почвы ' + soilM + '%, температура ' + soilT.toFixed(1) + '°C — локально уже встречаются ' + pool.mushrooms.map(m => m.name.toLowerCase()).slice(0, 2).join(' и ') + ' на прогреваемых опушках.';
     }
 
-    let seasonBlock1 = '';
-    let seasonBlock2 = '';
+    const tabs = [
+      { id: 'auto', label: 'Сейчас' },
+      { id: 'spring', label: 'Весна' },
+      { id: 'earlySummer', label: 'Начало лета' },
+      { id: 'lateSummerAutumn', label: 'Лето–осень' }
+    ];
+    const allBtnStyle = currentForagingPool.length ? 'display:inline-flex;' : 'display:none;';
+    const allBtnText = '📋 Все грибы и ягоды (' + currentForagingPool.length + ')';
+    const tabsHtml = '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 10px;"><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+      tabs.map(t => {
+        const isAct = foragingPreviewSeason === t.id;
+        return `<button type="button" onclick="setForagingSeasonTab('${t.id}')" style="padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ${isAct ? 'rgba(74,222,128,0.55)' : 'rgba(255,255,255,0.16)'};background:${isAct ? 'rgba(22,163,74,0.25)' : 'rgba(255,255,255,0.05)'};color:${isAct ? '#bbf7d0' : '#cbd5e1'};">${t.label}</button>`;
+      }).join('') +
+      '</div><button type="button" id="btnAllForaging25km" onclick="openAllForagingModal()" style="' + allBtnStyle + 'align-items:center;gap:4px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">' + allBtnText + '</button></div>';
 
-    if (isSpring) {
-      seasonBlock1 = '🍄 <b>Весенние грибы (важно для здоровья):</b> появляются сморчки и внешне похожие на них строчки. <b>Осторожно:</b> строчки могут содержать опасные токсины — берите только точно знакомые грибы, обязательно отваривайте со сливом отвара и не собирайте у дорог и промзон.';
-      seasonBlock2 = '🌳 <b>Если собираете берёзовый сок (как не погубить дерево):</b> выбирайте только взрослые берёзы (ствол толще 25–30 см), не делайте глубоких зарубок топором (достаточно отверстия до 2–3 см) и обязательно плотно закройте его деревянной пробкой с садовым варом, чтобы дерево не погибло от грибка.';
-    } else if (isSummer) {
-      seasonBlock1 = '🌲 <b>На участке и у сосен:</b> при достаточной влаге появляются первые летние маслята (зернистые) и сыроежки. Аккуратно срезайте или выкручивайте гриб, не разрывая лесную подстилку и грибницу.';
-      seasonBlock2 = '🍓 <b>В лесу и на опушках:</b> на солнечных вырубках и полянах поспевает лесная земляника и черника, а в прогретых березняках и хвойниках после тёплых дождей — первые белые и лисички.';
-    } else {
-      seasonBlock1 = '🌲 <b>На участке (рядом с соснами):</b> после дождей и прохладных ночей активно растут осенние (настоящие) маслята с плёнкой-кольцом на ножке — вплоть до устойчивых заморозков.';
-      seasonBlock2 = '🍂 <b>В лесу и на болотах:</b> основной слой белых, подосиновиков, подберёзовиков и опят, а на лесных полянах и мхах — сезон брусники и клюквы. Берите только 100% знакомые грибы.';
-    }
+    const mSafeName = mushItem.name.replace(/'/g, "\\'");
+    const mSafeLat = mushItem.lat.replace(/'/g, "\\'");
+    const bSafeName = berryItem.name.replace(/'/g, "\\'");
+    const bSafeLat = berryItem.lat.replace(/'/g, "\\'");
+
+    const renderBioTile = (imgId, tagCls, tagText, item, safeName, safeLat) => `
+      <div class="bio-subcard" style="align-items:flex-start;cursor:default;">
+        <img id="${imgId}" class="bio-img" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='64' height='64'><rect width='64' height='64' rx='10' fill='%231e293b'/></svg>" alt="${item.name}" style="cursor:zoom-in;" title="Увеличить фото">
+        <div style="flex:1;min-width:0;">
+          <div class="${tagCls}">${tagText}</div>
+          <div class="bio-name">${item.name} <span style="font-size:12px;font-weight:400;color:#94a3b8;">(${item.lat})</span></div>
+          <div class="bio-desc" style="margin-top:3px;">📍 <b>Где искать:</b> ${item.place}</div>
+          <div style="font-size:12px;color:#fde68a;background:rgba(146,64,14,0.28);border:1px solid rgba(251,191,36,0.35);border-radius:7px;padding:4px 7px;margin-top:5px;">⚠️ ${item.warn}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
+            <button type="button" onclick="openSpeciesArticleFromList('${safeName}', '${safeLat}', event, '')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">📖 О виде и двойниках</button>
+          </div>
+        </div>
+      </div>`;
 
     box.innerHTML =
-      '<div class="forage-item">🍄 <b>Обстановка:</b> <span style="color:#34d399;font-weight:700;">' + statusTitle + '</span><br>' + statusDesc + '</div>' +
-      '<div class="forage-item">' + seasonBlock1 + '</div>' +
-      '<div class="forage-item">' + seasonBlock2 + '</div>';
-  }
+      '<div class="forage-item" style="margin-bottom:4px;"><b>Прогноз слоя:</b> <span style="color:' + forecastColor + ';font-weight:700;">' + forecastBadge + '</span><br>' + forecastText + '</div>' +
+      tabsHtml +
+      renderBioTile('forageMushImg', 'bio-tag-day', '🍄 ГРИБ СЕЗОНА', mushItem, mSafeName, mSafeLat) +
+      renderBioTile('forageBerryImg', 'bio-tag-week', '🍓 ЯГОДА СЕЗОНА', berryItem, bSafeName, bSafeLat) +
+      '<div style="font-size:12px;color:#94a3b8;margin-top:6px;">🌲 <b>Правило безопасности:</b> справочник носит ознакомительный характер — берите в корзину только те грибы и ягоды, которые вы лично знаете на 100%.</div>';
 
+    // Подгружаем реальные фото вида из iNaturalist
+    fetchTaxonPhotoCached(mushItem.lat).then(ph => {
+      const el = document.getElementById('forageMushImg');
+      if (el && ph && ph.thumb) {
+        el.src = ph.thumb;
+        el.onclick = () => openPhoto(ph.url, mushItem.name + ' (' + mushItem.lat + ')');
+      }
+    });
+    loadLocalForagingPool();
+    fetchTaxonPhotoCached(berryItem.lat).then(ph => {
+      const el = document.getElementById('forageBerryImg');
+      if (el && ph && ph.thumb) {
+        el.src = ph.thumb;
+        el.onclick = () => openPhoto(ph.url, berryItem.name + ' (' + berryItem.lat + ')');
+      }
+    });
+  }
   async function renderFishing(d) {
     if (!cfg.fishing) return;
     const box = document.getElementById('fishBox');
@@ -4320,6 +4636,11 @@ function renderForecast(d) {
         openAllFishModal();
         return;
       }
+      if (wikiReturnTarget === 'foraging') {
+        wikiReturnTarget = '';
+        openAllForagingModal();
+        return;
+      }
       if (wikiReturnTarget === 'birds' || wikiReturnToBirdsList) {
         wikiReturnTarget = '';
         wikiReturnToBirdsList = false;
@@ -4890,7 +5211,7 @@ function renderForecast(d) {
     wikiReturnTarget = backType || '';
     const botBtn = document.getElementById('wikiReaderBottomBtn');
     if (botBtn) {
-      botBtn.textContent = backType === 'fish' ? '← Назад к списку рыб' : (backType === 'birds' ? '← Назад к списку птиц' : 'Закрыть');
+      botBtn.textContent = backType === 'fish' ? '← Назад к списку рыб' : (backType === 'birds' ? '← Назад к списку птиц' : (backType === 'foraging' ? '← Назад к списку грибов и ягод' : 'Закрыть'));
     }
 
     b.scrollTop = 0;
@@ -5129,13 +5450,109 @@ function renderForecast(d) {
     return renderAstro(data);
   }
 
+  const FULL_MOON_NAMES_RU = [
+    'Волчья Луна',      // Январь
+    'Снежная Луна',     // Февраль
+    'Червячная Луна',   // Март
+    'Розовая Луна',     // Апрель
+    'Цветочная Луна',   // Май
+    'Клубничная Луна',  // Июнь
+    'Оленья Луна',      // Июль
+    'Осетровая Луна',   // Август
+    'Урожайная Луна',   // Сентябрь
+    'Охотничья Луна',   // Октябрь
+    'Бобровая Луна',    // Ноябрь
+    'Холодная Луна'     // Декабрь
+  ];
+
+  function getNextFullMoonInfo(nowDate) {
+    const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const synodic = 29.53058867 * 86400 * 1000;
+    const nowMs = nowDate.getTime();
+    const phase = (((nowMs - knownNewMoon) % synodic) + synodic) % synodic / synodic;
+    const isFullToday = phase >= 0.47 && phase < 0.53;
+
+    const deltaPhase = isFullToday ? 0 : ((0.5 - phase + 1) % 1);
+    const targetDate = new Date(nowMs + deltaPhase * synodic);
+
+    const todayZero = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+    const targetZero = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+    const diffDays = isFullToday ? 0 : Math.max(1, Math.round((targetZero - todayZero) / 86400000));
+
+    const monthsRu = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const moonTitle = FULL_MOON_NAMES_RU[targetDate.getMonth()] || 'Полнолуние';
+    const dateLabel = targetDate.getDate() + ' ' + monthsRu[targetDate.getMonth()];
+
+    return {
+      isFullToday,
+      diffDays,
+      dateLabel,
+      moonTitle,
+      currentMonthName: FULL_MOON_NAMES_RU[nowDate.getMonth()] || 'Полнолуние'
+    };
+  }
+
+  function getUpcomingAstroEvents(nowDate, illumPct, nextFullMoon) {
+    const y = nowDate.getFullYear();
+    const todayZero = new Date(y, nowDate.getMonth(), nowDate.getDate());
+    const monthsRu = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+    // 7 главных астрономических событий года + ближайшее полнолуние с традиционным названием
+    const catalog = [
+      { m: 0, d: 4, icon: '☄️', title: 'Звездопад Квадрантиды', desc: 'Первый мощный поток года (до 80–110 метеоров в час) в северо-восточной части неба после полуночи.' },
+      { m: 2, d: 20, icon: '🌱', title: 'Весеннее равноденствие', desc: 'День и ночь сравниваются по длительности, начинается астрономическая весна.' },
+      { m: 5, d: 21, icon: '☀️', title: 'Летнее солнцестояние', desc: 'Самый длинный световой день и самая короткая ночь в году.' },
+      { m: 7, d: 12, icon: '🌠', title: 'Главный звездопад года — Персеиды', desc: 'До 100 ярких метеоров в час — лучшее время для наблюдений тёплой августовской ночью.' },
+      { m: 8, d: 22, icon: '🍂', title: 'Осеннее равноденствие', desc: 'Световой день снова равен ночи, далее темнеть начинает заметно раньше.' },
+      { m: 11, d: 14, icon: '🌠', title: 'Звездопад Геминиды', desc: 'Самый обильный метеорный поток года (до 120 ярких метеоров в час) в созвездии Близнецов.' },
+      { m: 11, d: 21, icon: '❄️', title: 'Зимнее солнцестояние', desc: 'Самая длинная ночь и самый короткий день в году — после этой даты день начинает прибавляться.' }
+    ];
+
+    const items = [];
+    for (const ev of catalog) {
+      let dt = new Date(y, ev.m, ev.d);
+      if (dt < todayZero) dt = new Date(y + 1, ev.m, ev.d);
+      const diffDays = Math.round((dt - todayZero) / 86400000);
+      items.push({ ...ev, diffDays, dateLabel: ev.d + ' ' + monthsRu[ev.m] });
+    }
+
+    if (nextFullMoon) {
+      items.push({
+        icon: '🌕',
+        title: 'Полнолуние — ' + nextFullMoon.moonTitle,
+        desc: 'Полный лунный диск над горизонтом всю ночь от заката до рассвета.',
+        diffDays: nextFullMoon.diffDays,
+        dateLabel: nextFullMoon.dateLabel
+      });
+    }
+
+    items.sort((a, b) => a.diffDays - b.diffDays);
+    return items.slice(0, 3).map(ev => {
+      let whenTxt = 'через ' + ev.diffDays + ' дн.';
+      let badgeColor = '#7dd3fc';
+      if (ev.diffDays === 0) { whenTxt = 'Сегодня!'; badgeColor = '#4ade80'; }
+      else if (ev.diffDays === 1) { whenTxt = 'Завтра'; badgeColor = '#fde68a'; }
+      else if (ev.diffDays <= 7) { badgeColor = '#fde68a'; }
+
+      const moonNote = (ev.icon === '☄️' || ev.icon === '🌠') && ev.diffDays <= 3 && illumPct >= 75
+        ? ' (яркая Луна ' + illumPct + '% может немного засвечивать слабые метеоры)'
+        : '';
+
+      return '<div style="padding:6px 0;border-top:1px solid rgba(148,163,184,0.14);font-size:12.5px;line-height:1.4;">' +
+        '<div>' + ev.icon + ' <b>' + ev.title + '</b> — <span style="color:' + badgeColor + ';font-weight:700;">' + ev.dateLabel + ' (' + whenTxt + ')</span></div>' +
+        '<div style="color:#94a3b8;margin-top:2px;">' + ev.desc + moonNote + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
   function renderAstro(data) {
     const box = document.getElementById('astroBox');
     if (!box) return;
     try {
       const d = (data && data.daily) ? data.daily : {};
       const times = Array.isArray(d.time) ? d.time : [];
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const nowDate = new Date();
+      const todayStr = nowDate.toISOString().slice(0, 10);
       let idx = times.indexOf(todayStr);
       if (idx < 0) idx = Math.max(0, times.length - 10);
 
@@ -5162,18 +5579,23 @@ function renderForecast(d) {
       // Расчёт фазы Луны по синодическому месяцу (29.53058867 сут)
       const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
       const synodic = 29.53058867 * 86400 * 1000;
-      const phase = (((Date.now() - knownNewMoon) % synodic) + synodic) % synodic / synodic;
+      const phase = (((nowDate.getTime() - knownNewMoon) % synodic) + synodic) % synodic / synodic;
       const illum = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
+      const nextFullMoon = getNextFullMoonInfo(nowDate);
 
       let moonIcon = '🌑';
       let moonName = 'Новолуние';
       if (phase >= 0.03 && phase < 0.22) { moonIcon = '🌒'; moonName = 'Растущий серп'; }
       else if (phase >= 0.22 && phase < 0.28) { moonIcon = '🌓'; moonName = 'Первая четверть'; }
       else if (phase >= 0.28 && phase < 0.47) { moonIcon = '🌔'; moonName = 'Растущая Луна'; }
-      else if (phase >= 0.47 && phase < 0.53) { moonIcon = '🌕'; moonName = 'Полнолуние'; }
+      else if (phase >= 0.47 && phase < 0.53) { moonIcon = '🌕'; moonName = 'Полнолуние (' + nextFullMoon.currentMonthName + ')'; }
       else if (phase >= 0.53 && phase < 0.72) { moonIcon = '🌖'; moonName = 'Убывающая Луна'; }
       else if (phase >= 0.72 && phase < 0.78) { moonIcon = '🌗'; moonName = 'Последняя четверть'; }
       else if (phase >= 0.78 && phase < 0.97) { moonIcon = '🌘'; moonName = 'Стареющий серп'; }
+
+      const moonSubLine = nextFullMoon.isFullToday
+        ? 'Освещённость: ' + illum + '%'
+        : 'Освещённость: ' + illum + '% • ' + nextFullMoon.dateLabel + ': ' + nextFullMoon.moonTitle;
 
       // Облачность вечером/ночью (ближайшие вечерние часы)
       const hTimes = (data && data.hourly && Array.isArray(data.hourly.time)) ? data.hourly.time : [];
@@ -5186,16 +5608,25 @@ function renderForecast(d) {
         }
       }
 
-      let skyNote = 'Вечером после заката в ясную погоду хорошо видны Юпитер, Сатурн и яркие зимние созвездия (Орион, Телец, Большая Медведица).';
+      const month = nowDate.getMonth() + 1;
+      const seasonSkyHint = (month >= 11 || month <= 2)
+        ? 'Зимой в просветах хорошо видны Юпитер, Орион, Сириус и Плеяды.'
+        : (month >= 6 && month <= 8)
+          ? 'Летом после полуночи на юге видны Летне-осенний треугольник и Сатурн.'
+          : 'В межсезонье в ясную ночь хорошо видны яркие планеты и созвездия Пегаса, Льва и Большой Медведицы.';
+
+      let skyNote = '✨ ' + seasonSkyHint;
       if (nightCloud !== null && Number.isFinite(nightCloud)) {
         if (nightCloud <= 25) {
-          skyNote = '✨ Сегодня вечером небо ясное (облачность ~' + nightCloud + '%) — отличные условия для наблюдений за звёздами, Луной и яркими планетами.';
+          skyNote = '✨ Сегодня вечером небо ясное (облачность ~' + nightCloud + '%) — отличные условия для наблюдений. ' + seasonSkyHint;
         } else if (nightCloud <= 65) {
-          skyNote = '⛅ Переменная облачность (~' + nightCloud + '%) — в просветах между облаками видны Луна и самые яркие звёзды.';
+          skyNote = '⛅ Переменная облачность (~' + nightCloud + '%) — в просветах видны Луна и самые яркие звёзды. ' + seasonSkyHint;
         } else {
           skyNote = '☁️ Сегодня вечером плотная облачность (~' + nightCloud + '%) — звёзды и планеты будут скрыты за облаками.';
         }
       }
+
+      const eventsHtml = getUpcomingAstroEvents(nowDate, illum, nextFullMoon);
 
       box.innerHTML =
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
@@ -5207,15 +5638,18 @@ function renderForecast(d) {
           '<div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:8px 10px;">' +
             '<div style="font-size:11.5px;color:#94a3b8;">' + moonIcon + ' Фаза Луны</div>' +
             '<div style="font-size:14.5px;font-weight:800;color:#e0f2fe;margin-top:2px;">' + moonName + '</div>' +
-            '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Освещённость: ' + illum + '%</div>' +
+            '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">' + moonSubLine + '</div>' +
           '</div>' +
         '</div>' +
-        '<div style="font-size:13px;color:#cbd5e1;line-height:1.45;">' + skyNote + '</div>';
+        '<div style="font-size:13px;color:#cbd5e1;line-height:1.45;margin-bottom:8px;">' + skyNote + '</div>' +
+        '<div style="background:rgba(15,23,42,0.45);border:1px solid rgba(148,163,184,0.14);border-radius:10px;padding:8px 10px;">' +
+          '<div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">🔭 Ближайшие события невооружённым глазом:</div>' +
+          eventsHtml +
+        '</div>';
     } catch (_) {
       box.textContent = 'Не удалось рассчитать астрономические данные.';
     }
   }
-
     const LAYOUT_ORDER_KEY = 'moya_dacha_layout_v2';
   const LAYOUT_SECTIONS_META = [
     { id: 'aiAssistantSection', cfgKey: 'aiAssistant', title: '📸 Определить по фото и спросить совет' },
@@ -5359,15 +5793,90 @@ function renderForecast(d) {
 
   let currentAiPhotoIsLive = false;
 
+  let foragingMirrorMode = false;
+
+  const TOXIC_FORAGING_KEYS = [
+    'бледная поганка', 'amanita phalloides', 'мухомор', 'amanita', 'галерина', 'galerina',
+    'ложноопёнок', 'ложноопенок', 'hypholoma', 'сатанинский гриб', 'rubroboletus satanas',
+    'свинушка', 'paxillus', 'строчок', 'gyromitra', 'волоконница', 'inocybe',
+    'говорушка беловатая', 'говорушка восковатая', 'clitocybe', 'энтолома ядовитая', 'entoloma sinuatum',
+    'паутинник плюшевый', 'cortinarius rubellus', 'лепиота', 'lepiota', 'рядовка ядовитая', 'рядовка тигровая',
+    'волчье лыко', 'волчеягодник', 'daphne', 'вороний глаз', 'paris quadrifolia',
+    'белладонна', 'красавка', 'atropa', 'белена', 'hyoscyamus', 'дурман', 'datura',
+    'ландыш', 'convallaria', 'паслён сладко-горький', 'паслен', 'solanum dulcamara',
+    'крушина', 'frangula', 'бересклет', 'euonymus', 'бузина травянистая', 'sambucus ebulus',
+    'ядовит', 'смертельно ядовит', 'не употреблять в пищу'
+  ];
+
+  const RED_BOOK_FORAGING_KEYS = [
+    'грифола курчавая', 'гриб-баран', 'grifola frondosa',
+    'ежовик коралловидный', 'ежевик коралловидный', 'hericium coralloides',
+    'спарассис курчавый', 'грибная капуста', 'sparassis crispa',
+    'саркосома шаровидная', 'sarcosoma globosum',
+    'мухомор шишкообразный', 'amanita strobiliformis',
+    'трюфель летний', 'русский чёрный трюфель', 'tuber aestivum',
+    'мокруха войлочная', 'gomphidius', 'шишкогриб', 'strobilomyces',
+    'княженика', 'rubus arcticus', 'водяника', 'шикша', 'empetrum'
+  ];
+
+  function isToxicForaging(ruName, fullText) {
+    const low = ((ruName || '') + ' ' + (fullText || '')).toLowerCase();
+    if (/съедобн\w*\s+гриб|отличный\s+съедобн|ценный\s+съедобн/.test(low) && !/ядовит\w*\s+двойник/.test(low)) {
+      return TOXIC_FORAGING_KEYS.some(k => (ruName || '').toLowerCase().includes(k));
+    }
+    return TOXIC_FORAGING_KEYS.some(k => (ruName || '').toLowerCase().includes(k));
+  }
+
+  function isRedBookForaging(ruName) {
+    const low = (ruName || '').toLowerCase();
+    return RED_BOOK_FORAGING_KEYS.some(k => low.includes(k));
+  }
+
+  function ensureForagingPhotoElements() {
+    const box = document.getElementById('foragingPhotoBox');
+    if (!box) return null;
+    box.style.display = 'block';
+    if (!document.getElementById('foragingPhotoStatus')) {
+      box.innerHTML =
+        '<img id="foragingPhotoPreview" alt="Находка" style="display:none;width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:8px;">' +
+        '<div id="foragingPhotoStatus" style="font-size:12.5px;color:#94a3b8;margin-bottom:6px;"></div>' +
+        '<div id="foragingPhotoResults" class="cv-res-list"></div>';
+    }
+    return {
+      box,
+      prev: document.getElementById('foragingPhotoPreview'),
+      status: document.getElementById('foragingPhotoStatus'),
+      res: document.getElementById('foragingPhotoResults')
+    };
+  }
+
+  function startIdentifyForaging(useGallery) {
+    fishCatchMirrorMode = false;
+    foragingMirrorMode = true;
+    const els = ensureForagingPhotoElements();
+    if (els) {
+      if (els.prev) { els.prev.style.display = 'none'; els.prev.removeAttribute('src'); }
+      if (els.res) els.res.innerHTML = '';
+      if (els.status) els.status.textContent = '📷 Выберите фото гриба или ягоды…';
+    }
+    const inp = document.getElementById(useGallery ? 'aiGalleryInput' : 'aiCameraInput');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  }
+
   function handleAiPhotoSelected(input) {
     const file = input && input.files && input.files[0];
     if (!file) return;
     currentAiPhotoIsLive = Boolean(input && input.id === 'aiCameraInput');
     const isFishMode = Boolean(typeof fishCatchMirrorMode !== 'undefined' && fishCatchMirrorMode);
+    const isForagingMode = Boolean(typeof foragingMirrorMode !== 'undefined' && foragingMirrorMode);
     const fishEls = isFishMode ? ensureFishCatchElements() : null;
-    const statusEl = fishEls ? fishEls.status : document.getElementById('aiPhotoStatus');
-    const prevEl = fishEls ? fishEls.prev : document.getElementById('aiPhotoPreview');
-    const resEl = fishEls ? fishEls.res : document.getElementById('aiPhotoResults');
+    const forageEls = isForagingMode ? ensureForagingPhotoElements() : null;
+    const statusEl = fishEls ? fishEls.status : (forageEls ? forageEls.status : document.getElementById('aiPhotoStatus'));
+    const prevEl = fishEls ? fishEls.prev : (forageEls ? forageEls.prev : document.getElementById('aiPhotoPreview'));
+    const resEl = fishEls ? fishEls.res : (forageEls ? forageEls.res : document.getElementById('aiPhotoResults'));
     resEl.innerHTML = '';
     statusEl.textContent = 'Анализируем снимок…';
 
@@ -5388,7 +5897,7 @@ function renderForecast(d) {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
         try {
-          const isBlurry = !fishCatchMirrorMode && detectCanvasBlur(ctx, w, h);
+          const isBlurry = !fishCatchMirrorMode && !foragingMirrorMode && detectCanvasBlur(ctx, w, h);
           let warnEl = document.getElementById('aiPhotoBlurWarn');
           if (!warnEl && statusEl && statusEl.parentNode) {
             warnEl = document.createElement('div');
@@ -5916,9 +6425,11 @@ function renderForecast(d) {
 
   async function identifyPhotoInApp(blob) {
     const isFishMode = Boolean(typeof fishCatchMirrorMode !== 'undefined' && fishCatchMirrorMode);
+    const isForagingMode = Boolean(typeof foragingMirrorMode !== 'undefined' && foragingMirrorMode);
     const fishEls = isFishMode ? ensureFishCatchElements() : null;
-    const statusEl = fishEls ? fishEls.status : document.getElementById('aiPhotoStatus');
-    const resEl = fishEls ? fishEls.res : document.getElementById('aiPhotoResults');
+    const forageEls = isForagingMode ? ensureForagingPhotoElements() : null;
+    const statusEl = fishEls ? fishEls.status : (forageEls ? forageEls.status : document.getElementById('aiPhotoStatus'));
+    const resEl = fishEls ? fishEls.res : (forageEls ? forageEls.res : document.getElementById('aiPhotoResults'));
     if (!blob && !currentAiPhotoBase64) return;
 
     const qCheck = checkAiQuota('photo');
@@ -5951,8 +6462,13 @@ function renderForecast(d) {
       }
 
       let userCtx = '';
+      let reqMode = 'general';
       if (isFishMode) {
-        userCtx = 'ЗАДАЧА: Определить вид дикой рыбы на фото (улов рыбака, НЕ растение и НЕ аквариум). Сначала мысленно проверь видимые признаки: один мягкий спинной плавник или два/колючие лучи (у карповых — один мягкий спинной плавник, без клыков и полос окунёвых), тип чешуи или жучек, цвет плавников и глаз. Не пиши про нерезкость, если рыба видна чётко. Ответь строго в 4 коротких пункта без лишней воды:\n1. Основной вид: [Официальное русское название] ([Латынь])\n2. Возможный двойник и как отличить: [1–2 ближайших похожих вида и главный признак различия]\n3. Охранный статус: [Красная книга / ограничения вылова или разрешён к вылову]\n4. Кулинария: [как лучше приготовить улов].';
+        reqMode = 'fish';
+        userCtx = 'ЗАДАЧА: Определить вид дикой рыбы на фото (улов рыбака, НЕ растение и НЕ аквариум).';
+      } else if (isForagingMode) {
+        reqMode = 'mushroom';
+        userCtx = 'ЗАДАЧА: Определить вид дикого гриба или дикой лесной/полевой ягоды на фото (находка грибника/ягодника). Регион: ' + ((cfg && cfg.region) || (cfg && cfg.name) || 'Россия');
       } else {
         userCtx = buildAiLocationContext(currentAiPhotoIsLive);
       }
@@ -5962,6 +6478,7 @@ function renderForecast(d) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           imageBase64: b64,
+          mode: reqMode,
           context: userCtx,
           vipCode: getAiQuotaState().vipCode
         })
@@ -5985,37 +6502,61 @@ function renderForecast(d) {
         .trim();
 
       const isFishResult = (typeof fishCatchMirrorMode !== 'undefined' && fishCatchMirrorMode);
-      if (isFishResult && cleanSubject) {
+      const isForagingResult = (typeof foragingMirrorMode !== 'undefined' && foragingMirrorMode);
+      if ((isFishResult || isForagingResult) && cleanSubject) {
         titleLine = cleanSubject;
       }
 
-      const hasNegation = /не\s+(занес[её]н[аоы]?|входит|включен[аоы]?)\s+в\s+красную\s+книгу|обычный\s+вид|вылов\s+разреш[её]н/i.test(rawAnswer);
-      const aiMentionsRedBook = isFishResult && !hasNegation && /красн(ую|ой)\s+книг|вылов\s+запрещ/i.test(rawAnswer);
-      const isRedBookHit = isFishResult && (((typeof isRedBookFish === 'function') && isRedBookFish(titleLine, '')) || aiMentionsRedBook);
+      const hasNegation = /не\s+(занес[её]н[аоы]?|входит|включен[аоы]?)\s+в\s+красную\s+книгу|обычный\s+вид|вылов\s+разреш[её]н|сбор\s+разреш[её]н/i.test(rawAnswer);
+      const aiMentionsRedBook = (isFishResult || isForagingResult) && !hasNegation && /красн(ую|ой)\s+книг|вылов\s+запрещ|сбор\s+запрещ/i.test(rawAnswer);
+      const isRedBookHit = (isFishResult && (((typeof isRedBookFish === 'function') && isRedBookFish(titleLine, '')) || aiMentionsRedBook)) ||
+                           (isForagingResult && (((typeof isRedBookForaging === 'function') && isRedBookForaging(titleLine)) || aiMentionsRedBook));
+
+      const isToxicHit = isForagingResult && (
+        ((typeof isToxicForaging === 'function') && isToxicForaging(titleLine, rawAnswer)) ||
+        /статус:\s*(смертельно\s+)?ядовит|опасн\w*\s+ядовит\w*\s+гриб|не\s+употреблять\s+в\s+пищу/i.test(rawAnswer)
+      );
 
       let detailLines = lines.slice(1).map(l => l.replace(/\*\*/g, ''));
-      if (isFishResult && !isRedBookHit) {
-        detailLines = detailLines.filter(l => !/охранный статус|обычный вид|не\s+занес[её]н[аоы]?\s+в\s+красную\s+книгу|вылов\s+разреш[её]н/i.test(l));
+      if ((isFishResult || isForagingResult) && !isRedBookHit) {
+        detailLines = detailLines.filter(l => !/охранный статус|обычный вид|не\s+занес[её]н[аоы]?\s+в\s+красную\s+книгу|вылов\s+разреш[её]н|сбор\s+разреш[её]н/i.test(l));
       }
       const bodyLines = detailLines.join('<br>');
 
-      const redBookBannerHtml = isRedBookHit
-        ? '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+      let redBookBannerHtml = '';
+      if (isToxicHit) {
+        redBookBannerHtml =
+          '<div style="background:rgba(153,27,27,0.68);border:1px solid rgba(248,113,113,0.85);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+            '<b>☠️ ОПАСНО ДЛЯ ЖИЗНИ — ядовитый или несъедобный вид!</b><br>' +
+            'Ни в коем случае <b>не берите в корзину и не пробуйте на вкус</b>. После прикосновения тщательно вымойте руки.' +
+          '</div>';
+      } else if (isRedBookHit && isFishResult) {
+        redBookBannerHtml =
+          '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
             '<b>📕 Красная книга — вылов запрещён законом!</b><br>' +
             'При случайной поимке максимально аккуратно снимите рыбу с крючка <b>мокрыми руками</b> (не берите за жабры и не кладите на землю) и <b>сразу отпустите обратно в водоём</b>.' +
-          '</div>'
-        : '';
+          '</div>';
+      } else if (isRedBookHit && isForagingResult) {
+        redBookBannerHtml =
+          '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+            '<b>📕 Красная книга — сбор запрещён законом!</b><br>' +
+            'Этот редкий вид находится под охраной государства. Не срывайте и не повреждайте грибницу или куст — оставьте находку в природе.' +
+          '</div>';
+      }
 
       const safeTitle = (cleanSubject || titleLine).slice(0, 120).replace(/'/g, "\\'");
-      const titleIcon = isFishResult ? '🐟' : '🌿';
-      const askPromptText = 'Подробнее про: ' + safeTitle + ' — уход, полив и подкормки';
+      const titleIcon = isFishResult ? '🐟' : (isForagingResult ? (isToxicHit ? '⚠️' : '🍄') : '🌿');
+      const titleColor = isToxicHit ? '#fca5a5' : '#4ade80';
+      const askPromptText = isForagingResult
+        ? ('Подробнее про находку: ' + safeTitle + ' — отличия от двойников, правила сбора и способы приготовления')
+        : ('Подробнее про: ' + safeTitle + ' — уход, полив и подкормки');
 
       consumeAiQuota('photo');
       statusEl.textContent = 'Результат анализа снимка:';
       resEl.innerHTML =
-        '<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:12px;margin-top:4px;">' +
+        '<div style="background:rgba(15,23,42,0.85);border:1px solid ' + (isToxicHit ? 'rgba(248,113,113,0.55)' : 'rgba(56,189,248,0.35)') + ';border-radius:12px;padding:12px;margin-top:4px;">' +
           redBookBannerHtml +
-          '<div style="font-size:15.5px;font-weight:800;color:#4ade80;margin-bottom:6px;line-height:1.3;">' + titleIcon + ' ' + titleLine + '</div>' +
+          '<div style="font-size:15.5px;font-weight:800;color:' + titleColor + ';margin-bottom:6px;line-height:1.3;">' + titleIcon + ' ' + titleLine + '</div>' +
           (bodyLines ? '<div style="font-size:13.5px;color:#e2e8f0;line-height:1.45;' + (isFishResult ? '' : 'margin-bottom:10px;') + '">' + bodyLines + '</div>' : '') +
           (isFishResult ? '' : (
             '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
