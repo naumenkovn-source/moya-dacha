@@ -945,6 +945,9 @@
 <div class="layout-btn-bar">
   <button type="button" class="layout-open-btn" onclick="openLayoutModal()">🎛 Настроить порядок и видимость блоков</button>
 </div>
+<div style="text-align:center;margin:18px 0 6px;font-size:12px;color:#64748b;">
+  <a href="./privacy.html" target="_blank" style="color:#94a3b8;text-decoration:underline;">Политика конфиденциальности и условия использования</a>
+</div>
 <div class="photo-modal" id="photoModal" onclick="this.classList.remove('open')">
   <img id="photoModalImg" src="" alt="" referrerpolicy="no-referrer">
   <div class="photo-modal-title" id="photoModalTitle"></div>
@@ -1003,8 +1006,8 @@
         <div id="smartHomeCloudBox" class="sh-cloud-box" style="display:none;">
           <div><b>Облако Умного дома:</b> выберите платформу для синхронизации датчиков температуры, 220 В, воды и протечек.</div>
           <div class="sh-cloud-btns">
-            <button type="button" class="sh-cloud-btn" onclick="alert('Авторизация через облако Яндекс Умный Дом появится в релизе для RuStore / Google Play / App Store. Сейчас можно подключить свой датчик по ссылке ниже или нажать Демо-тест.')">🟡 Яндекс Умный Дом</button>
-            <button type="button" class="sh-cloud-btn" onclick="alert('Прямое подключение Smart Life / Tuya появится вместе с облачным шлюзом приложения. Сейчас можно указать ссылку на поток данных датчика или нажать Демо-тест.')">🟠 Smart Life / Tuya</button>
+            <button type="button" class="sh-cloud-btn" onclick="alert('Прямая авторизация через облачный шлюз Яндекс Умный Дом находится в режиме тестирования. Сейчас вы можете подключить свой датчик по прямой JSON-ссылке ниже или проверить работу в Демо-режиме.')">🟡 Яндекс Умный Дом</button>
+            <button type="button" class="sh-cloud-btn" onclick="alert('Облачный шлюз Smart Life / Tuya проходит тестирование. Сейчас вы можете подключить датчик по прямой JSON-ссылке ниже или проверить примеры в Демо-режиме.')">🟠 Smart Life / Tuya</button>
           </div>
           <div style="color:#94a3b8;">Или укажите прямую ссылку на данные вашего датчика ниже:</div>
         </div>
@@ -2985,7 +2988,10 @@
       }
     };
 
-    function dismissSmartHomeInvite() {
+    checkJson();
+    powerTimer = setInterval(checkJson, 120000);
+  }
+  function dismissSmartHomeInvite() {
     if (!cfg) return;
     cfg.hideSensorInvite = true;
     persistPlaces();
@@ -3003,9 +3009,6 @@
   function closeSensorsGuide() {
     var m = document.getElementById('sensorsGuideModal');
     if (m) m.classList.remove('open');
-  }
-  checkJson();
-    powerTimer = setInterval(checkJson, 120000);
   }
   function renderPlacesBar() {
     var bar = document.getElementById('placesBar');
@@ -6665,7 +6668,7 @@ function renderForecast(d) {
   }
 
   function handleBuyHarvestPack() {
-    alert('Оплата пакета «Урожайный» (+100 фото и +300 вопросов на 30 дней за 99 ₽ через СБП / RuStore Pay) будет подключена перед релизом в RuStore.');
+    alert('Оформление расширенного пакета «Урожайный» через RuStore Pay на стадии тестирования отключено — пользуйтесь бесплатным дневным лимитом.');
   }
 
   function isEmergencyHealthQuery(q) {

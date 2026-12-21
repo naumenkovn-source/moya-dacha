@@ -1,8 +1,8 @@
-const CACHE_NAME = 'moya-dacha-shell-v192';
+const CACHE_NAME = 'moya-dacha-shell-v196';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.json', './privacy.html',
   './icon-192.png',
   './icon-512.png',
   './icon.svg'
