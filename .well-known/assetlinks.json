@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "ru.zatosvoe.app",
+        "sha256_cert_fingerprints": ["CE:E1:E3:1B:76:6A:89:02:23:35:32:45:9C:FB:69:C0:A1:CC:4E:0C:5F:4F:54:92:85:2E:F3:4C:C0:ED:6F:AD"]
+      }
+    }]
