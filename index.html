@@ -506,7 +506,169 @@
   .divider { height: 1px; background: #1e293b; margin: 14px 0; }
   .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 7px 0; gap: 10px; }
   select.select-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 13.5px; margin-top: 6px; }
-</style>
+    /* === ДАЧНЫЙ ЖУРНАЛ (аккордеон + колокольчик + лента + избранное) === */
+    .dj-header-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      border-radius: 14px;
+      padding: 11px 14px;
+      color: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dj-header-btn:hover {
+      border-color: rgba(74, 222, 128, 0.6);
+    }
+    .dj-bell-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      animation: djPulse 2.2s infinite;
+    }
+    @keyframes djPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 5px rgba(251, 191, 36, 0); }
+    }
+    .dj-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0 12px;
+      flex-wrap: wrap;
+    }
+    .dj-tab {
+      flex: 1 1 auto;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .dj-tab.active {
+      background: rgba(22, 163, 74, 0.28);
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #bbf7d0;
+    }
+    .dj-day-group {
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+    }
+    .dj-day-group:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .dj-day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .dj-day-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 7px;
+    }
+    .dj-card {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+    .dj-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .dj-card-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #bbf7d0;
+    }
+    .dj-neighbor-tag {
+      font-size: 11px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+    .dj-card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+    .dj-card-text {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      line-height: 1.48;
+    }
+    .dj-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .dj-like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dj-like-btn.liked {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #fecdd3;
+    }
+    .dj-ask-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }</style>
 <link rel="stylesheet" href="https://unpkg.com" crossorigin="" />
 <style>
   .map-picker-box {
@@ -736,6 +898,30 @@
     </div>
   </div>
 </div>
+<div id="journalSection" style="margin-bottom:14px;">
+  <button type="button" class="dj-header-btn" onclick="toggleDachaJournal()" id="djAccordionBtn">
+    <div style="min-width:0;flex:1;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:700;font-size:15px;">📰 Дачный журнал</span>
+        <span id="djBellBadge" class="dj-bell-badge" style="display:none;">🔔 Новый выпуск</span>
+      </div>
+      <div id="djCollapsedTeaser" style="font-size:12.5px;color:#94a3b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+        Ежедневные советы по погоде, новинки сортов и удобрений…
+      </div>
+    </div>
+    <span id="djChevron" style="font-size:14px;color:#94a3b8;flex-shrink:0;">▼</span>
+  </button>
+  <div id="djBodyBox" class="info-card" style="display:none;margin-top:8px;">
+    <div class="dj-tabs">
+      <button type="button" class="dj-tab active" id="djTabFeed" onclick="switchDachaJournalTab('feed')">🗞 Лента по дням</button>
+      <button type="button" class="dj-tab" id="djTabPopular" onclick="switchDachaJournalTab('popular')">🔥 Топ региона</button>
+      <button type="button" class="dj-tab" id="djTabFav" onclick="switchDachaJournalTab('fav')">❤️ Избранное (0)</button>
+    </div>
+    <div id="djContentArea">
+      <div style="font-size:13px;color:#94a3b8;padding:8px 0;">Загружаем свежий выпуск для вашего региона…</div>
+    </div>
+  </div>
+</div>
 <div id="fishingSection">
   <div class="chart-title"><span>Рыбалка и рыбы рядом</span><span class="model-tag">клёв, лёд и способы лова</span></div>
   <div class="info-card">
@@ -760,7 +946,7 @@
   <button type="button" class="layout-open-btn" onclick="openLayoutModal()">🎛 Настроить порядок и видимость блоков</button>
 </div>
 <div class="photo-modal" id="photoModal" onclick="this.classList.remove('open')">
-  <img id="photoModalImg" src="" alt="">
+  <img id="photoModalImg" src="" alt="" referrerpolicy="no-referrer">
   <div class="photo-modal-title" id="photoModalTitle"></div>
   <div class="photo-modal-sub">Нажмите в любом месте, чтобы закрыть</div>
 </div>
@@ -2879,6 +3065,7 @@
         function() { loadForecastAccuracy(); },
         function() { loadAirQuality(); },
         function() { updateChartView(); },
+        function() { if (typeof loadDachaJournal === 'function') loadDachaJournal(); },
         function() { renderGarden(weatherCache); },
         function() { renderForaging(weatherCache); },
         function() { renderFishing(weatherCache); },
@@ -5915,7 +6102,8 @@ function renderForecast(d) {
     const LAYOUT_ORDER_KEY = 'moya_dacha_layout_v2';
   const LAYOUT_SECTIONS_META = [
     { id: 'aiAssistantSection', cfgKey: 'aiAssistant', title: '📸 Определить по фото и спросить совет' },
-    { id: 'fishingSection', cfgKey: 'fishing', title: '🎣 Рыбалка и рыбы рядом' },
+    { id: 'journalSection', title: '📰 Дачный журнал (лента и советы)' },
+      { id: 'fishingSection', cfgKey: 'fishing', title: '🎣 Рыбалка и рыбы рядом' },
     { id: 'foragingSection', cfgKey: 'foraging', title: '🍄 Грибы и ягоды' },
     { id: 'birdsSection', cfgKey: 'birds', title: '🦩 Птицы рядом' },
     { id: 'astroSection', cfgKey: 'astro', title: '🌙 Солнце, Луна и ночное небо' }
@@ -7188,6 +7376,337 @@ function renderForecast(d) {
       console.error('Boot error:', err);
     }
   })();
+
+  // === ЛОГИКА ДАЧНОГО ЖУРНАЛА (лента по убыванию дней + топ региона + избранное) ===
+  let djState = {
+    isOpen: false,
+    tab: 'feed',
+    issues: [],
+    popular: [],
+    loading: false
+  };
+
+  function getDjRegionName() {
+    if (!cfg) return 'Средняя полоса России';
+    const rawAll = [String(cfg.region || ''), String(cfg.name || '')].join(', ');
+    const parts = rawAll.split(',').map(s => s.trim()).filter(Boolean);
+    const regPart = parts.find(p => /(?:обл(?:асть|\.)?|край|респ(?:ублика|\.)?|округ|АО|МО)(?:$|\s)/i.test(p));
+    if (regPart) {
+      return regPart.replace(/\bобласть\b/gi, 'обл').replace(/\bобл\./gi, 'обл').replace(/\s+/g, ' ').trim();
+    }
+    return parts[0] || 'Средняя полоса России';
+  }
+
+  function getDjFavoritesMap() {
+    try {
+      return JSON.parse(localStorage.getItem('moya_dacha_journal_favs_v1') || '{}') || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveDjFavoritesMap(mapObj) {
+    try {
+      localStorage.setItem('moya_dacha_journal_favs_v1', JSON.stringify(mapObj || {}));
+    } catch (_) {}
+  }
+
+  function getDjArchiveIssues(regionName) {
+    try {
+      const all = JSON.parse(localStorage.getItem('moya_dacha_journal_archive_v4') || '{}') || {};
+      const list = Array.isArray(all[regionName]) ? all[regionName] : [];
+      list.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      return list;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function mergeDjArchiveIssues(regionName, freshIssues) {
+    if (!Array.isArray(freshIssues) || !freshIssues.length) return getDjArchiveIssues(regionName);
+    let all = {};
+    try { all = JSON.parse(localStorage.getItem('moya_dacha_journal_archive_v4') || '{}') || {}; } catch (_) {}
+    const existing = Array.isArray(all[regionName]) ? all[regionName] : [];
+    const byDate = new Map();
+    existing.forEach(it => { if (it && it.date) byDate.set(it.date, it); });
+    freshIssues.forEach(it => { if (it && it.date) byDate.set(it.date, it); });
+    const merged = Array.from(byDate.values())
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+      .slice(0, 30);
+    all[regionName] = merged;
+    try { localStorage.setItem('moya_dacha_journal_archive_v4', JSON.stringify(all)); } catch (_) {}
+    return merged;
+  }
+
+  function formatDjDayLabel(dateStr) {
+    if (!dateStr) return '';
+    const nowMsk = new Date(Date.now() + 3 * 3600000);
+    const todayStr = nowMsk.toISOString().slice(0, 10);
+    const yestStr = new Date(nowMsk.getTime() - 86400000).toISOString().slice(0, 10);
+    const prevStr = new Date(nowMsk.getTime() - 2 * 86400000).toISOString().slice(0, 10);
+
+    const parts = String(dateStr).split('-');
+    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const humanDate = parts.length === 3
+      ? (parseInt(parts[2], 10) + ' ' + (months[parseInt(parts[1], 10) - 1] || ''))
+      : dateStr;
+
+    if (dateStr === todayStr) return 'Сегодня, ' + humanDate;
+    if (dateStr === yestStr) return 'Вчера, ' + humanDate;
+    if (dateStr === prevStr) return 'Позавчера, ' + humanDate;
+    return humanDate;
+  }
+
+  function updateDjHeaderUI() {
+    const bell = document.getElementById('djBellBadge');
+    const teaser = document.getElementById('djCollapsedTeaser');
+    const favTab = document.getElementById('djTabFav');
+
+    const favMap = getDjFavoritesMap();
+    const favCount = Object.keys(favMap).length;
+    if (favTab) favTab.textContent = '❤️ Избранное (' + favCount + ')';
+
+    const latestIssue = djState.issues && djState.issues[0];
+    if (latestIssue) {
+      if (teaser) teaser.textContent = 'Сегодня: ' + (latestIssue.headline || (latestIssue.cards && latestIssue.cards[0] && latestIssue.cards[0].title) || 'свежий выпуск для вашего региона');
+      const seenKey = 'moya_dacha_journal_seen_v4_' + getDjRegionName();
+      const lastSeenDate = localStorage.getItem(seenKey) || '';
+      const hasUnread = !djState.isOpen && latestIssue.date && lastSeenDate !== latestIssue.date;
+      if (bell) bell.style.display = hasUnread ? 'inline-flex' : 'none';
+    } else {
+      if (bell) bell.style.display = 'none';
+    }
+  }
+
+  function toggleDachaJournal() {
+    djState.isOpen = !djState.isOpen;
+    const body = document.getElementById('djBodyBox');
+    const chev = document.getElementById('djChevron');
+    if (body) body.style.display = djState.isOpen ? 'block' : 'none';
+    if (chev) chev.textContent = djState.isOpen ? '▲' : '▼';
+
+    if (djState.isOpen && djState.issues && djState.issues[0] && djState.issues[0].date) {
+      try {
+        localStorage.setItem('moya_dacha_journal_seen_v4_' + getDjRegionName(), djState.issues[0].date);
+      } catch (_) {}
+      updateDjHeaderUI();
+      renderDachaJournalContent();
+    }
+  }
+
+  function switchDachaJournalTab(tabName) {
+    djState.tab = tabName;
+    ['feed', 'popular', 'fav'].forEach(function(t) {
+      const el = document.getElementById('djTab' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (el) el.classList.toggle('active', t === tabName);
+    });
+    renderDachaJournalContent();
+  }
+
+  function openDjCardPhoto(cardId) {
+    const card = findDjCardById(cardId);
+    if (!card || !card.photoUrl) return;
+    const modal = document.getElementById('photoModal');
+    const img = document.getElementById('photoModalImg');
+    const titleEl = document.getElementById('photoModalTitle');
+    if (img) img.src = card.photoUrl;
+    if (titleEl) titleEl.textContent = card.title || '';
+    if (modal) modal.classList.add('open');
+  }
+
+  function findDjCardById(cardId) {
+    const favMap = getDjFavoritesMap();
+    if (favMap[cardId]) return favMap[cardId];
+    for (const iss of (djState.issues || [])) {
+      const hit = (iss.cards || []).find(c => c.id === cardId);
+      if (hit) return { ...hit, date: iss.date };
+    }
+    const popHit = (djState.popular || []).find(c => c.id === cardId);
+    if (popHit) return popHit;
+    return null;
+  }
+
+  async function toggleDachaJournalLike(cardId) {
+    const card = findDjCardById(cardId);
+    if (!card) return;
+
+    const favMap = getDjFavoritesMap();
+    const wasLiked = Boolean(favMap[cardId]);
+    const nowLiked = !wasLiked;
+
+    if (nowLiked) {
+      favMap[cardId] = { ...card, savedAt: Date.now() };
+    } else {
+      delete favMap[cardId];
+    }
+    saveDjFavoritesMap(favMap);
+    updateDjHeaderUI();
+    renderDachaJournalContent();
+
+    // Отправляем сигнал +1 / -1 в YDB Serverless для регионального рейтинга за неделю
+    const res = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'journal_like',
+        region: getDjRegionName(),
+        liked: nowLiked,
+        card: card
+      })
+    }, 4500);
+
+    if (res && typeof res.likes === 'number') {
+      const popItem = (djState.popular || []).find(c => c.id === cardId);
+      if (popItem) popItem.likes = res.likes;
+      renderDachaJournalContent();
+    }
+  }
+
+  function askAgronomFromJournal(cardId) {
+    const card = findDjCardById(cardId);
+    if (!card) return;
+    const inp = document.getElementById('aiQuestionInput');
+    if (inp) {
+      inp.value = 'Расскажи подробнее и дай пошаговую инструкцию для моего участка по теме: «' + card.title + '» (' + card.text + ')';
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (typeof askAiSearch === 'function') {
+        askAiSearch();
+      }
+    }
+  }
+
+  function renderSingleDjCardHtml(card, favMap, showNeighborTag) {
+    const isLiked = Boolean(favMap[card.id]);
+    const likesCount = Number(card.likes || 0);
+    const neighborBadge = (showNeighborTag && !isLiked)
+      ? '<span class="dj-neighbor-tag">🔥 Выбор соседей региона</span>'
+      : '';
+    const dateSub = card.date ? '<span style="font-size:11px;color:#94a3b8;">' + formatDjDayLabel(card.date) + '</span>' : '';
+
+    const safeTitleEsc = String(card.title || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const photoBlockHtml = card.photoUrl
+      ? '<div style="margin:7px 0 8px;"><div style="position:relative;cursor:zoom-in;" onclick="openDjCardPhoto(\'' + card.id + '\')"><img src="' + card.photoUrl + '" alt="' + safeTitleEsc + '" referrerpolicy="no-referrer" loading="lazy" onerror="if(this.parentElement&&this.parentElement.parentElement)this.parentElement.parentElement.hidden=true;" style="width:100%;max-height:230px;object-fit:cover;object-position:center 22%;border-radius:10px;border:1px solid rgba(148,163,184,0.22);display:block;"><span style="position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,0.75);color:#f8fafc;font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);">🔍 Полное фото</span></div></div>'
+      : '';
+
+    return (
+      '<div class="dj-card">' +
+        '<div class="dj-card-top">' +
+          '<div><span class="dj-card-badge">' + (card.badge || '🌿 Совет дня') + '</span>' + neighborBadge + '</div>' +
+          dateSub +
+        '</div>' +
+        photoBlockHtml +
+        '<div class="dj-card-title">' + (card.title || '') + '</div>' +
+        '<div class="dj-card-text">' + (card.text || '') + '</div>' +
+        '<div class="dj-card-actions">' +
+          '<button type="button" class="dj-like-btn' + (isLiked ? ' liked' : '') + '" onclick="toggleDachaJournalLike(\'' + card.id + '\')">' +
+            (isLiked ? '❤️ В избранном' : '🤍 В избранное') +
+            (likesCount > 0 ? ' <span style="opacity:0.8;">(' + likesCount + ')</span>' : '') +
+          '</button>' +
+          '<button type="button" class="dj-ask-btn" onclick="askAgronomFromJournal(\'' + card.id + '\')">💬 Подробнее у агронома</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderDachaJournalContent() {
+    const area = document.getElementById('djContentArea');
+    if (!area) return;
+
+    const favMap = getDjFavoritesMap();
+
+    if (djState.tab === 'fav') {
+      const favList = Object.values(favMap).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+      if (!favList.length) {
+        area.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:10px 2px;line-height:1.45;">В «Избранном» пока пусто. Нажимайте <b>🤍 В избранное</b> на понравившихся советах, новых сортах и удобрениях — они сохранятся здесь как ваша личная записная книжка даже без интернета.</div>';
+        return;
+      }
+      area.innerHTML = favList.map(c => renderSingleDjCardHtml(c, favMap, false)).join('');
+      return;
+    }
+
+    if (djState.tab === 'popular') {
+      const popList = djState.popular || [];
+      if (!popList.length) {
+        area.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:10px 2px;line-height:1.45;">В вашем регионе (<b>' + getDjRegionName() + '</b>) рейтинг недели только формируется. Поставьте первое ❤️ понравившемуся совету в ленте, чтобы он попал в топ соседей!</div>';
+        return;
+      }
+      area.innerHTML =
+        '<div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Самые полезные карточки за 7 дней по оценкам дачников (<b>' + getDjRegionName() + '</b>):</div>' +
+        popList.map(c => renderSingleDjCardHtml(c, favMap, true)).join('');
+      return;
+    }
+
+    // Вкладка "Лента по дням" (сверху вниз от Сегодня в прошлое)
+    if (djState.loading && !djState.issues.length) {
+      area.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:8px 0;">⏳ Редакция готовит сегодняшний выпуск для региона «' + getDjRegionName() + '»…</div>';
+      return;
+    }
+
+    if (!djState.issues.length) {
+      area.innerHTML = '<div style="font-size:13px;color:#fcd34d;padding:8px 0;">Не удалось загрузить выпуск. <button type="button" onclick="loadDachaJournal()" style="background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;border-radius:7px;padding:3px 9px;font-size:12px;cursor:pointer;margin-left:6px;">🔄 Повторить</button></div>';
+      return;
+    }
+
+    const likesById = {};
+    (djState.popular || []).forEach(p => { if (p && p.id) likesById[p.id] = p.likes; });
+
+    area.innerHTML = djState.issues.map(function(iss) {
+      const sortedDayCards = (iss.cards || []).slice().sort((a, b) => (b && b.photoUrl ? 1 : 0) - (a && a.photoUrl ? 1 : 0));
+      const cardsHtml = sortedDayCards.map(function(c) {
+        const mergedCard = { ...c, date: iss.date, likes: likesById[c.id] || 0 };
+        return renderSingleDjCardHtml(mergedCard, favMap, false);
+      }).join('');
+
+      return (
+        '<div class="dj-day-group">' +
+          '<div class="dj-day-header">' +
+            '<span class="dj-day-pill">' + formatDjDayLabel(iss.date) + '</span>' +
+            '<span style="font-size:11.5px;color:#94a3b8;">' + (iss.region || getDjRegionName()) + '</span>' +
+          '</div>' +
+          cardsHtml +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  async function loadDachaJournal() {
+    const regionName = getDjRegionName();
+    djState.issues = getDjArchiveIssues(regionName);
+    djState.popular = [];
+    djState.loading = true;
+    updateDjHeaderUI();
+    if (djState.isOpen) renderDachaJournalContent();
+
+    djState.loading = true;
+    let weatherHint = '';
+    if (weatherCache && weatherCache.current) {
+      const t = Math.round(Number(weatherCache.current.temperature_2m));
+      const w = Number(weatherCache.current.wind_speed_10m || 0).toFixed(0);
+      weatherHint = `${t > 0 ? '+' + t : t}°C, ветер ${w} м/с`;
+    }
+
+    const data = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'journal_feed',
+        region: regionName,
+        weatherHint: weatherHint,
+        days: 3
+      })
+    }, 26000);
+
+    djState.loading = false;
+    if (data && Array.isArray(data.issues)) {
+      djState.issues = mergeDjArchiveIssues(regionName, data.issues);
+    }
+    if (data && Array.isArray(data.popular)) {
+      djState.popular = data.popular;
+    }
+
+    updateDjHeaderUI();
+    if (djState.isOpen) renderDachaJournalContent();
+  }
 </script>
 <div class="modal-backdrop" id="sensorsGuideModal" onclick="if(event.target===this)closeSensorsGuide()">
   <div class="modal">
