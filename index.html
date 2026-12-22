@@ -393,6 +393,27 @@
     background: #1e293b; color: #38bdf8; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
   }
   .day-block { border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+  .day-block.today {
+    background: rgba(16, 185, 129, 0.13);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-width: 1.5px;
+    border-radius: 12px;
+    padding: 0 10px;
+    margin: 5px 0;
+  }
+  .day-block.today .day-name {
+    color: #34d399 !important;
+    font-weight: 800 !important;
+  }
+  html[data-theme="light"] .day-block.today {
+    background: #ecfdf5 !important;
+    border: 1px solid #86efac !important;
+    border: 1.5px solid #4ade80 !important;
+    box-shadow: 0 2px 8px rgba(22, 163, 74, 0.08);
+  }
+  html[data-theme="light"] .day-block.today .day-name {
+    color: #15803d !important;
+  }
   .day-block:last-child { border-bottom: none; }
   .day-row {
     display: flex; flex-direction: column; gap: 7px;
@@ -5373,14 +5394,14 @@ function renderForecast(d) {
         }
       }
 
-      html += `<div class="day-block">
+      html += `<div class="day-block ${isToday ? 'today' : ''}">
         <div class="day-row ${isPast ? 'past' : ''}" ${clickAttr}>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
-            <div style="display:flex;align-items:baseline;gap:6px;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px 8px;flex-wrap:wrap;width:100%;">
+            <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
               <span class="day-name">${dayTitle}</span>
               <span class="day-date">${dateSub}</span>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;max-width:100%;">
               <span style="display:inline-flex;align-items:center;gap:4px;">
                 <span class="day-ico">${pillHtml.indexOf('precip-none') >= 0 && /снег|дождь|морось|ливень/i.test(wInfo.text) ? '☁️' : wInfo.icon}</span>
                 <span class="day-ico-lbl ${wInfo.isHail ? 'hail' : ''}">${pillHtml.indexOf('precip-none') >= 0 && /снег|дождь|морось|ливень/i.test(wInfo.text) ? 'Пасмурно' : wInfo.text}</span>
