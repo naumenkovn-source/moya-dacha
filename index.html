@@ -58,7 +58,7 @@
   }
   .header { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px 12px; gap: 8px; }
   .place-title { font-size: 1.267rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
-  .place-sub { font-size: 0.875rem; color: var(--muted); }
+  .place-sub, .usually-line, .feels-line { font-size: 0.875rem; color: var(--muted); }
   .header-right { display: flex; align-items: center; gap: 8px; }
   .badge-220 {
     font-size: 0.875rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
@@ -849,7 +849,7 @@
   html[data-theme="light"] .advice-item b,
   html[data-theme="light"] .forage-item,
   html[data-theme="light"] .forage-item b,
-  html[data-theme="light"] .hero-top > div:first-child,
+  html[data-theme="light"] .hero-top > div:first-child > div:first-child,
   html[data-theme="light"] #calNavLabel,
   html[data-theme="light"] #wikiReaderBody,
   html[data-theme="light"] #adviceAnswerBox {
@@ -859,7 +859,8 @@
   /* Подписи, описания, даты и второстепенный текст */
   html[data-theme="light"] .m-title,
   html[data-theme="light"] .m-sub,
-  html[data-theme="light"] .usually-line,
+  html[data-theme="light"] .usually-line:not(.has-smart-temp),
+  html[data-theme="light"] .feels-line:not(.has-smart-temp),
   html[data-theme="light"] .hc-head,
   html[data-theme="light"] .hc-desc,
   html[data-theme="light"] .day-date,
@@ -1027,7 +1028,7 @@
     font-size: clamp(13px, 0.875rem, 16.5px) !important;
   }
   .metrics-grid {
-    grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)) !important;
   }
   .sh-invite-actions,
   .forecast-range-group,
@@ -1090,6 +1091,150 @@
     background: #fef3c7 !important;
     border-color: #f59e0b !important;
     color: #b45309 !important;
+  }
+
+  /* Чистый цветной текст без рамки для статуса "выше / ниже нормы" */
+  .norm-tag,
+  html[data-theme="light"] #tempNormTag,
+  html[data-theme="light"] .norm-tag {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    display: inline-block !important;
+  }
+  html[data-theme="light"] .norm-tag.warm1,
+  html[data-theme="light"] .norm-tag.warm2,
+  html[data-theme="light"] .norm-tag.warm3 {
+    color: #dc2626 !important;
+  }
+  html[data-theme="light"] .norm-tag.cold1,
+  html[data-theme="light"] .norm-tag.cold2,
+  html[data-theme="light"] .norm-tag.cold3 {
+    color: #0284c7 !important;
+  }
+  html[data-theme="light"] .norm-tag:not(.warm1):not(.warm2):not(.warm3):not(.cold1):not(.cold2):not(.cold3) {
+    color: #15803d !important;
+  }
+
+  /* Контраст текста и плашек во всех модальных галереях видов (Рыбы, Грибы/ягоды, Птицы) */
+  html[data-theme="light"] .modal div[style*="color:#fff"],
+  html[data-theme="light"] .modal div[style*="color: #fff"],
+  html[data-theme="light"] .modal span[style*="color:#fff"],
+  html[data-theme="light"] .modal span[style*="color: #fff"],
+  html[data-theme="light"] .modal b[style*="color:#fff"],
+  html[data-theme="light"] .modal strong[style*="color:#fff"] {
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .modal div[style*="color:#cbd5e1"],
+  html[data-theme="light"] .modal span[style*="color:#cbd5e1"],
+  html[data-theme="light"] .modal div[style*="color:#94a3b8"],
+  html[data-theme="light"] .modal span[style*="color:#94a3b8"] {
+    color: #334155 !important;
+  }
+  html[data-theme="light"] .modal a,
+  html[data-theme="light"] .modal [onclick*="Wiki"],
+  html[data-theme="light"] .modal [onclick*="wiki"],
+  html[data-theme="light"] .modal span[style*="color:#38bdf8"],
+  html[data-theme="light"] .modal span[style*="color:#7dd3fc"] {
+    color: #0284c7 !important;
+  }
+  /* Верхняя предупреждающая плашка в галерее грибов/рыб/птиц */
+  html[data-theme="light"] .modal div[style*="rgba(245,158,11"],
+  html[data-theme="light"] .modal div[style*="rgba(245, 158, 11"] {
+    background: #fef3c7 !important;
+    border-color: #f59e0b !important;
+    color: #78350f !important;
+  }
+  html[data-theme="light"] .modal div[style*="color:#fde68a"],
+  html[data-theme="light"] .modal span[style*="color:#fde68a"],
+  html[data-theme="light"] .modal div[style*="color:#facc15"],
+  html[data-theme="light"] .modal span[style*="color:#facc15"] {
+    color: #92400e !important;
+  }
+  html[data-theme="light"] .modal div[style*="color:#4ade80"],
+  html[data-theme="light"] .modal span[style*="color:#4ade80"],
+  html[data-theme="light"] .modal div[style*="color:#34d399"],
+  html[data-theme="light"] .modal span[style*="color:#34d399"] {
+    color: #15803d !important;
+  }
+
+  /* Полный контраст во всех модальных окнах и галереях видов в Светлой теме */
+  html[data-theme="light"] .modal div,
+  html[data-theme="light"] .modal span,
+  html[data-theme="light"] .modal p,
+  html[data-theme="light"] .modal b,
+  html[data-theme="light"] .modal strong,
+  html[data-theme="light"] .modal li {
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .modal i,
+  html[data-theme="light"] .modal em {
+    color: #475569 !important;
+  }
+  html[data-theme="light"] .modal a,
+  html[data-theme="light"] .modal [onclick*="Wiki"],
+  html[data-theme="light"] .modal [onclick*="wiki"],
+  html[data-theme="light"] .modal [onclick*="HowToCatch"],
+  html[data-theme="light"] .modal [onclick*="catch"] {
+    color: #0284c7 !important;
+  }
+  html[data-theme="light"] .modal button[onclick*="Sound"],
+  html[data-theme="light"] .modal button[onclick*="Voice"],
+  html[data-theme="light"] .modal [onclick*="playBird"] {
+    background: #dcfce7 !important;
+    border-color: #86efac !important;
+    color: #15803d !important;
+  }
+  html[data-theme="light"] .modal button[onclick*="HowToCatch"],
+  html[data-theme="light"] .modal button[onclick*="catch"] {
+    background: #e0f2fe !important;
+    border-color: #7dd3fc !important;
+    color: #0369a1 !important;
+  }
+  /* Верхняя предупреждающая плашка в галерее грибов и ягод */
+  html[data-theme="light"] .modal div[style*="rgba(245"],
+  html[data-theme="light"] .modal div[style*="rgba(217"],
+  html[data-theme="light"] .modal div[style*="rgba(180"] {
+    background: #fef3c7 !important;
+    border-color: #f59e0b !important;
+  }
+  html[data-theme="light"] .modal div[style*="rgba(245"] div:first-child {
+    color: #78350f !important;
+  }
+  html[data-theme="light"] .modal div[style*="rgba(245"] div:last-child {
+    color: #15803d !important;
+  }
+  /* Кнопка "Закрыть" и главные кнопки внизу модальных окон */
+  html[data-theme="light"] .modal > button:last-child,
+  html[data-theme="light"] .modal button[onclick*="close"],
+  html[data-theme="light"] .modal button[onclick*="Close"],
+  html[data-theme="light"] .modal .btn-primary {
+    background: #16a34a !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+  }
+  html[data-theme="light"] .modal .sh-close-btn {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  /* Контраст кнопок "О виде и двойниках / О рыбе / О птице / Ещё" в модальных галереях */
+  html[data-theme="light"] .modal button[style*="rgba(255,255,255"],
+  html[data-theme="light"] .modal button[style*="rgba(255, 255, 255"],
+  html[data-theme="light"] .modal button[onclick*="openBirdArticle"],
+  html[data-theme="light"] .modal button[onclick*="openFishArticle"],
+  html[data-theme="light"] .modal button[onclick*="openForagingArticle"],
+  html[data-theme="light"] .modal button[onclick*="Wiki"] {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .modal .bird-next-voice-btn {
+    background: #e0f2fe !important;
+    border-color: #7dd3fc !important;
+    color: #0369a1 !important;
   }
 
   /* Переключатель оформления в Настройках */
@@ -1156,14 +1301,17 @@
 <div class="storm-banner" id="stormBanner"></div>
 
 <div class="hero">
-  <div class="hero-top" style="justify-content:space-between;align-items:center;gap:12px;">
-    <div style="font-size: 1.733rem;font-weight:700;color:#cbd5e1;letter-spacing:-0.3px;">Сейчас</div>
-    <div style="display:flex;align-items:center;gap:14px;">
-      <div class="temp-now" id="tempNow" style="font-size: 3.867rem;display:flex;align-items:flex-start;line-height:1;">--<span style="font-size: 1.867rem;font-weight:700;margin-top:4px;margin-left:2px;">°C</span></div>
-      <div class="norm-box" style="text-align:left;">
-        <span class="norm-tag" id="tempNormTag" style="font-size: 1rem;padding:5px 11px;">норма</span>
-        <div class="usually-line" id="usuallyLine" style="font-size: 1rem;margin-top:5px;">обычно --°C</div>
+  <div class="hero-top" style="justify-content:space-between;align-items:center;gap:10px;">
+    <div style="display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;">
+      <div style="font-size: 1.733rem;font-weight:700;color:#cbd5e1;letter-spacing:-0.3px;line-height:1.15;">Сейчас</div>
+      <div class="feels-line usually-line" id="feelsLikeLine" style="margin-top:6px;text-align:left;line-height:1.25;">ощущается --°C</div>
+    </div>
+    <div class="temp-now" id="tempNow" style="font-size: 3.867rem;display:flex;align-items:flex-start;line-height:1;">--<span style="font-size: 1.867rem;font-weight:700;margin-top:4px;margin-left:2px;">°C</span></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;">
+      <div class="norm-box" style="text-align:right;padding-top:4px;">
+        <span class="norm-tag" id="tempNormTag" style="font-size: 1.05rem;">норма</span>
       </div>
+      <div class="usually-line" id="usuallyLine" style="margin-top:6px;text-align:right;line-height:1.25;">норма --°C</div>
     </div>
   </div>
   <div class="metrics-grid">
@@ -3526,7 +3674,7 @@
   }
 
   async function loadAllData() {
-    const params = 'latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure&hourly=temperature_2m,surface_pressure,shortwave_radiation,soil_temperature_0_to_7cm,soil_moisture_0_to_7cm,snow_depth,precipitation,wind_gusts_10m,cape,cloud_cover,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,shortwave_radiation_sum,daylight_duration,sunrise,sunset&past_days=14&forecast_days=10&timezone=auto';
+    const params = 'latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure&hourly=temperature_2m,surface_pressure,shortwave_radiation,soil_temperature_0_to_7cm,soil_moisture_0_to_7cm,snow_depth,precipitation,wind_gusts_10m,cape,cloud_cover,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,shortwave_radiation_sum,daylight_duration,sunrise,sunset&past_days=14&forecast_days=10&timezone=auto';
     try {
       var res = await fetch(URL_FORECAST + '?' + params);
       var json = await res.json();
@@ -3569,7 +3717,12 @@
 
   function updateNormBadge(tempNow, normVal) {
     var fmt = function(v) { return (v > 0 ? '+' : '') + v + '°C'; };
-    document.getElementById('usuallyLine').textContent = 'обычно ' + fmt(normVal);
+    document.getElementById('usuallyLine').textContent = 'норма ' + fmt(normVal);
+    const feelsEl = document.getElementById('feelsLikeLine');
+    if (feelsEl && typeof weatherCache !== 'undefined' && weatherCache && weatherCache.current && weatherCache.current.apparent_temperature !== undefined) {
+      const appVal = Math.round(Number(weatherCache.current.apparent_temperature));
+      feelsEl.textContent = 'ощущается ' + fmt(appVal);
+    }
     var diff = tempNow - normVal;
     const tag = document.getElementById('tempNormTag');
     if (diff >= 8.0) { tag.textContent = 'значительно выше нормы'; tag.className = 'norm-tag warm3'; }
@@ -3771,7 +3924,7 @@
         document.getElementById('lightVal').textContent = 'Мало света';
         document.getElementById('lightSub').innerHTML = warmLight
           ? '<span style="color:#facc15;">хорошо для высадки и полива</span>'
-          : '<span style="color:#94a3b8;">пасмурно • ближе к окну</span>';
+          : '<span style="color:#94a3b8;">пасмурно<br>нужна подсветка растениям</span>';
       } else if (radNow <= 550) {
         document.getElementById('lightVal').textContent = 'В норме';
         document.getElementById('lightSub').innerHTML = '<span style="color:#34d399;">комфортно для роста</span>';
@@ -4148,7 +4301,7 @@
       return;
     }
 
-    var cacheKey = 'md_forage_25km_v2_' + coordKey;
+    var cacheKey = 'md_forage_25km_v5_' + coordKey;
     try {
       var cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
       if (cached && Array.isArray(cached.items) && cached.items.length && (Date.now() - cached.ts) < 12 * 3600 * 1000) {
@@ -4162,7 +4315,7 @@
     try {
       const baseApi = ['https://api.', 'inaturalist.', 'org/v1/observations/species_counts'].join('');
       // 1) Крупные грибы в радиусе 25 км (без лишайников Lecanoromycetes=54743 и ржавчинных Pucciniales=48251)
-      const fungiUrl = `${baseApi}?lat=${latNum}&lng=${lonNum}&radius=25&iconic_taxa=Fungi&without_taxon_id=54743,48251&quality_grade=research&locale=ru&per_page=35`;
+      const fungiUrl = `${baseApi}?lat=${latNum}&lng=${lonNum}&radius=25&iconic_taxa=Fungi&without_taxon_id=54743,48251,53591,48341,52236&quality_grade=research&locale=ru&per_page=35`;
       // 2) Только настоящие лесные и луговые ягодные роды (Fragaria=50298, Vaccinium=48353, Rubus=47544, Viburnum=54586, Rosa=53438, Sorbus=53783, Ribes=47130)
       const berryUrl = `${baseApi}?lat=${latNum}&lng=${lonNum}&radius=25&taxon_id=50298,48353,47544,54586,53438,53783,47130&quality_grade=research&locale=ru&per_page=20`;
 
@@ -4174,6 +4327,7 @@
       const merged = [];
       const seenIds = new Set();
       const treeBan = ['черёмуха', 'черемуха', 'вишня', 'слива', 'яблоня', 'груша', 'prunus', 'malus', 'pyrus'];
+      const microFungiBan = ['ритисма', 'rhytisma', 'мучнистая роса', 'ржавчина', 'спорынья', 'головня', 'пятнистость', 'erysiphe', 'puccinia', 'claviceps'];
 
       const pushItems = (list, kind, limit) => {
         let added = 0;
@@ -4184,7 +4338,8 @@
           if (seenIds.has(tx.id)) continue;
           if (!/[а-яё]/i.test(tx.preferred_common_name)) continue;
           const lowCheck = (tx.preferred_common_name + ' ' + (tx.name || '')).toLowerCase();
-          if (kind === 'berry' && treeBan.some(b => lowCheck.includes(b))) continue;
+          if (kind === 'mushroom' && microFungiBan.some(m => lowCheck.includes(m))) continue;
+          if (kind === 'berry' && ((tx.iconic_taxon_name && tx.iconic_taxon_name !== 'Plantae') || treeBan.some(b => lowCheck.includes(b)))) continue;
           seenIds.add(tx.id);
           merged.push({ kind, count: item.count || 0, taxon: tx });
           added++;
@@ -8410,7 +8565,7 @@ function renderForecast(d) {
       }
     });
 
-    document.querySelectorAll('.temp-mmm, .temp-rec, .stat-val, .m-val').forEach(function(el) {
+    document.querySelectorAll('.temp-mmm, .temp-rec, .usually-line, .feels-line, .stat-val, .m-val').forEach(function(el) {
       if ((el.textContent || '').indexOf('°C') >= 0) {
         applyColorToTempContainer(el);
       }
