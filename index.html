@@ -4760,8 +4760,11 @@
     box.appendChild(sel);
 
     if (currentPeriod === 'month' && currentMetric === 'temp') {
+      const isLightChart = document.documentElement.getAttribute('data-theme') === 'light';
       const modeWrap = document.createElement('div');
-      modeWrap.style.cssText = 'display:inline-flex;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:2px;margin-left:auto;';
+      modeWrap.style.cssText = isLightChart
+        ? 'display:inline-flex;background:#e6f0ea;border:1px solid #bfd2c6;border-radius:9px;padding:2px;margin-left:auto;'
+        : 'display:inline-flex;background:#0f172a;border:1px solid #334155;border-radius:9px;padding:2px;margin-left:auto;';
       [
         { id: 'avg', label: 'Средняя' },
         { id: 'minmax', label: 'День / Ночь' }
@@ -4769,8 +4772,13 @@
         const mb = document.createElement('button');
         mb.type = 'button';
         var isAct = chartMonthTempMode === opt.id;
-        mb.style.cssText = 'border:none;border-radius:6px;padding:3px 8px;font-size: 0.875rem;font-weight:700;cursor:pointer;' +
-          (isAct ? 'background:#334155;color:#f8fafc;' : 'background:transparent;color:#94a3b8;');
+        if (isLightChart) {
+          mb.style.cssText = 'border:none;border-radius:7px;padding:4px 9px;font-size: 0.875rem;font-weight:700;cursor:pointer;' +
+            (isAct ? 'background:#ffffff !important;color:#15803d !important;box-shadow:0 1px 3px rgba(0,0,0,0.08);' : 'background:transparent !important;color:#475569 !important;');
+        } else {
+          mb.style.cssText = 'border:none;border-radius:7px;padding:4px 9px;font-size: 0.875rem;font-weight:700;cursor:pointer;' +
+            (isAct ? 'background:#334155;color:#f8fafc;' : 'background:transparent;color:#94a3b8;');
+        }
         mb.textContent = opt.label;
         mb.onclick = () => {
           chartMonthTempMode = opt.id;
