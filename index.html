@@ -5198,27 +5198,40 @@
         scales: {
           x: {
             ticks: {
-              color: '#94a3b8',
+              color: function() {
+                return document.documentElement.getAttribute('data-theme') === 'light' ? '#475569' : '#94a3b8';
+              },
               font: { size: 11, weight: '600' },
-              autoSkip: false,
+              autoSkip: true,
+              autoSkipPadding: 10,
               maxRotation: 0,
-              callback: function(val) {
-                var lbl = this.getLabelForValue(val);
+              minRotation: 0,
+              callback: function(val, index) {
+                var lbl = String(this.getLabelForValue(val) || '');
                 if (currentPeriod === 'day') {
-                  return ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'].includes(lbl) ? lbl.replace(/^0/, '') : '';
+                  return ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'].includes(lbl) ? lbl.replace(/^0/, '') : null;
                 }
                 if (currentPeriod === '3d') {
-                  return lbl.endsWith('00:00') || lbl.endsWith('12:00') ? lbl.replace(' 00:00', '') : '';
+                  if (!lbl.endsWith('12:00')) return null;
+                  var dPart = lbl.split(' ')[0];
+                  return dPart;
                 }
                 if (currentPeriod === 'week') {
-                  return lbl.endsWith('12:00') ? lbl.replace(' 12:00', '') : '';
+                  if (!lbl.endsWith('12:00')) return null;
+                  var parts = lbl.split(' ');
+                  var wShort = parts[0] || '';
+                  var dayOnly = (parts[1] || '').split('.')[0];
+                  return dayOnly ? (wShort + ' ' + dayOnly) : wShort;
                 }
                 if (currentPeriod === 'month') {
-                  const dayNum = parseInt(lbl.slice(0, 2), 10);
-                  return (dayNum % 2 === 1) ? lbl : '';
+                  var dNum = parseInt(lbl.split('.')[0], 10);
+                  return [1, 7, 14, 21, 28].includes(dNum) ? lbl : null;
                 }
                 if (currentPeriod === 'year') {
-                  return lbl.startsWith('01 ') ? lbl.slice(3) : '';
+                  var yParts = lbl.split(' ');
+                  var yDay = parseInt(yParts[0], 10);
+                  var yMon = yParts[1] || '';
+                  return (yDay === 1 && ['янв', 'мар', 'май', 'июл', 'сен', 'ноя'].includes(yMon.toLowerCase())) ? yMon : null;
                 }
                 return lbl;
               }
