@@ -506,6 +506,41 @@
   .divider { height: 1px; background: #1e293b; margin: 14px 0; }
   .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 7px 0; gap: 10px; }
   select.select-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 13.5px; margin-top: 6px; }
+    .dj-floating-close {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #86efac;
+      border: 1.5px solid rgba(74, 222, 128, 0.75);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+    .dj-floating-close:active { transform: translateX(-50%) scale(0.97); }
+    .dj-bottom-close-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: #86efac;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
     /* === ДАЧНЫЙ ЖУРНАЛ (аккордеон + колокольчик + лента + избранное) === */
     .dj-header-btn {
       width: 100%;
@@ -920,6 +955,7 @@
     <div id="djContentArea">
       <div style="font-size:13px;color:#94a3b8;padding:8px 0;">Загружаем свежий выпуск для вашего региона…</div>
     </div>
+    <button type="button" class="dj-bottom-close-btn" onclick="toggleDachaJournal(true)">▲ Свернуть «Дачный журнал»</button>
   </div>
 </div>
 <div id="fishingSection">
@@ -7481,7 +7517,42 @@ function renderForecast(d) {
     }
   }
 
-  function toggleDachaJournal() {
+  let djFloatWatchTimer = null;
+  function updateDjFloatingCloseBtn() {
+    const floatBtn = document.getElementById('djFloatingCloseBtn');
+    const sec = document.getElementById('journalSection');
+    if (!floatBtn || !sec) return;
+    if (!djState || !djState.isOpen) {
+      floatBtn.style.display = 'none';
+      return;
+    }
+    const rect = sec.getBoundingClientRect();
+    const shouldShow = rect.top < -20 && rect.bottom > 120;
+    floatBtn.style.display = shouldShow ? 'inline-flex' : 'none';
+  }
+  window.addEventListener('scroll', updateDjFloatingCloseBtn, { passive: true, capture: true });
+  document.addEventListener('scroll', updateDjFloatingCloseBtn, { passive: true, capture: true });
+  window.addEventListener('resize', updateDjFloatingCloseBtn, { passive: true });
+  djFloatWatchTimer = setInterval(updateDjFloatingCloseBtn, 350);
+
+  function getDjFastPreviewUrl(rawUrl) {
+    const u = String(rawUrl || "").trim();
+    if (!u) return "";
+    if (/inaturalist-open-data\.s3\.amazonaws\.com\/photos\/\d+\/original\./i.test(u)) {
+      return u.replace(/\/original\.(jpg|jpeg|png|webp)/i, "/large.$1");
+    }
+    const wikiPrefix = ["https://", "upload.wikimedia", ".org/wikipedia/commons/"].join("");
+    if (u.indexOf(wikiPrefix + "thumb/") === 0) {
+      return u.replace(/\/\d+px-([^\/?#]+)$/, "/1280px-$1");
+    }
+    const m = u.match(/\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2})\/([^\/?#]+\.(?:jpe?g|png|webp))$/i);
+    if (m) {
+      return wikiPrefix + "thumb/" + m[1] + "/" + m[2] + "/1280px-" + m[2];
+    }
+    return u;
+  }
+
+  function toggleDachaJournal(scrollBackToTop) {
     djState.isOpen = !djState.isOpen;
     const body = document.getElementById('djBodyBox');
     const chev = document.getElementById('djChevron');
@@ -7494,6 +7565,11 @@ function renderForecast(d) {
       } catch (_) {}
       updateDjHeaderUI();
       renderDachaJournalContent();
+    }
+    updateDjFloatingCloseBtn();
+    if (!djState.isOpen && scrollBackToTop) {
+      const sec = document.getElementById('journalSection');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
@@ -7512,7 +7588,7 @@ function renderForecast(d) {
     const modal = document.getElementById('photoModal');
     const img = document.getElementById('photoModalImg');
     const titleEl = document.getElementById('photoModalTitle');
-    if (img) img.src = card.photoUrl;
+    if (img) img.src = getDjFastPreviewUrl(card.photoUrl);
     if (titleEl) titleEl.textContent = card.title || '';
     if (modal) modal.classList.add('open');
   }
@@ -7586,9 +7662,9 @@ function renderForecast(d) {
       : '';
     const dateSub = card.date ? '<span style="font-size:11px;color:#94a3b8;">' + formatDjDayLabel(card.date) + '</span>' : '';
 
-    const safeTitleEsc = String(card.title || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const safeTitleEsc = String(card.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").split(String.fromCharCode(39)).join("&#39;");
     const photoBlockHtml = card.photoUrl
-      ? '<div style="margin:7px 0 8px;"><div style="position:relative;cursor:zoom-in;" onclick="openDjCardPhoto(\'' + card.id + '\')"><img src="' + card.photoUrl + '" alt="' + safeTitleEsc + '" referrerpolicy="no-referrer" loading="lazy" onerror="if(this.parentElement&&this.parentElement.parentElement)this.parentElement.parentElement.hidden=true;" style="width:100%;max-height:230px;object-fit:cover;object-position:center 22%;border-radius:10px;border:1px solid rgba(148,163,184,0.22);display:block;"><span style="position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,0.75);color:#f8fafc;font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);">🔍 Полное фото</span></div></div>'
+      ? '<div style="margin:7px 0 8px;"><div style="position:relative;cursor:zoom-in;" onclick="openDjCardPhoto(\'' + card.id + '\')"><img src="' + getDjFastPreviewUrl(card.photoUrl) + '" data-full-src="' + card.photoUrl + '" alt="' + safeTitleEsc + '" referrerpolicy="no-referrer" loading="lazy" onerror="if(this.dataset.fullSrc&&this.src!==this.dataset.fullSrc){this.src=this.dataset.fullSrc;return;}if(this.parentElement&&this.parentElement.parentElement)this.parentElement.parentElement.hidden=true;" style="width:100%;max-height:230px;object-fit:cover;object-position:center 22%;border-radius:10px;border:1px solid rgba(148,163,184,0.22);display:block;"><span style="position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,0.75);color:#f8fafc;font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);">🔍 Полное фото</span></div></div>'
       : '';
 
     return (
@@ -7774,5 +7850,7 @@ function renderForecast(d) {
     <button type="button" id="wikiReaderBottomBtn" class="btn-primary" style="margin-top:12px;" onclick="closeWikiModalSmart()">Закрыть</button>
   </div>
 </div>
+<button type="button" id="djFloatingCloseBtn" class="dj-floating-close" onclick="toggleDachaJournal(true)">▲ Свернуть журнал</button>
 </body>
 </html>
+
