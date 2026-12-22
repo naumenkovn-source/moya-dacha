@@ -14,6 +14,22 @@
 <link rel="apple-touch-icon" href="./icon-192.png?v=2">
 <title>Зато своё — сад, дом и погода на участке</title>
 <meta name="theme-color" content="#0b1120">
+<script>
+  (function() {
+    try {
+      var mode = localStorage.getItem('moya_dacha_theme_mode_v1') || 'auto';
+      var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var resolved = (mode === 'dark' || (mode === 'auto' && sysDark)) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', resolved);
+      document.documentElement.setAttribute('data-theme-mode', mode);
+      var fontMode = localStorage.getItem('moya_dacha_font_mode_v1') || 'large';
+      document.documentElement.setAttribute('data-font', fontMode);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.documentElement.setAttribute('data-font', 'large');
+    }
+  })();
+</script>
 <style>
   :root {
     --bg: #0b1120; --card: #131c31; --card-border: #1e293b;
@@ -41,11 +57,11 @@
     padding: 12px 12px 44px; max-width: 560px; margin: 0 auto; line-height: 1.45;
   }
   .header { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px 12px; gap: 8px; }
-  .place-title { font-size: 19px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
-  .place-sub { font-size: 12.5px; color: var(--muted); }
+  .place-title { font-size: 1.267rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .place-sub { font-size: 0.875rem; color: var(--muted); }
   .header-right { display: flex; align-items: center; gap: 8px; }
   .badge-220 {
-    font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    font-size: 0.875rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
     background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35);
     display: none;
   }
@@ -59,7 +75,7 @@
   .places-bar.show { display: flex; }
   .place-tab {
     flex: 0 0 auto; background: #141d31; border: 1px solid #263452; color: #cbd5e1;
-    border-radius: 12px; padding: 8px 13px; font-size: 14px; font-weight: 700;
+    border-radius: 12px; padding: 8px 13px; font-size: 1rem; font-weight: 700;
     cursor: pointer; transition: all 0.15s; white-space: nowrap;
   }
   .place-tab.active {
@@ -68,7 +84,7 @@
   }
   .place-tab-add {
     flex: 0 0 auto; background: transparent; border: 1px dashed #3b4d70; color: var(--accent);
-    border-radius: 12px; padding: 8px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    border-radius: 12px; padding: 8px 12px; font-size: 1rem; font-weight: 700; cursor: pointer;
   }
   .places-manage-box {
     background: #0f172a; border: 1px solid #263452; border-radius: 12px;
@@ -77,13 +93,13 @@
   .places-manage-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
   .pm-chip {
     background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
-    border-radius: 9px; padding: 6px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    border-radius: 9px; padding: 6px 10px; font-size: 1rem; font-weight: 600; cursor: pointer;
   }
   .pm-chip.active { border-color: var(--accent); color: #fff; background: rgba(56, 189, 248, 0.18); }
 
   .sensor-alert-banner {
     display: none; background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.65);
-    color: #fee2e2; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; font-weight: 700;
+    color: #fee2e2; border-radius: 14px; padding: 12px 14px; font-size: 1rem; font-weight: 700;
     margin-bottom: 12px; line-height: 1.4;
   }
   .sensor-alert-banner.show { display: block; }
@@ -93,9 +109,9 @@
     padding: 14px 15px; margin-bottom: 12px;
   }
   .sh-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .sh-title { font-size: 16px; font-weight: 800; color: #fff; }
-  .sh-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  .sh-pill { font-size: 12.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; border: 1px solid transparent; }
+  .sh-title { font-size: 1.067rem; font-weight: 800; color: #fff; }
+  .sh-meta { font-size: 0.875rem; color: var(--muted); margin-top: 2px; }
+  .sh-pill { font-size: 0.875rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; border: 1px solid transparent; }
   .sh-pill.ok { background: rgba(52, 211, 153, 0.14); color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
   .sh-pill.warn { background: rgba(250, 204, 21, 0.15); color: var(--amber); border-color: rgba(250, 204, 21, 0.42); }
   .sh-pill.err { background: rgba(248, 113, 113, 0.18); color: var(--red); border-color: rgba(248, 113, 113, 0.5); }
@@ -108,9 +124,9 @@
   .sh-tile.ok { border-color: rgba(52, 211, 153, 0.35); background: rgba(6, 78, 59, 0.16); }
   .sh-tile.warn { border-color: rgba(250, 204, 21, 0.5); background: rgba(120, 53, 15, 0.2); }
   .sh-tile.err { border-color: rgba(248, 113, 113, 0.65); background: rgba(127, 29, 29, 0.26); }
-  .sh-tile-lbl { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-  .sh-tile-val { font-size: 17.5px; font-weight: 800; color: #fff; margin-top: 3px; line-height: 1.25; }
-  .sh-tile-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.38; }
+  .sh-tile-lbl { font-size: 0.875rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .sh-tile-val { font-size: 1.167rem; font-weight: 800; color: #fff; margin-top: 3px; line-height: 1.25; }
+  .sh-tile-sub { font-size: 0.875rem; color: #cbd5e1; margin-top: 4px; line-height: 1.38; }
   .ai-box {
     background: #131c31; border: 1px solid #1e293b; border-radius: 18px;
     padding: 14px; margin-bottom: 12px;
@@ -120,8 +136,8 @@
     padding: 11px 12px; margin-bottom: 10px;
   }
   .ai-sub-block:last-child { margin-bottom: 0; }
-  .ai-sub-title { font-size: 14px; font-weight: 800; color: #f1f5f9; margin-bottom: 4px; }
-  .ai-sub-desc { font-size: 12.5px; color: #94a3b8; line-height: 1.38; margin-bottom: 9px; }
+  .ai-sub-title { font-size: 1rem; font-weight: 800; color: #f1f5f9; margin-bottom: 4px; }
+  .ai-sub-desc { font-size: 0.875rem; color: #94a3b8; line-height: 1.38; margin-bottom: 9px; }
   .ai-photo-preview {
     display: none; width: 100%; max-height: 210px; object-fit: cover;
     border-radius: 11px; margin: 8px 0; border: 1px solid #334155;
@@ -129,26 +145,26 @@
   .ai-btn-grid { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 7px; }
   .ai-btn-ya {
     flex: 1 1 130px; background: linear-gradient(135deg, #ef4444, #dc2626); border: none;
-    color: #fff; border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+    color: #fff; border-radius: 10px; padding: 9px 11px; font-size: 1rem; font-weight: 700; cursor: pointer;
   }
   .ai-btn-go {
     flex: 1 1 130px; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none;
-    color: #fff; border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+    color: #fff; border-radius: 10px; padding: 9px 11px; font-size: 1rem; font-weight: 700; cursor: pointer;
   }
   .ai-btn-share {
     flex: 1 1 100%; background: #1e293b; border: 1px solid #38bdf8;
-    color: #7dd3fc; border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+    color: #7dd3fc; border-radius: 10px; padding: 9px 11px; font-size: 1rem; font-weight: 700; cursor: pointer;
   }
   .ai-textarea {
     width: 100%; box-sizing: border-box; background: #131c31; border: 1px solid #334155;
-    color: #f8fafc; border-radius: 10px; padding: 9px 11px; font-size: 13.5px;
+    color: #f8fafc; border-radius: 10px; padding: 9px 11px; font-size: 1rem;
     font-family: inherit; resize: vertical; min-height: 58px;
     user-select: text; -webkit-user-select: text;
   }
   .ai-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 7px 0; }
   .ai-chip {
     background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
-    border-radius: 999px; padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+    border-radius: 999px; padding: 4px 10px; font-size: 0.875rem; cursor: pointer;
   }
   .ai-chip:hover { border-color: #38bdf8; color: #fff; }
   .cv-res-list { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
@@ -160,17 +176,17 @@
     width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #1e293b;
   }
   .cv-res-info { flex: 1 1 auto; min-width: 0; }
-  .cv-res-name { font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.25; }
-  .cv-res-lat { font-size: 11.5px; color: #94a3b8; font-style: italic; }
-  .cv-res-score { font-size: 11.5px; color: #34d399; font-weight: 700; margin-top: 2px; }
+  .cv-res-name { font-size: 1rem; font-weight: 700; color: #f8fafc; line-height: 1.25; }
+  .cv-res-lat { font-size: 0.875rem; color: #94a3b8; font-style: italic; }
+  .cv-res-score { font-size: 0.875rem; color: #34d399; font-weight: 700; margin-top: 2px; }
   .cv-ask-btn {
     background: #1e293b; border: 1px solid #38bdf8; color: #7dd3fc;
-    border-radius: 8px; padding: 6px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    border-radius: 8px; padding: 6px 9px; font-size: 0.875rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
   }
   .advice-answer-box {
     display: none; margin-top: 10px; padding: 11px 12px; border-radius: 12px;
     background: #131c31; border: 1px solid #2b4168; color: #e2e8f0;
-    font-size: 13.5px; line-height: 1.5; white-space: pre-line;
+    font-size: 1rem; line-height: 1.5; white-space: pre-line;
     user-select: text; -webkit-user-select: text;
   }
   .advice-answer-box.open { display: block; }
@@ -179,7 +195,7 @@
   }
   .layout-open-btn {
     width: 100%; background: rgba(30, 41, 59, 0.75); border: 1px dashed #3b4d70;
-    color: #cbd5e1; border-radius: 14px; padding: 11px 14px; font-size: 13.5px;
+    color: #cbd5e1; border-radius: 14px; padding: 11px 14px; font-size: 1rem;
     font-weight: 700; cursor: pointer;
   }
   .layout-open-btn:hover { border-color: #38bdf8; color: #fff; }
@@ -189,17 +205,17 @@
     padding: 8px 10px; margin-bottom: 7px;
   }
   .sec-ord-row.hidden-sec { opacity: 0.58; }
-  .sec-ord-title { font-size: 13.5px; font-weight: 700; color: #f1f5f9; flex: 1 1 auto; }
+  .sec-ord-title { font-size: 1rem; font-weight: 700; color: #f1f5f9; flex: 1 1 auto; }
   .sec-ord-row.hidden-sec .sec-ord-title { text-decoration: line-through; color: #94a3b8; }
   .sec-ord-actions { display: flex; gap: 4px; flex-shrink: 0; }
   .ord-arrow-btn {
     background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
-    border-radius: 7px; padding: 4px 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    border-radius: 7px; padding: 4px 8px; font-size: 1rem; font-weight: 700; cursor: pointer;
   }
   .ord-arrow-btn:disabled { opacity: 0.3; cursor: default; }
   .ord-vis-btn {
     background: #1e293b; border: 1px solid #475569; color: #cbd5e1;
-    border-radius: 7px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    border-radius: 7px; padding: 4px 8px; font-size: 0.875rem; font-weight: 700; cursor: pointer;
   }
   .ord-vis-btn.show-back { border-color: #38bdf8; color: #7dd3fc; }
   .sensor-mgr-box {
@@ -208,7 +224,7 @@
   }
   .sensor-mgr-row {
     display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    padding: 6px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); font-size: 13px;
+    padding: 6px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); font-size: 1rem;
   }
   .sensor-mgr-row:last-child { border-bottom: none; padding-bottom: 0; }
   .sensor-mgr-name { color: #e2e8f0; font-weight: 600; flex: 1 1 auto; }
@@ -216,7 +232,7 @@
   .sensor-mgr-btns { display: flex; gap: 5px; flex: 0 0 auto; }
   .sm-btn {
     background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
-    border-radius: 7px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    border-radius: 7px; padding: 3px 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer;
   }
   .sm-btn.paused { border-color: #38bdf8; color: #7dd3fc; }
   .sm-btn.del:hover { border-color: #f87171; color: #fca5a5; }
@@ -226,53 +242,53 @@
   }
   .sh-demo-head {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    font-size: 12.5px; font-weight: 700; color: #7dd3fc; margin-bottom: 6px;
+    font-size: 0.875rem; font-weight: 700; color: #7dd3fc; margin-bottom: 6px;
   }
   .sh-demo-off-btn {
     background: transparent; border: 1px solid #475569; color: #cbd5e1;
-    border-radius: 7px; padding: 2px 8px; font-size: 11.5px; cursor: pointer;
+    border-radius: 7px; padding: 2px 8px; font-size: 0.875rem; cursor: pointer;
   }
   .sh-demo-off-btn:hover { border-color: #f87171; color: #fca5a5; }
   .sh-demo-banner {
     background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
-    color: #bae6fd; border-radius: 10px; padding: 7px 10px; font-size: 12.5px;
+    color: #bae6fd; border-radius: 10px; padding: 7px 10px; font-size: 0.875rem;
     font-weight: 700; margin-bottom: 9px; line-height: 1.35;
   }
   .tick-banner {
     display: none; border-radius: 16px; padding: 11px 14px; margin-bottom: 12px;
     background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.36);
-    font-size: 13.5px; line-height: 1.42; color: #e2e8f0;
+    font-size: 1rem; line-height: 1.42; color: #e2e8f0;
   }
   .tick-banner.high {
     background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.45);
   }
-  .tick-banner-title { font-weight: 800; font-size: 14px; color: #fef08a; margin-bottom: 3px; }
+  .tick-banner-title { font-weight: 800; font-size: 1rem; color: #fef08a; margin-bottom: 3px; }
   .tick-banner.high .tick-banner-title { color: #fecaca; }
   .sh-demo-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .sh-demo-btn {
     background: #0f172a; border: 1px solid #334155; color: #e2e8f0;
-    border-radius: 9px; padding: 6px 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    border-radius: 9px; padding: 6px 9px; font-size: 0.875rem; font-weight: 600; cursor: pointer;
   }
   .sh-demo-btn:hover { border-color: var(--accent); color: var(--accent); }
   .sh-cloud-box {
     background: #0f172a; border: 1px solid #334155; border-radius: 11px;
-    padding: 10px; margin-top: 8px; font-size: 12.5px; color: #cbd5e1;
+    padding: 10px; margin-top: 8px; font-size: 0.875rem; color: #cbd5e1;
   }
   .sh-cloud-btns { display: flex; gap: 6px; margin: 7px 0; flex-wrap: wrap; }
   .sh-invite-text {
-    font-size: 13.5px; color: #e2e8f0; line-height: 1.45; margin-bottom: 10px;
+    font-size: 1rem; color: #e2e8f0; line-height: 1.45; margin-bottom: 10px;
   }
   .sh-invite-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .sh-invite-btn-main {
     flex: 1 1 150px; background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none;
-    color: #fff; border-radius: 11px; padding: 9px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    color: #fff; border-radius: 11px; padding: 9px 12px; font-size: 1rem; font-weight: 700; cursor: pointer;
   }
   .sh-invite-btn-sec {
     flex: 1 1 150px; background: #1e293b; border: 1px solid #3b4d70;
-    color: #e2e8f0; border-radius: 11px; padding: 9px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    color: #e2e8f0; border-radius: 11px; padding: 9px 12px; font-size: 1rem; font-weight: 700; cursor: pointer;
   }
   .sh-close-btn {
-    background: transparent; border: none; color: #94a3b8; font-size: 17px;
+    background: transparent; border: none; color: #94a3b8; font-size: 1.133rem;
     cursor: pointer; padding: 2px 6px; line-height: 1;
   }
   .sh-close-btn:hover { color: #fff; }
@@ -280,20 +296,20 @@
     background: #0f172a; border: 1px solid #263452; border-radius: 12px;
     padding: 10px 12px; margin-bottom: 8px;
   }
-  .guide-item-title { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 3px; }
-  .guide-item-desc { font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+  .guide-item-title { font-size: 1rem; font-weight: 800; color: #fff; margin-bottom: 3px; }
+  .guide-item-desc { font-size: 1rem; color: #cbd5e1; line-height: 1.4; }
   .sh-cloud-btn {
     flex: 1 1 130px; background: #1e293b; border: 1px solid #475569; color: #fff;
-    border-radius: 9px; padding: 7px 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    border-radius: 9px; padding: 7px 8px; font-size: 0.875rem; font-weight: 700; cursor: pointer;
   }
   .btn-icon {
     background: var(--card); border: 1px solid var(--card-border); color: var(--text);
-    width: 38px; height: 38px; border-radius: 11px; font-size: 19px; cursor: pointer;
+    width: 38px; height: 38px; border-radius: 11px; font-size: 1.267rem; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
   .storm-banner {
     display: none; background: rgba(248, 113, 113, 0.16); border: 1px solid rgba(248, 113, 113, 0.5);
-    color: #fecaca; border-radius: 14px; padding: 11px 13px; font-size: 13.5px; margin-bottom: 12px;
+    color: #fecaca; border-radius: 14px; padding: 11px 13px; font-size: 1rem; margin-bottom: 12px;
   }
   .storm-banner.warn { background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.45); color: #fef08a; }
 
@@ -304,10 +320,10 @@
     margin-bottom: 14px; display: flex; flex-direction: column; gap: 14px;
   }
   .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .temp-now { font-size: 52px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
+  .temp-now { font-size: 3.467rem; font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
   .norm-box { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .norm-tag {
-    font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 9px;
+    font-size: 1rem; font-weight: 700; padding: 5px 10px; border-radius: 9px;
     background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.28);
   }
   .norm-tag.warm1 { background: rgba(251, 113, 133, 0.14); color: #fda4af; border-color: rgba(251, 113, 133, 0.28); }
@@ -316,19 +332,19 @@
   .norm-tag.cold1 { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.28); }
   .norm-tag.cold2 { background: rgba(14, 165, 233, 0.22); color: #38bdf8; border-color: rgba(14, 165, 233, 0.42); }
   .norm-tag.cold3 { background: rgba(2, 132, 199, 0.30); color: #bae6fd; border-color: rgba(56, 189, 248, 0.65); }
-  .usually-line { font-size: 14px; color: #cbd5e1; font-weight: 500; }
+  .usually-line { font-size: 1rem; color: #cbd5e1; font-weight: 500; }
 
   .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .m-tile {
     background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.14);
     border-radius: 14px; padding: 10px 6px; text-align: center;
   }
-  .m-title { font-size: 13.5px; color: var(--muted); margin-bottom: 3px; }
-  .m-val { font-size: 19px; font-weight: 800; color: #fff; line-height: 1.2; }
-  .m-sub { font-size: 13.5px; margin-top: 3px; line-height: 1.25; }
+  .m-title { font-size: 1rem; color: var(--muted); margin-bottom: 3px; }
+  .m-val { font-size: 1.267rem; font-weight: 800; color: #fff; line-height: 1.2; }
+  .m-sub { font-size: 1rem; margin-top: 3px; line-height: 1.25; }
 
   .fact-pills { display: flex; flex-direction: column; gap: 7px; }
-  .temp-mmm, .temp-rec { background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 11px; padding: 9px 12px; font-size: 14.5px; color: #e2e8f0; line-height: 1.45; }
+  .temp-mmm, .temp-rec { background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 11px; padding: 9px 12px; font-size: 1rem; color: #e2e8f0; line-height: 1.45; }
   .temp-rec { color: #cbd5e1; background: rgba(15, 23, 42, 0.52); }
   .st-ok { color: var(--green); font-weight: 700; }
   .st-warn { color: var(--amber); font-weight: 700; }
@@ -340,8 +356,8 @@
     background: var(--card); border: 1px solid var(--card-border);
     border-radius: 16px; padding: 15px; margin-bottom: 12px;
   }
-  .hc-head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
-  .hc-main { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+  .hc-head { display: flex; justify-content: space-between; align-items: center; font-size: 1rem; color: var(--muted); margin-bottom: 6px; }
+  .hc-main { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
   .aqi-bar {
     position: relative; height: 8px; border-radius: 999px; margin: 12px 0 10px;
     background: linear-gradient(90deg, #34d399 0%, #a3e635 25%, #facc15 50%, #fb923c 75%, #ef4444 100%);
@@ -351,13 +367,13 @@
     width: 15px; height: 15px; border-radius: 50%; background: #fff;
     border: 3px solid #0b1120; box-shadow: 0 0 6px rgba(0,0,0,0.65); left: 15%;
   }
-  .hc-desc { font-size: 13.5px; color: #cbd5e1; line-height: 1.4; }
+  .hc-desc { font-size: 1rem; color: #cbd5e1; line-height: 1.4; }
 
   .chart-title {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 14.5px; font-weight: 700; color: #e2e8f0; margin: 16px 4px 8px;
+    font-size: 1rem; font-weight: 700; color: #e2e8f0; margin: 16px 4px 8px;
   }
-  .model-tag { font-size: 11.5px; font-weight: 600; color: var(--muted); background: #1e293b; padding: 3px 9px; border-radius: 999px; }
+  .model-tag { font-size: 0.875rem; font-weight: 600; color: var(--muted); background: #1e293b; padding: 3px 9px; border-radius: 999px; }
   .info-card {
     background: var(--card); border: 1px solid var(--card-border);
     border-radius: 16px; padding: 14px; margin-bottom: 10px;
@@ -370,7 +386,7 @@
   }
   .fr-btn {
     background: transparent; border: none; color: #94a3b8;
-    font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 8px;
+    font-size: 0.875rem; font-weight: 700; padding: 5px 9px; border-radius: 8px;
     cursor: pointer; transition: all 0.15s; white-space: nowrap;
   }
   .fr-btn.active {
@@ -387,20 +403,20 @@
     display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
   }
   .day-title-wrap { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-  .day-name { font-size: 15.5px; font-weight: 700; color: #f1f5f9; line-height: 1.2; white-space: nowrap; }
-  .day-date { font-size: 13px; color: #94a3b8; white-space: nowrap; }
+  .day-name { font-size: 1.033rem; font-weight: 700; color: #f1f5f9; line-height: 1.2; white-space: nowrap; }
+  .day-date { font-size: 1rem; color: #94a3b8; white-space: nowrap; }
   .day-right-top { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .day-ico-inline { display: flex; align-items: center; gap: 5px; }
-  .day-ico { font-size: 21px; line-height: 1; }
-  .day-ico-lbl { font-size: 12px; color: #cbd5e1; white-space: nowrap; }
-  .day-temps { font-size: 14.5px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .day-ico { font-size: 1.4rem; line-height: 1; }
+  .day-ico-lbl { font-size: 0.875rem; color: #cbd5e1; white-space: nowrap; }
+  .day-temps { font-size: 1rem; font-weight: 700; color: #fff; white-space: nowrap; }
   .day-meta-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
-  .day-wind { font-size: 12.5px; color: #94a3b8; white-space: nowrap; }
-  .day-sub { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .day-wind { font-size: 0.875rem; color: #94a3b8; white-space: nowrap; }
+  .day-sub { font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
   .day-ico-lbl.hail { color: #fda4af; font-weight: 700; }
   .precip-pill {
     display: inline-block; width: auto; flex: 0 0 auto; white-space: nowrap;
-    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.875rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
     text-align: center;
   }
   .precip-none { background: rgba(148, 163, 184, 0.12); color: #64748b; font-weight: 500; }
@@ -414,18 +430,18 @@
   }
   .hourly-strip.open { display: flex; }
   .h-cell {
-    min-width: 78px; text-align: center; font-size: 12px;
+    min-width: 78px; text-align: center; font-size: 0.875rem;
     padding: 8px 6px; border-radius: 10px; background: #131c31; border: 1px solid #1e293b; flex-shrink: 0;
   }
 
   /* Кнопка и блок графиков */
   .chart-toggle-btn {
     width: 100%; background: #162238; border: 1.5px solid #2e405e; color: #e2e8f0;
-    padding: 13px 14px; border-radius: 14px; font-size: 14.5px; font-weight: 700;
+    padding: 13px 14px; border-radius: 14px; font-size: 1rem; font-weight: 700;
     cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin: 12px 0;
   }
   .tabs { display: flex; gap: 7px; margin-bottom: 10px; }
-  .tab { flex: 1; padding: 9px 6px; border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab { flex: 1; padding: 9px 6px; border-radius: 11px; font-size: 1rem; font-weight: 700; cursor: pointer; }
   .tab[data-m="temp"] { border: 1.5px solid rgba(251, 113, 133, 0.55); background: rgba(225, 29, 72, 0.10); color: #fecdd3; }
   .tab[data-m="temp"].cold { border: 1.5px solid rgba(56, 189, 248, 0.55); background: rgba(2, 132, 199, 0.12); color: #bae6fd; }
   .tab[data-m="temp"].active { background: #e11d48; color: #fff; border-color: #fb7185; }
@@ -438,29 +454,29 @@
   .period-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .p-tab {
     flex: 1; min-width: 56px; background: #172136; border: 1px solid #2e3c54; color: #cbd5e1;
-    padding: 7px 4px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    padding: 7px 4px; border-radius: 9px; font-size: 0.875rem; font-weight: 700; cursor: pointer;
   }
   .p-tab.active { background: #059669; color: #fff; border-color: #34d399; }
-  .year-bar { display: none; gap: 6px; margin-bottom: 10px; align-items: center; font-size: 12.5px; color: #cbd5e1; }
+  .year-bar { display: none; gap: 6px; margin-bottom: 10px; align-items: center; font-size: 0.875rem; color: #cbd5e1; }
   .year-bar.show { display: flex; }
-  .y-btn { background: #172136; border: 1px solid #334155; color: #cbd5e1; padding: 4px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .y-btn { background: #172136; border: 1px solid #334155; color: #cbd5e1; padding: 4px 11px; border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
   .y-btn.active { color: #0b1120; border-color: #38bdf8; background: #38bdf8; font-weight: 700; }
 
   .stats-strip {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
     background: #0f172a; border: 1px solid #263349; border-radius: 11px;
-    padding: 8px 10px; font-size: 13px; margin-bottom: 10px; color: #e2e8f0; text-align: center;
+    padding: 8px 10px; font-size: 1rem; margin-bottom: 10px; color: #e2e8f0; text-align: center;
   }
-  .st-when { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; font-weight: 500; }
+  .st-when { display: block; font-size: 0.875rem; color: #94a3b8; margin-top: 2px; font-weight: 500; }
   .chart-wrap { position: relative; height: 215px; width: 100%; }
   canvas#mainCanvas { width: 100%; height: 100%; display: block; }
 
   /* Остальные карточки */
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-  .stat-val { font-size: 19px; font-weight: 800; margin-top: 4px; color: #fff; }
-  .stat-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }
-  .advice-item { font-size: 14px; line-height: 1.5; color: #f1f5f9; padding: 10px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+  .stat-label { font-size: 1rem; color: var(--muted); font-weight: 600; }
+  .stat-val { font-size: 1.267rem; font-weight: 800; margin-top: 4px; color: #fff; }
+  .stat-sub { font-size: 1rem; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }
+  .advice-item { font-size: 1rem; line-height: 1.5; color: #f1f5f9; padding: 10px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
   .advice-item:last-child { border-bottom: none; padding-bottom: 0; }
 
   .bio-subcard {
@@ -468,12 +484,16 @@
     border-radius: 14px; padding: 11px; margin-bottom: 10px; cursor: zoom-in;
   }
   .bio-img { width: 74px; height: 74px; border-radius: 12px; object-fit: cover; background: #131c31; flex-shrink: 0; border: 1px solid #334155; }
-  .bio-tag-day { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #fb7185; margin-bottom: 3px; }
+  .bio-tag-day { font-size: 0.875rem; font-weight: 800; text-transform: uppercase; color: #fb7185; margin-bottom: 3px; }
   .bio-tag-day.fish { color: #38bdf8; }
-  .bio-tag-week { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #facc15; margin-bottom: 3px; }
-  .bio-name { font-size: 18px; font-weight: 800; color: #fff; line-height: 1.2; }
-  .bio-desc { font-size: 13px; color: #94a3b8; margin-top: 3px; line-height: 1.3; }
-  .bio-more { font-size: 13.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.45; }
+  .bio-tag-week { font-size: 0.875rem; font-weight: 800; text-transform: uppercase; color: #2dd4bf; margin-bottom: 3px; }
+  .bio-tag-rare { font-size: 0.875rem; font-weight: 800; text-transform: uppercase; color: #fbbf24; margin-bottom: 3px; }
+  html[data-theme="light"] .bio-tag-week { color: #0f766e !important; }
+  html[data-theme="light"] .bio-tag-rare { color: #b45309 !important; }
+  html[data-theme="light"] .bio-tag-day  { color: #be123c !important; }
+  .bio-name { font-size: 1.2rem; font-weight: 800; color: #fff; line-height: 1.2; }
+  .bio-desc { font-size: 1rem; color: #94a3b8; margin-top: 3px; line-height: 1.3; }
+  .bio-more { font-size: 1rem; color: #cbd5e1; margin-top: 4px; line-height: 1.45; }
 
   .astro-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
   .astro-top.no-events { padding-bottom: 0; border-bottom: none; }
@@ -485,8 +505,8 @@
   }
   .photo-modal.open { display: flex; }
   .photo-modal img { max-width: 100%; max-height: 75vh; border-radius: 16px; border: 1px solid #334155; object-fit: contain; }
-  .photo-modal-title { margin-top: 12px; font-size: 18px; font-weight: 800; color: #fff; text-align: center; }
-  .photo-modal-sub { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+  .photo-modal-title { margin-top: 12px; font-size: 1.2rem; font-weight: 800; color: #fff; text-align: center; }
+  .photo-modal-sub { font-size: 1rem; color: #94a3b8; margin-top: 4px; }
 
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(6px);
@@ -494,18 +514,18 @@
   }
   .modal-backdrop.open { display: flex; }
   .modal { background: #131c31; border: 1px solid #334155; border-radius: 20px; padding: 20px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
-  .modal h2 { font-size: 19px; margin-bottom: 6px; }
-  .modal p { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
-  .btn-primary { width: 100%; padding: 12px; border-radius: 12px; border: none; background: var(--accent); color: #0b1120; font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 10px; }
-  .btn-secondary { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 600; font-size: 13.5px; cursor: pointer; margin-bottom: 10px; }
+  .modal h2 { font-size: 1.267rem; margin-bottom: 6px; }
+  .modal p { font-size: 1rem; color: var(--muted); margin-bottom: 14px; }
+  .btn-primary { width: 100%; padding: 12px; border-radius: 12px; border: none; background: var(--accent); color: #0b1120; font-weight: 700; font-size: 1rem; cursor: pointer; margin-bottom: 10px; }
+  .btn-secondary { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 600; font-size: 1rem; cursor: pointer; margin-bottom: 10px; }
   .search-box { display: flex; gap: 6px; margin-bottom: 8px; }
-  .search-box input, .txt-input { flex: 1; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
+  .search-box input, .txt-input { flex: 1; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; outline: none; }
   .search-box button { padding: 0 14px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
   .results-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-  .res-item { text-align: left; padding: 9px 11px; border-radius: 10px; background: #0f172a; border: 1px solid #1e293b; color: #f1f5f9; font-size: 13.5px; cursor: pointer; }
+  .res-item { text-align: left; padding: 9px 11px; border-radius: 10px; background: #0f172a; border: 1px solid #1e293b; color: #f1f5f9; font-size: 1rem; cursor: pointer; }
   .divider { height: 1px; background: #1e293b; margin: 14px 0; }
-  .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 7px 0; gap: 10px; }
-  select.select-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 13.5px; margin-top: 6px; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 1rem; padding: 7px 0; gap: 10px; }
+  select.select-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 1rem; margin-top: 6px; }
     .dj-floating-close {
       position: fixed;
       left: 50%;
@@ -521,7 +541,7 @@
       color: #86efac;
       border: 1.5px solid rgba(74, 222, 128, 0.75);
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
-      font-size: 14px;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -536,7 +556,7 @@
       background: rgba(30, 41, 59, 0.9);
       border: 1px solid rgba(74, 222, 128, 0.4);
       color: #86efac;
-      font-size: 13.5px;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -567,7 +587,7 @@
       background: rgba(245, 158, 11, 0.22);
       border: 1px solid rgba(251, 191, 36, 0.55);
       color: #fde68a;
-      font-size: 11.5px;
+      font-size: 0.875rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
@@ -591,7 +611,7 @@
       color: #cbd5e1;
       border-radius: 10px;
       padding: 7px 10px;
-      font-size: 12.5px;
+      font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -619,7 +639,7 @@
       margin-bottom: 8px;
     }
     .dj-day-pill {
-      font-size: 11.5px;
+      font-size: 0.875rem;
       font-weight: 700;
       color: #38bdf8;
       background: rgba(56, 189, 248, 0.14);
@@ -642,12 +662,12 @@
       margin-bottom: 5px;
     }
     .dj-card-badge {
-      font-size: 11.5px;
+      font-size: 0.875rem;
       font-weight: 700;
       color: #bbf7d0;
     }
     .dj-neighbor-tag {
-      font-size: 11px;
+      font-size: 0.875rem;
       color: #fde68a;
       background: rgba(245, 158, 11, 0.16);
       border: 1px solid rgba(251, 191, 36, 0.35);
@@ -656,14 +676,14 @@
       margin-left: 6px;
     }
     .dj-card-title {
-      font-size: 14.5px;
+      font-size: 1rem;
       font-weight: 700;
       color: #f8fafc;
       margin-bottom: 5px;
       line-height: 1.35;
     }
     .dj-card-text {
-      font-size: 13.5px;
+      font-size: 1rem;
       color: #e2e8f0;
       line-height: 1.48;
     }
@@ -685,7 +705,7 @@
       color: #e2e8f0;
       border-radius: 8px;
       padding: 5px 10px;
-      font-size: 12.5px;
+      font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -700,10 +720,388 @@
       color: #bae6fd;
       border-radius: 8px;
       padding: 5px 10px;
-      font-size: 12px;
+      font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
-    }</style>
+    }  /* === ЕДИНАЯ СВЕТЛАЯ САДОВАЯ ТЕМА И УНИВЕРСАЛЬНАЯ ТИПОГРАФИКА === */
+  html[data-theme="light"] {
+    --bg: #eef4f0;
+    --card: #ffffff;
+    --card-border: #cfe0d5;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --green: #15803d;
+    --amber: #b45309;
+    --orange: #c2410c;
+    --red: #dc2626;
+  }
+  html[data-theme="light"] body {
+    background: linear-gradient(180deg, #e6f0ea 0%, #f4f7f5 280px, #eef4f0 100%);
+    color: #0f172a;
+  }
+
+  /* Верхние вкладки участков и шапка */
+  html[data-theme="light"] .place-title { color: #0f172a !important; }
+  html[data-theme="light"] .place-sub { color: #475569 !important; }
+  html[data-theme="light"] .place-tab {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #1e293b !important;
+  }
+  html[data-theme="light"] .place-tab.active {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+    color: #14532d !important;
+  }
+  html[data-theme="light"] .place-tab-add {
+    border-color: #16a34a !important;
+    color: #15803d !important;
+  }
+  html[data-theme="light"] .btn-icon {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+
+  /* Все основные карточки и контейнеры */
+  html[data-theme="light"] .hero,
+  html[data-theme="light"] .health-card,
+  html[data-theme="light"] .info-card,
+  html[data-theme="light"] .sh-card,
+  html[data-theme="light"] .ai-box,
+  html[data-theme="light"] .modal,
+  html[data-theme="light"] .places-manage-box {
+    background: #ffffff !important;
+    border-color: #cfe0d5 !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+    color: #0f172a !important;
+  }
+
+  /* Все вложенные плитки, карточки видов (рыбы/грибы/птицы), подблоки ИИ, часовая лента и астрономия */
+  html[data-theme="light"] .m-tile,
+  html[data-theme="light"] .temp-mmm,
+  html[data-theme="light"] .temp-rec,
+  html[data-theme="light"] .sh-tile,
+  html[data-theme="light"] .ai-sub-block,
+  html[data-theme="light"] .bio-subcard,
+  html[data-theme="light"] .dj-card,
+  html[data-theme="light"] .dj-day-group,
+  html[data-theme="light"] .guide-item,
+  html[data-theme="light"] .hourly-strip,
+  html[data-theme="light"] .h-cell,
+  html[data-theme="light"] .stats-strip,
+  html[data-theme="light"] .astro-col,
+  html[data-theme="light"] .sec-ord-row,
+  html[data-theme="light"] .sensor-mgr-box,
+  html[data-theme="light"] .sh-cloud-box,
+  html[data-theme="light"] #aiQuotaBanner,
+  html[data-theme="light"] #calNavBar,
+  html[data-theme="light"] #fishCatchPhotoBox,
+  html[data-theme="light"] #foragingPhotoBox,
+  html[data-theme="light"] #astroBox > div[style*="background"] {
+    background: #f4f8f5 !important;
+    border-color: #d3e3d9 !important;
+    color: #0f172a !important;
+  }
+
+  /* Заголовки, цифры и основной текст во всех разделах */
+  html[data-theme="light"] h1,
+  html[data-theme="light"] h2,
+  html[data-theme="light"] h3,
+  html[data-theme="light"] .chart-title,
+  html[data-theme="light"] .chart-title > div,
+  html[data-theme="light"] .chart-title span:first-child,
+  html[data-theme="light"] .sh-title,
+  html[data-theme="light"] .sh-tile-val,
+  html[data-theme="light"] .hc-main:not(.has-smart-press),
+  html[data-theme="light"] .m-val:not(.has-smart-temp),
+  html[data-theme="light"] .stat-val:not(.has-smart-temp),
+  html[data-theme="light"] .day-name,
+  html[data-theme="light"] .day-temps,
+  html[data-theme="light"] .ai-sub-title,
+  html[data-theme="light"] .cv-res-name,
+  html[data-theme="light"] .bio-name,
+  html[data-theme="light"] .dj-card-title,
+  html[data-theme="light"] .guide-item-title,
+  html[data-theme="light"] .advice-item,
+  html[data-theme="light"] .advice-item b,
+  html[data-theme="light"] .forage-item,
+  html[data-theme="light"] .forage-item b,
+  html[data-theme="light"] .hero-top > div:first-child,
+  html[data-theme="light"] #calNavLabel,
+  html[data-theme="light"] #wikiReaderBody,
+  html[data-theme="light"] #adviceAnswerBox {
+    color: #0f172a !important;
+  }
+
+  /* Подписи, описания, даты и второстепенный текст */
+  html[data-theme="light"] .m-title,
+  html[data-theme="light"] .m-sub,
+  html[data-theme="light"] .usually-line,
+  html[data-theme="light"] .hc-head,
+  html[data-theme="light"] .hc-desc,
+  html[data-theme="light"] .day-date,
+  html[data-theme="light"] .day-ico-lbl:not(.hail),
+  html[data-theme="light"] .day-wind,
+  html[data-theme="light"] .stat-label,
+  html[data-theme="light"] .stat-sub,
+  html[data-theme="light"] .sh-meta,
+  html[data-theme="light"] .sh-tile-lbl,
+  html[data-theme="light"] .sh-tile-sub,
+  html[data-theme="light"] .sh-invite-text,
+  html[data-theme="light"] .ai-sub-desc,
+  html[data-theme="light"] .bio-desc,
+  html[data-theme="light"] .bio-more,
+  html[data-theme="light"] .dj-card-text,
+  html[data-theme="light"] #djCollapsedTeaser,
+  html[data-theme="light"] .guide-item-desc,
+  html[data-theme="light"] .chart-title div[style*="color:#94a3b8"],
+  html[data-theme="light"] #aiQuotaBanner,
+  html[data-theme="light"] #aiQuotaText {
+    color: #334155 !important;
+  }
+
+  /* Теги-пилюли справа от заголовков разделов */
+  html[data-theme="light"] .model-tag {
+    background: #e2ede6 !important;
+    border: 1px solid #bfd6c8 !important;
+    color: #14532d !important;
+  }
+
+  /* Аккордеон Дачного журнала и колокольчик */
+  html[data-theme="light"] .dj-header-btn {
+    background: linear-gradient(135deg, #dcfce7 0%, #ffffff 100%) !important;
+    border-color: #86efac !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.08);
+  }
+  html[data-theme="light"] .dj-bell-badge {
+    background: #fef3c7 !important;
+    border-color: #f59e0b !important;
+    color: #92400e !important;
+  }
+  html[data-theme="light"] .dj-card-badge { color: #15803d !important; }
+  html[data-theme="light"] .dj-day-pill {
+    background: #e0f2fe !important;
+    border-color: #7dd3fc !important;
+    color: #0369a1 !important;
+  }
+
+  /* Кнопки, фильтры, чипсы и поля ввода в светлой теме */
+  html[data-theme="light"] .forecast-range-group {
+    background: #e9f1ec !important;
+    border-color: #cbd5e1 !important;
+  }
+  html[data-theme="light"] .fr-btn,
+  html[data-theme="light"] .chart-toggle-btn,
+  html[data-theme="light"] .p-tab,
+  html[data-theme="light"] .y-btn,
+  html[data-theme="light"] .ai-chip,
+  html[data-theme="light"] .cv-ask-btn,
+  html[data-theme="light"] .dj-tab,
+  html[data-theme="light"] .dj-like-btn,
+  html[data-theme="light"] .dj-ask-btn,
+  html[data-theme="light"] .sh-invite-btn-sec,
+  html[data-theme="light"] .sh-demo-btn,
+  html[data-theme="light"] .sh-demo-off-btn,
+  html[data-theme="light"] .btn-secondary,
+  html[data-theme="light"] .layout-open-btn,
+  html[data-theme="light"] .pm-chip,
+  html[data-theme="light"] .bio-subcard button,
+  html[data-theme="light"] #fishSpeciesBox button,
+  html[data-theme="light"] #foragingBox button,
+  html[data-theme="light"] #birdsBox button,
+  html[data-theme="light"] #calNavBar button {
+    background: #ffffff !important;
+    border: 1px solid #bfd2c6 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .fr-btn.active,
+  html[data-theme="light"] .p-tab.active,
+  html[data-theme="light"] .y-btn.active,
+  html[data-theme="light"] .dj-tab.active,
+  html[data-theme="light"] .theme-seg-btn.active {
+    background: #16a34a !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+  }
+  html[data-theme="light"] .btn-primary,
+  html[data-theme="light"] .sh-invite-btn-main,
+  html[data-theme="light"] .ai-btn-go,
+  html[data-theme="light"] .dj-floating-close,
+  html[data-theme="light"] .dj-bottom-close-btn {
+    background: #16a34a !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+  }
+  html[data-theme="light"] input,
+  html[data-theme="light"] textarea,
+  html[data-theme="light"] select,
+  html[data-theme="light"] select.select-input,
+  html[data-theme="light"] .ai-textarea {
+    background: #ffffff !important;
+    border-color: #bfd2c6 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] #aiQuotaBanner a,
+  html[data-theme="light"] #forecastBox a {
+    color: #0284c7 !important;
+  }
+  html[data-theme="light"] #modalSub span { color: #15803d !important; }
+  html[data-theme="light"] #placesManageBox span { color: #0f172a !important; }
+
+  /* Предупреждения (двойники грибов, Красная книга, лимиты) в светлой теме */
+  html[data-theme="light"] .bio-subcard div[style*="rgba(146,64,14"],
+  html[data-theme="light"] .bio-subcard div[style*="rgba(220,38,38"] {
+    background: #fef3c7 !important;
+    border-color: #f59e0b !important;
+    color: #78350f !important;
+  }
+
+  /* Универсальная типографика на rem + защита при максимальном системном и жирном шрифте */
+  html {
+    font-size: 106%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html[data-font="normal"] { font-size: 96%; }
+  html[data-font="large"] { font-size: 108%; }
+  body {
+    font-size: clamp(15px, 1rem, 19px);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  .place-title {
+    font-size: clamp(19px, 1.3rem, 25px) !important;
+    font-weight: 700 !important;
+  }
+  .temp-now {
+    font-size: clamp(46px, 3.6rem, 66px) !important;
+    font-weight: 700 !important;
+  }
+  .chart-title span:first-child,
+  .sh-title,
+  .dj-card-title {
+    font-size: clamp(16px, 1.12rem, 21px) !important;
+    font-weight: 700 !important;
+  }
+  .info-card,
+  .dj-card-text,
+  .sh-invite-text,
+  .guide-item-desc,
+  #adviceAnswerBox {
+    font-size: clamp(15px, 1rem, 19px) !important;
+    line-height: 1.52 !important;
+  }
+  .m-val {
+    font-size: clamp(17px, 1.2rem, 22px) !important;
+    font-weight: 700 !important;
+  }
+  .m-title,
+  .m-sub,
+  .place-sub,
+  .model-tag {
+    font-size: clamp(13px, 0.875rem, 16.5px) !important;
+  }
+  .metrics-grid {
+    grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)) !important;
+  }
+  .sh-invite-actions,
+  .forecast-range-group,
+  .dj-tabs,
+  .dj-card-actions {
+    flex-wrap: wrap !important;
+  }
+  .fr-btn,
+  .dj-tab,
+  .chip-btn,
+  .btn-primary {
+    font-size: clamp(13.5px, 0.92rem, 17px) !important;
+    white-space: normal !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Финальная доводка контраста: почасовая лента, астрономия и подписи рыбалки */
+  html[data-theme="light"] .h-cell div:not(.h-temp-colored),
+  html[data-theme="light"] .h-cell span,
+  html[data-theme="light"] .h-temp,
+  html[data-theme="light"] .h-desc {
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .h-cell div[style*="color:#94a3b8"],
+  html[data-theme="light"] .h-cell div[style*="color:#cbd5e1"] {
+    color: #334155 !important;
+  }
+  html[data-theme="light"] #astroBox div[style*="background"],
+  html[data-theme="light"] #astroBox > div > div[style*="background"] {
+    background: #f4f8f5 !important;
+    border: 1px solid #d3e3d9 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] #astroBox div,
+  html[data-theme="light"] #astroBox span,
+  html[data-theme="light"] #fishBox div,
+  html[data-theme="light"] #fishBox span {
+    color: #1e293b !important;
+  }
+  html[data-theme="light"] #astroBox b,
+  html[data-theme="light"] #astroBox strong,
+  html[data-theme="light"] #fishBox b,
+  html[data-theme="light"] #fishBox strong {
+    color: #0f172a !important;
+  }
+
+  /* Контраст кнопок графика (Температура / Давление / Свет) в Светлой теме */
+  html[data-theme="light"] .metric-tabs button:not(.active),
+  html[data-theme="light"] #chartsCollapsible button:not(.active) {
+    color: #1e293b !important;
+  }
+  html[data-theme="light"] #chartsCollapsible button[onclick*="pressure"]:not(.active) {
+    background: #f3e8ff !important;
+    border-color: #c084fc !important;
+    color: #6d28d9 !important;
+  }
+  html[data-theme="light"] #chartsCollapsible button[onclick*="light"]:not(.active),
+  html[data-theme="light"] #chartsCollapsible button[onclick*="solar"]:not(.active),
+  html[data-theme="light"] #chartsCollapsible button[onclick*="radiation"]:not(.active) {
+    background: #fef3c7 !important;
+    border-color: #f59e0b !important;
+    color: #b45309 !important;
+  }
+
+  /* Переключатель оформления в Настройках */
+  .theme-switch-box {
+    margin: 10px 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(148, 163, 184, 0.08);
+  }
+  .theme-seg-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .theme-seg-btn {
+    padding: 8px 6px;
+    border-radius: 9px;
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .theme-seg-btn.active {
+    background: #16a34a !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+  }
+</style>
 <link rel="stylesheet" href="https://unpkg.com" crossorigin="" />
 <style>
   .map-picker-box {
@@ -714,7 +1112,7 @@
   #leafletMap { width: 100%; height: 240px; }
   .map-picker-bar {
     padding: 8px 10px; display: flex; justify-content: space-between;
-    align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #cbd5e1;
+    align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.875rem; color: #cbd5e1;
   }
 </style>
 </head>
@@ -725,7 +1123,7 @@
 <div class="header">
   <div>
     <div class="place-title" style="display:flex;align-items:center;gap:8px;"><img src="./icon.svg?v=2" alt="Зато своё!" style="width:28px;height:28px;border-radius:7px;flex-shrink:0;border:1px solid rgba(146,182,54,0.45);"><span id="placeName">Зато своё!</span></div>
-    <div style="font-size:11.5px;font-weight:700;color:#92b636;letter-spacing:0.2px;margin-top:2px;">Зато своё!</div>
+    <div style="font-size: 0.875rem;font-weight:700;color:#92b636;letter-spacing:0.2px;margin-top:2px;">Зато своё!</div>
     <div class="place-sub" id="placeRegion" style="display:none;"></div>
   </div>
   <div class="header-right">
@@ -738,12 +1136,12 @@
 
 <div class="hero">
   <div class="hero-top" style="justify-content:space-between;align-items:center;gap:12px;">
-    <div style="font-size:26px;font-weight:700;color:#cbd5e1;letter-spacing:-0.3px;">Сейчас</div>
+    <div style="font-size: 1.733rem;font-weight:700;color:#cbd5e1;letter-spacing:-0.3px;">Сейчас</div>
     <div style="display:flex;align-items:center;gap:14px;">
-      <div class="temp-now" id="tempNow" style="font-size:58px;display:flex;align-items:flex-start;line-height:1;">--<span style="font-size:28px;font-weight:700;margin-top:4px;margin-left:2px;">°C</span></div>
+      <div class="temp-now" id="tempNow" style="font-size: 3.867rem;display:flex;align-items:flex-start;line-height:1;">--<span style="font-size: 1.867rem;font-weight:700;margin-top:4px;margin-left:2px;">°C</span></div>
       <div class="norm-box" style="text-align:left;">
-        <span class="norm-tag" id="tempNormTag" style="font-size:13.5px;padding:5px 11px;">норма</span>
-        <div class="usually-line" id="usuallyLine" style="font-size:14.5px;margin-top:5px;">обычно --°C</div>
+        <span class="norm-tag" id="tempNormTag" style="font-size: 1rem;padding:5px 11px;">норма</span>
+        <div class="usually-line" id="usuallyLine" style="font-size: 1rem;margin-top:5px;">обычно --°C</div>
       </div>
     </div>
   </div>
@@ -818,7 +1216,7 @@
 <div class="chart-title" style="align-items:center;gap:8px;flex-wrap:wrap;">
   <div>
     <div>Прогноз погоды</div>
-    <div style="font-size:11.5px;font-weight:500;color:#94a3b8;margin-top:2px;">почасовой прогноз по нажатию на день</div>
+    <div style="font-size: 0.875rem;font-weight:500;color:#94a3b8;margin-top:2px;">почасовой прогноз по нажатию на день</div>
   </div>
   <div class="forecast-range-group" id="forecastRangeGroup">
     <button type="button" class="fr-btn" data-days="3" onclick="setForecastDays(3)">3 дня</button>
@@ -848,9 +1246,9 @@
       <button class="p-tab" onclick="switchPeriod('year', this)">Год</button>
     </div>
     <div id="calNavBar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0f172a;border:1px solid #263349;border-radius:11px;padding:6px 8px;margin-bottom:8px;">
-      <button type="button" onclick="shiftChartPeriod(-1)" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;width:34px;height:32px;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;" title="Назад">◀</button>
-      <div id="calNavLabel" style="flex:1;text-align:center;font-size:13px;font-weight:700;color:#f1f5f9;">Сегодня</div>
-      <button type="button" onclick="shiftChartPeriod(1)" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;width:34px;height:32px;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;" title="Вперёд">▶</button>
+      <button type="button" onclick="shiftChartPeriod(-1)" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;width:34px;height:32px;border-radius:8px;font-size: 1rem;font-weight:800;cursor:pointer;" title="Назад">◀</button>
+      <div id="calNavLabel" style="flex:1;text-align:center;font-size: 1rem;font-weight:700;color:#f1f5f9;">Сегодня</div>
+      <button type="button" onclick="shiftChartPeriod(1)" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;width:34px;height:32px;border-radius:8px;font-size: 1rem;font-weight:800;cursor:pointer;" title="Вперёд">▶</button>
     </div>
     <div class="year-bar" id="yearBar" style="flex-wrap:wrap;gap:6px;align-items:center;">
       <span>Год:</span>
@@ -886,20 +1284,20 @@
   <div class="ai-box">
     <!-- Часть 1: Встроенное определение по фото прямо в карточке -->
     <div class="ai-sub-block">
-      <div id="aiQuotaBanner" style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.25);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.4;color:#cbd5e1;">
+      <div id="aiQuotaBanner" style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.25);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size: 1rem;line-height:1.4;color:#cbd5e1;">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
         <span id="aiQuotaText">Осталось сегодня: <b>5 фото</b> и <b>10 вопросов</b></span>
-        <a href="javascript:void(0)" onclick="toggleAiPromoBox()" style="color:#7dd3fc;font-size:12.5px;text-decoration:underline;">🔑 Код доступа</a>
+        <a href="javascript:void(0)" onclick="toggleAiPromoBox()" style="color:#7dd3fc;font-size: 0.875rem;text-decoration:underline;">🔑 Код доступа</a>
       </div>
       <div id="aiPromoBox" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.2);gap:6px;flex-wrap:wrap;">
-        <input type="text" id="aiPromoInput" placeholder="Введите код доступа" style="flex:1 1 140px;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#f8fafc;font-size:13.5px;">
-        <button type="button" onclick="applyAiPromoCode()" style="padding:7px 12px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">Активировать</button>
+        <input type="text" id="aiPromoInput" placeholder="Введите код доступа" style="flex:1 1 140px;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#f8fafc;font-size: 1rem;">
+        <button type="button" onclick="applyAiPromoCode()" style="padding:7px 12px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;font-size: 1rem;cursor:pointer;">Активировать</button>
       </div>
       <div id="aiLimitPaywall" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(251,191,36,0.35);">
         <div id="aiLimitReason" style="color:#fde68a;font-weight:700;margin-bottom:8px;"></div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button type="button" onclick="handleWatchAdBonus()" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:700;font-size:13.5px;cursor:pointer;text-align:left;">🎬 +2 фото и +5 вопросов за просмотр рекламы</button>
-          <button type="button" onclick="handleBuyHarvestPack()" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(74,222,128,0.5);background:rgba(22,163,74,0.22);color:#dcfce7;font-weight:700;font-size:13.5px;cursor:pointer;text-align:left;">🌿 Пакет «Урожайный» (+100 фото и +300 вопросов на 30 дней) — 99 ₽</button>
+          <button type="button" onclick="handleWatchAdBonus()" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:700;font-size: 1rem;cursor:pointer;text-align:left;">🎬 +2 фото и +5 вопросов за просмотр рекламы</button>
+          <button type="button" onclick="handleBuyHarvestPack()" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(74,222,128,0.5);background:rgba(22,163,74,0.22);color:#dcfce7;font-weight:700;font-size: 1rem;cursor:pointer;text-align:left;">🌿 Пакет «Урожайный» (+100 фото и +300 вопросов на 30 дней) — 99 ₽</button>
         </div>
       </div>
     </div>
@@ -912,7 +1310,7 @@
         <button type="button" class="sh-invite-btn-sec" style="flex:1 1 130px;" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;document.getElementById('aiGalleryInput').click()">🖼 Из галереи</button>
       </div>
       <img id="aiPhotoPreview" class="ai-photo-preview" alt="Выбранное фото">
-      <div id="aiPhotoStatus" style="font-size:12.5px;color:#94a3b8;margin-top:6px;"></div>
+      <div id="aiPhotoStatus" style="font-size: 0.875rem;color:#94a3b8;margin-top:6px;"></div>
       <div id="aiPhotoResults" class="cv-res-list"></div>
     </div>
 
@@ -937,14 +1335,14 @@
   <button type="button" class="dj-header-btn" onclick="toggleDachaJournal()" id="djAccordionBtn">
     <div style="min-width:0;flex:1;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-weight:700;font-size:15px;">📰 Дачный журнал</span>
+        <span style="font-weight:700;font-size: 1rem;">📰 Дачный журнал</span>
         <span id="djBellBadge" class="dj-bell-badge" style="display:none;">🔔 Новый выпуск</span>
       </div>
-      <div id="djCollapsedTeaser" style="font-size:12.5px;color:#94a3b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+      <div id="djCollapsedTeaser" style="font-size: 0.875rem;color:#94a3b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
         Ежедневные советы по погоде, новинки сортов и удобрений…
       </div>
     </div>
-    <span id="djChevron" style="font-size:14px;color:#94a3b8;flex-shrink:0;">▼</span>
+    <span id="djChevron" style="font-size: 1rem;color:#94a3b8;flex-shrink:0;">▼</span>
   </button>
   <div id="djBodyBox" class="info-card" style="display:none;margin-top:8px;">
     <div class="dj-tabs">
@@ -953,7 +1351,7 @@
       <button type="button" class="dj-tab" id="djTabFav" onclick="switchDachaJournalTab('fav')">❤️ Избранное (0)</button>
     </div>
     <div id="djContentArea">
-      <div style="font-size:13px;color:#94a3b8;padding:8px 0;">Загружаем свежий выпуск для вашего региона…</div>
+      <div style="font-size: 1rem;color:#94a3b8;padding:8px 0;">Загружаем свежий выпуск для вашего региона…</div>
     </div>
     <button type="button" class="dj-bottom-close-btn" onclick="toggleDachaJournal(true)">▲ Свернуть «Дачный журнал»</button>
   </div>
@@ -981,7 +1379,7 @@
 <div class="layout-btn-bar">
   <button type="button" class="layout-open-btn" onclick="openLayoutModal()">🎛 Настроить порядок и видимость блоков</button>
 </div>
-<div style="text-align:center;margin:18px 0 6px;font-size:12px;color:#64748b;">
+<div style="text-align:center;margin:18px 0 6px;font-size: 0.875rem;color:#64748b;">
   <a href="./privacy.html" target="_blank" style="color:#94a3b8;text-decoration:underline;">Политика конфиденциальности и условия использования</a>
 </div>
 <div class="photo-modal" id="photoModal" onclick="this.classList.remove('open')">
@@ -994,21 +1392,39 @@
   <div class="modal">
     <h2 id="modalTitle">Где находится ваш дом или дача?</h2>
     <p id="modalSub"><span style="display:block;color:#a3e635;font-weight:700;margin-bottom:5px;">Хлопот хватает — зато своё: погода на участке, советы по саду, досуг и присмотр за домом.</span>Укажите местоположение — мы сразу настроим прогноз, подсказки для сада и контроль участка.</p>
-    <div id="modalCoordsInfo" style="font-size:12.5px;color:#94a3b8;margin:-6px 0 10px;"></div>
+    <div id="modalCoordsInfo" style="font-size: 0.875rem;color:#94a3b8;margin:-6px 0 10px;"></div>
 
     <div class="places-manage-box" id="placesManageBox" style="display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:13px;font-weight:700;color:#fff;">🏡 Ваши участки и дома</span>
+        <span style="font-size: 1rem;font-weight:700;color:#fff;">🏡 Ваши участки и дома</span>
         <div style="display:flex;gap:6px;">
           <button type="button" class="sh-demo-btn" style="border-color:var(--accent);color:var(--accent);" onclick="startAddNewPlace()">➕ Добавить ещё</button>
           <button type="button" class="sh-demo-btn" id="btnDeletePlace" style="display:none;border-color:#f87171;color:#fca5a5;" onclick="deleteCurrentPlace()">🗑 Удалить</button>
         </div>
       </div>
       <div class="places-manage-list" id="placesManageList"></div>
-      <div id="addingPlaceHint" style="display:none;margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(56,189,248,0.14);color:#7dd3fc;font-size:12.5px;">
+      <div id="addingPlaceHint" style="display:none;margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(56,189,248,0.14);color:#7dd3fc;font-size: 0.875rem;">
         Выберите место для нового участка ниже (по GPS, через поиск или из списка) — он добавится отдельной вкладкой.
       </div>
     </div>
+    <div class="theme-switch-box">
+      <div style="font-size: 1rem;font-weight:700;">🎨 Оформление экрана</div>
+      <div class="theme-seg-row">
+        <button type="button" class="theme-seg-btn" id="themeBtnAuto" onclick="setAppThemeMode('auto')">🌓 Авто</button>
+        <button type="button" class="theme-seg-btn" id="themeBtnLight" onclick="setAppThemeMode('light')">☀️ Светлая</button>
+        <button type="button" class="theme-seg-btn" id="themeBtnDark" onclick="setAppThemeMode('dark')">🌙 Тёмная</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--card-border);gap:8px;">
+        <span style="font-size: 1rem;font-weight:700;">🔤 Размер шрифта</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="theme-seg-btn" style="padding:6px 11px;" id="fontBtnLarge" onclick="setAppFontMode('large')">Крупный</button>
+          <button type="button" class="theme-seg-btn" style="padding:6px 11px;" id="fontBtnNormal" onclick="setAppFontMode('normal')">Обычный</button>
+        </div>
+      </div>
+    </div>
+
+
+
     <button class="btn-primary" onclick="detectGPS()">📍 Определить по GPS (я на месте)</button>
     <div class="search-box">
       <input type="text" id="cityInput" placeholder="Город, деревня, СНТ или коттеджный посёлок..." onkeydown="if(event.key==='Enter') searchCity()">
@@ -1020,7 +1436,7 @@
     <div id="extraSettings" style="display:none;">
       <div class="divider"></div>
       <div style="margin-bottom:10px;">
-        <div style="font-size:13px;font-weight:600;margin-bottom:5px;">🏷 Название вашего участка</div>
+        <div style="font-size: 1rem;font-weight:600;margin-bottom:5px;">🏷 Название вашего участка</div>
         <input type="text" class="txt-input" id="customNameInput" placeholder="Например: Моя дача" onchange="saveExtra()">
       </div>
       <div class="toggle-row"><span>🎣 Показывать рыбалку</span><input type="checkbox" id="chkFishing" onchange="saveExtra()"></div>
@@ -1029,7 +1445,7 @@
       <div class="toggle-row"><span>☀️ Показывать Солнце и Луну</span><input type="checkbox" id="chkAstro" onchange="saveExtra()"></div>
       <div class="toggle-row"><span>🌪 Открытая местность / у большой воды</span><input type="checkbox" id="chkOpenTerrain" onchange="saveExtra()"></div>
       <div style="margin-top:12px;">
-        <div style="font-size:13.5px;font-weight:700;">🏠 Датчики умного дома</div>
+        <div style="font-size: 1rem;font-weight:700;">🏠 Датчики умного дома</div>
         <select class="select-input" id="powerMode" onchange="saveExtra()">
           <option value="none">➕ Подключить датчик</option>
           <option value="community">Общий канал посёлка / СНТ</option>
@@ -1050,12 +1466,12 @@
 
         <div id="powerUrlBox" style="display:none; margin-top:8px;">
           <input type="url" class="txt-input" id="powerUrlInput" placeholder="https://githubusercontent.com" onchange="saveExtra()">
-          <div style="font-size:12px;color:#94a3b8;margin-top:4px;line-height:1.35;">
+          <div style="font-size: 0.875rem;color:#94a3b8;margin-top:4px;line-height:1.35;">
             Укажите ссылку на поток данных вашего датчика или посёлка.
           </div>
 
           <div style="margin-top:9px;">
-            <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:3px;">🚰 Режим датчика водопровода:</div>
+            <div style="font-size: 0.875rem;color:#cbd5e1;margin-bottom:3px;">🚰 Режим датчика водопровода:</div>
             <select class="select-input" id="waterModeSelect" style="margin-top:2px;" onchange="saveExtra()">
               <option value="always">Круглогодичный (постоянное давление)</option>
               <option value="schedule">Подача по расписанию / для полива</option>
@@ -1063,13 +1479,13 @@
             </select>
           </div>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size:13px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size: 1rem;">
             <span style="color:#cbd5e1;">Считать потерей связи через (мин):</span>
             <input type="number" class="txt-input" id="staleMinutesInput" min="5" max="1440" value="60" style="width:84px;padding:6px 8px;text-align:center;" onchange="saveExtra()">
           </div>
 
           <div class="toggle-row" style="padding-top:8px;">
-            <span style="font-size:12.5px;color:#cbd5e1;">Считать потерю связи отключением 220 В (если датчик от розетки)</span>
+            <span style="font-size: 0.875rem;color:#cbd5e1;">Считать потерю связи отключением 220 В (если датчик от розетки)</span>
             <input type="checkbox" id="offlineMeansPowerOff" onchange="saveExtra()">
           </div>
         </div>
@@ -1090,12 +1506,12 @@
           </div>
         </div>
         <div class="toggle-row" style="padding-top:8px;">
-          <span style="font-size:12.5px;color:#cbd5e1;">Показывать подсказку про датчики, если они не подключены</span>
+          <span style="font-size: 0.875rem;color:#cbd5e1;">Показывать подсказку про датчики, если они не подключены</span>
           <input type="checkbox" id="chkShowSensorInvite" checked onchange="saveExtra()">
         </div>
       </div>
                         <div style="margin-top:12px;">
-        <div style="font-size:13.5px;font-weight:700;">🔍 Поисковик для советов</div>
+        <div style="font-size: 1rem;font-weight:700;">🔍 Поисковик для советов</div>
         <select class="select-input" id="adviceEngineSelect" onchange="saveAdviceEngine()">
           <option value="google">Google (по умолчанию)</option>
           <option value="yandex">Яндекс / Алиса</option>
@@ -1642,11 +2058,11 @@
   function detectGPS() {
     var list = document.getElementById('searchResults');
     if (!navigator.geolocation) {
-      list.innerHTML = '<div style="font-size:13px;color:#fb7185;padding:6px 0;">Геолокация не поддерживается. Введите название СНТ, КП или деревни ниже.</div>';
+      list.innerHTML = '<div style="font-size: 1rem;color:#fb7185;padding:6px 0;">Геолокация не поддерживается. Введите название СНТ, КП или деревни ниже.</div>';
       var inp = document.getElementById('cityInput'); if (inp) inp.focus();
       return;
     }
-    list.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:6px 0;">Определяем точное СНТ, КП или населённый пункт по GPS…</div>';
+    list.innerHTML = '<div style="font-size: 1rem;color:#94a3b8;padding:6px 0;">Определяем точное СНТ, КП или населённый пункт по GPS…</div>';
     navigator.geolocation.getCurrentPosition(
       async function(pos) {
         var lat = +pos.coords.latitude.toFixed(6);
@@ -1659,12 +2075,12 @@
         const wrap = document.createElement('div');
         wrap.style.cssText = 'background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:10px 12px;margin-top:6px;';
 
-        var badge = primary.isCommunity ? ' <span style="font-size:11px;color:#bbf7d0;background:rgba(22,163,74,0.28);padding:1px 6px;border-radius:6px;">🏡 СНТ/КП</span>' : '';
+        var badge = primary.isCommunity ? ' <span style="font-size: 0.875rem;color:#bbf7d0;background:rgba(22,163,74,0.28);padding:1px 6px;border-radius:6px;">🏡 СНТ/КП</span>' : '';
         var info = document.createElement('div');
-        info.style.cssText = 'font-size:13.5px;color:#e2e8f0;margin-bottom:8px;line-height:1.35;';
+        info.style.cssText = 'font-size: 1rem;color:#e2e8f0;margin-bottom:8px;line-height:1.35;';
         info.innerHTML = '📍 GPS определил: <b>' + primary.title + '</b>' + badge +
-          (primary.reg ? '<br><span style="font-size:12px;color:#94a3b8;">' + primary.reg + '</span>' : '') +
-          '<br><span style="font-size:12px;color:#94a3b8;">Если рядом несколько СНТ — выберите нужное ниже или введите название в поиск.</span>';
+          (primary.reg ? '<br><span style="font-size: 0.875rem;color:#94a3b8;">' + primary.reg + '</span>' : '') +
+          '<br><span style="font-size: 0.875rem;color:#94a3b8;">Если рядом несколько СНТ — выберите нужное ниже или введите название в поиск.</span>';
 
         const okBtn = document.createElement('button');
         okBtn.type = 'button';
@@ -1681,7 +2097,7 @@
 
         if (candidates.length > 1) {
           const altTitle = document.createElement('div');
-          altTitle.style.cssText = 'font-size:12px;color:#94a3b8;margin-top:9px;margin-bottom:4px;';
+          altTitle.style.cssText = 'font-size: 0.875rem;color:#94a3b8;margin-top:9px;margin-bottom:4px;';
           altTitle.textContent = 'Или выберите соседний объект рядом с точкой:';
           wrap.appendChild(altTitle);
 
@@ -1690,7 +2106,7 @@
             altBtn.type = 'button';
             altBtn.className = 'res-item';
             altBtn.style.marginTop = '4px';
-            altBtn.innerHTML = '<b>' + alt.title + '</b>' + (alt.reg ? ' <span style="color:#94a3b8;font-size:11.5px;">(' + alt.reg + ')</span>' : '');
+            altBtn.innerHTML = '<b>' + alt.title + '</b>' + (alt.reg ? ' <span style="color:#94a3b8;font-size: 0.875rem;">(' + alt.reg + ')</span>' : '');
             altBtn.onclick = function() {
               list.innerHTML = '';
               selectPlace(alt.title, alt.lat, alt.lon, alt.reg, alt.fiasId);
@@ -1702,7 +2118,7 @@
         list.appendChild(wrap);
       },
       function() {
-        list.innerHTML = '<div style="font-size:13px;color:#fcd34d;padding:6px 0;line-height:1.35;">⚠️ Сейчас GPS не ответил — введите название вашего СНТ, КП или деревни в строку поиска ниже.</div>';
+        list.innerHTML = '<div style="font-size: 1rem;color:#fcd34d;padding:6px 0;line-height:1.35;">⚠️ Сейчас GPS не ответил — введите название вашего СНТ, КП или деревни в строку поиска ниже.</div>';
         var inp = document.getElementById('cityInput'); if (inp) inp.focus();
       },
       { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 }
@@ -1787,7 +2203,7 @@
     var q = document.getElementById('cityInput').value.trim();
     var list = document.getElementById('searchResults');
     if (!q) return;
-    list.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:6px 0;">Ищем в реестре населённых пунктов, СНТ и КП…</div>';
+    list.innerHTML = '<div style="font-size: 1rem;color:#94a3b8;padding:6px 0;">Ищем в реестре населённых пунктов, СНТ и КП…</div>';
 
     var items = [];
     var seen = new Set();
@@ -1857,7 +2273,7 @@
     const topItems = items.slice(0, 15);
 
     if (!topItems.length) {
-      list.innerHTML = '<div style="font-size:13px;color:#fcd34d;padding:6px 0;line-height:1.35;">Ничего не найдено. Попробуйте написать название вместе с городом или районом (например: <i>Прибрежный парк Коломна</i>) или выберите точку на карте кнопкой ниже.</div>';
+      list.innerHTML = '<div style="font-size: 1rem;color:#fcd34d;padding:6px 0;line-height:1.35;">Ничего не найдено. Попробуйте написать название вместе с городом или районом (например: <i>Прибрежный парк Коломна</i>) или выберите точку на карте кнопкой ниже.</div>';
       return;
     }
 
@@ -1867,10 +2283,10 @@
       btn.type = 'button';
       btn.className = 'res-item';
       const badgeHtml = item.isCommunity
-        ? ' <span style="font-size:10.5px;color:#bbf7d0;background:rgba(22,163,74,0.25);border:1px solid rgba(74,222,128,0.35);padding:1px 5px;border-radius:5px;">🏡 СНТ/КП</span>'
+        ? ' <span style="font-size: 0.875rem;color:#bbf7d0;background:rgba(22,163,74,0.25);border:1px solid rgba(74,222,128,0.35);padding:1px 5px;border-radius:5px;">🏡 СНТ/КП</span>'
         : '';
       btn.innerHTML = '<b>' + item.title + '</b>' + badgeHtml +
-        (item.reg ? '<div style="color:#94a3b8;font-size:11.5px;margin-top:2px;">' + item.reg + '</div>' : '');
+        (item.reg ? '<div style="color:#94a3b8;font-size: 0.875rem;margin-top:2px;">' + item.reg + '</div>' : '');
       btn.onclick = function() {
         list.innerHTML = '';
         selectPlace(item.title, item.lat, item.lon, item.reg, item.fiasId);
@@ -2506,7 +2922,7 @@
     }
 
     box.style.display = 'block';
-    let html = '<div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">Подключённые датчики (пауза или удаление при поломке):</div>';
+    let html = '<div style="font-size: 0.875rem;color:#94a3b8;margin-bottom:5px;">Подключённые датчики (пауза или удаление при поломке):</div>';
     visibleList.forEach(function(s) {
       const isPaused = !!prefs.paused[s.key];
       const nameCls = 'sensor-mgr-name' + (isPaused ? ' paused' : '');
@@ -2800,7 +3216,7 @@
 
     var tiles = st.tiles || [];
     if (!tiles.length) {
-      gridEl.innerHTML = '<div class="sh-tile wide"><div class="sh-tile-lbl">Статус подключения</div><div class="sh-tile-val" style="font-size:14.5px;">' + (st.emptyNote || 'Ожидание показаний с датчиков') + '</div></div>';
+      gridEl.innerHTML = '<div class="sh-tile wide"><div class="sh-tile-lbl">Статус подключения</div><div class="sh-tile-val" style="font-size: 1rem;">' + (st.emptyNote || 'Ожидание показаний с датчиков') + '</div></div>';
       return;
     }
 
@@ -3272,7 +3688,7 @@
     const tEl = document.getElementById('tempNow');
     const isMinus = c.temperature_2m < 0;
     tEl.style.color = isMinus ? '#38bdf8' : '#fb7185';
-    tEl.innerHTML = (t > 0 ? '+' : '') + t + '<span style="font-size:28px;font-weight:700;margin-top:4px;margin-left:2px;">°C</span>';
+    tEl.innerHTML = (t > 0 ? '+' : '') + t + '<span style="font-size: 1.867rem;font-weight:700;margin-top:4px;margin-left:2px;">°C</span>';
     const tempBtn = document.querySelector('.tab[data-m="temp"]');
     if (tempBtn) tempBtn.classList.toggle('cold', c.temperature_2m < 0);
 
@@ -3421,18 +3837,29 @@
       trendEl.style.color = '#34d399';
     }
 
-    document.getElementById('pressBig').textContent = mmHg + ' мм рт. ст.';
     const normLow = localNormP - 4;
     const normHigh = localNormP + 4;
+    const isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
+    let pressValColor = isLightTheme ? '#15803d' : '#34d399';
+    if (mmHg > normHigh + 8 || mmHg < normLow - 8) {
+      pressValColor = isLightTheme ? '#dc2626' : '#f87171';
+    } else if (mmHg > normHigh || mmHg < normLow) {
+      pressValColor = isLightTheme ? '#d97706' : '#fbbf24';
+    }
+    const pressBigEl = document.getElementById('pressBig');
+    pressBigEl.innerHTML = '<span style="color:' + pressValColor + ' !important;font-weight:800;">' + mmHg + ' мм рт. ст.</span>';
+    if (pressBigEl.parentElement) pressBigEl.parentElement.classList.add('has-smart-press');
     const adviceEl = document.getElementById('pressAdvice');
+    const normOkCol = isLightTheme ? '#15803d' : '#34d399';
+    const jumpCol   = isLightTheme ? '#dc2626' : '#f87171';
     if (Math.abs(delta3h) >= 4) {
-      adviceEl.textContent = 'Заметный скачок давления за 3 часа (норма ' + normLow + '–' + normHigh + ' мм) — метеозависимым людям стоит поберечься.';
+      adviceEl.innerHTML = '<span style="color:' + jumpCol + ' !important;font-weight:700;">Заметный скачок давления</span> за 3 часа (норма ' + normLow + '–' + normHigh + ' мм) — метеозависимым людям стоит поберечься.';
     } else if (mmHg >= normLow && mmHg <= normHigh) {
-      adviceEl.textContent = 'В пределах нормы (' + normLow + '–' + normHigh + ' мм) — комфортно для самочувствия.';
+      adviceEl.innerHTML = '<span style="color:' + normOkCol + ' !important;font-weight:700;">В пределах нормы</span> (' + normLow + '–' + normHigh + ' мм) — комфортно для самочувствия.';
     } else if (mmHg > normHigh) {
-      adviceEl.textContent = 'Повышенное давление (норма ' + normLow + '–' + normHigh + ' мм) — возможна головная боль у гипертоников.';
+      adviceEl.innerHTML = '<span style="color:' + pressValColor + ' !important;font-weight:700;">Повышенное давление</span> (норма ' + normLow + '–' + normHigh + ' мм) — возможна головная боль у гипертоников.';
     } else {
-      adviceEl.textContent = 'Пониженное давление (норма ' + normLow + '–' + normHigh + ' мм) — возможна сонливость и снижение тонуса.';
+      adviceEl.innerHTML = '<span style="color:' + pressValColor + ' !important;font-weight:700;">Пониженное давление</span> (норма ' + normLow + '–' + normHigh + ' мм) — возможна сонливость и снижение тонуса.';
     }
   }
 
@@ -3777,7 +4204,7 @@
     b.scrollTop = 0;
     b.style.whiteSpace = 'normal';
     b.innerHTML =
-      '<div style="font-size:12.5px;color:#fde68a;background:rgba(146,64,14,0.28);border:1px solid rgba(251,191,36,0.35);border-radius:9px;padding:7px 9px;margin-bottom:8px;">⚠️ Отмечены натуралистами в радиусе 25 км. В списке есть как съедобные, так и ядовитые виды — берите только 100% знакомые!<br><span style="color:#bbf7d0;">🌲 Мы заранее подскажем по погоде и прогреву почвы, когда начнётся активный слой сбора — заглядывайте в приложение почаще!</span></div>' +
+      '<div style="font-size: 0.875rem;color:#fde68a;background:rgba(146,64,14,0.28);border:1px solid rgba(251,191,36,0.35);border-radius:9px;padding:7px 9px;margin-bottom:8px;">⚠️ Отмечены натуралистами в радиусе 25 км. В списке есть как съедобные, так и ядовитые виды — берите только 100% знакомые!<br><span style="color:#bbf7d0;">🌲 Мы заранее подскажем по погоде и прогреву почвы, когда начнётся активный слой сбора — заглядывайте в приложение почаще!</span></div>' +
       currentForagingPool.map(item => {
         var tx = item.taxon || {};
         var nm = tx.preferred_common_name || tx.name || 'Вид';
@@ -3794,14 +4221,14 @@
         return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,163,184,0.18);">' +
           (thumb ? '<img src="' + thumb + '" alt="" onclick="openPhoto(\'' + full + '\', \'' + safeNm + '\')" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;cursor:zoom-in;">' : '') +
           '<div style="flex:1;min-width:0;">' +
-            '<div style="font-weight:700;font-size:14.5px;color:#f8fafc;">' + nm +
-              ' <span style="font-size:11px;color:#cbd5e1;background:rgba(255,255,255,0.08);padding:1px 6px;border-radius:6px;">' + kindBadge + '</span>' +
-              (isTox ? ' <span style="font-size:11px;color:#fca5a5;background:rgba(220,38,38,0.32);border:1px solid rgba(248,113,113,0.5);padding:1px 6px;border-radius:6px;">☠️ Ядовит / несъедобен</span>' : '') +
-              (isRb ? ' <span style="font-size:11px;color:#fca5a5;background:rgba(220,38,38,0.28);border:1px solid rgba(248,113,113,0.45);padding:1px 6px;border-radius:6px;">📕 Красная книга</span>' : '') +
+            '<div style="font-weight:700;font-size: 1rem;color:#f8fafc;">' + nm +
+              ' <span style="font-size: 0.875rem;color:#cbd5e1;background:rgba(255,255,255,0.08);padding:1px 6px;border-radius:6px;">' + kindBadge + '</span>' +
+              (isTox ? ' <span style="font-size: 0.875rem;color:#fca5a5;background:rgba(220,38,38,0.32);border:1px solid rgba(248,113,113,0.5);padding:1px 6px;border-radius:6px;">☠️ Ядовит / несъедобен</span>' : '') +
+              (isRb ? ' <span style="font-size: 0.875rem;color:#fca5a5;background:rgba(220,38,38,0.28);border:1px solid rgba(248,113,113,0.45);padding:1px 6px;border-radius:6px;">📕 Красная книга</span>' : '') +
             '</div>' +
-            (lat && lat !== nm ? '<div style="font-size:12px;color:#94a3b8;font-style:italic;">' + lat + (cnt ? ' • находок рядом: ' + cnt : '') + '</div>' : '') +
+            (lat && lat !== nm ? '<div style="font-size: 0.875rem;color:#94a3b8;font-style:italic;">' + lat + (cnt ? ' • находок рядом: ' + cnt : '') + '</div>' : '') +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;">' +
-              '<button type="button" onclick="openSpeciesArticleFromList(\'' + safeNm + '\', \'' + safeLat + '\', event, \'foraging\')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📖 О виде и двойниках</button>' +
+              '<button type="button" onclick="openSpeciesArticleFromList(\'' + safeNm + '\', \'' + safeLat + '\', event, \'foraging\')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:4px 8px;border-radius:8px;font-size: 0.875rem;font-weight:600;cursor:pointer;">📖 О виде и двойниках</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -3812,8 +4239,8 @@
     m.classList.add('open');
   }
 
-  async function fetchTaxonPhotoCached(latName) {
-    var key = 'md_taxon_img_v2_' + latName.toLowerCase().replace(/\s+/g, '_');
+  async function fetchTaxonPhotoCached(latName, isBerry) {
+    var key = 'md_taxon_img_v3_' + (isBerry ? 'berry_' : '') + latName.toLowerCase().replace(/\s+/g, '_');
     try {
       var cached = JSON.parse(localStorage.getItem(key) || 'null');
       if (cached && cached.url && (Date.now() - cached.ts) < 7 * 24 * 3600 * 1000) {
@@ -3827,6 +4254,26 @@
       if (!res.ok) return null;
       var data = await res.json();
       var t = data && Array.isArray(data.results) ? data.results[0] : null;
+      if (t && t.id && isBerry) {
+        try {
+          const obsUrl = ['https://api.', 'inaturalist.', 'org/v1/observations?taxon_id=', t.id, '&term_id=12&term_value_id=14&photos=true&quality_grade=research&per_page=1'].join('');
+          const obsRes = await fetch(obsUrl);
+          if (obsRes.ok) {
+            const obsData = await obsRes.json();
+            const obs = obsData && Array.isArray(obsData.results) ? obsData.results[0] : null;
+            const ph = obs && Array.isArray(obs.photos) ? obs.photos[0] : null;
+            if (ph && ph.url) {
+              var berryObj = {
+                ts: Date.now(),
+                thumb: ph.url,
+                url: ph.url.replace('/square.', '/medium.')
+              };
+              try { localStorage.setItem(key, JSON.stringify(berryObj)); } catch (_) {}
+              return berryObj;
+            }
+          }
+        } catch (_) {}
+      }
       if (t && t.default_photo) {
         var obj = {
           ts: Date.now(),
@@ -3927,9 +4374,9 @@
     const tabsHtml = '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 10px;"><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
       tabs.map(t => {
         var isAct = foragingPreviewSeason === t.id;
-        return `<button type="button" onclick="setForagingSeasonTab('${t.id}')" style="padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ${isAct ? 'rgba(74,222,128,0.55)' : 'rgba(255,255,255,0.16)'};background:${isAct ? 'rgba(22,163,74,0.25)' : 'rgba(255,255,255,0.05)'};color:${isAct ? '#bbf7d0' : '#cbd5e1'};">${t.label}</button>`;
+        return `<button type="button" onclick="setForagingSeasonTab('${t.id}')" style="padding:4px 9px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;border:1px solid ${isAct ? 'rgba(74,222,128,0.55)' : 'rgba(255,255,255,0.16)'};background:${isAct ? 'rgba(22,163,74,0.25)' : 'rgba(255,255,255,0.05)'};color:${isAct ? '#bbf7d0' : '#cbd5e1'};">${t.label}</button>`;
       }).join('') +
-      '</div><button type="button" id="btnAllForaging25km" onclick="openAllForagingModal()" style="' + allBtnStyle + 'align-items:center;gap:4px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">' + allBtnText + '</button></div>';
+      '</div><button type="button" id="btnAllForaging25km" onclick="openAllForagingModal()" style="' + allBtnStyle + 'align-items:center;gap:4px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:4px 9px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">' + allBtnText + '</button></div>';
 
     const mSafeName = mushItem.name.replace(/'/g, "\\'");
     const mSafeLat = mushItem.lat.replace(/'/g, "\\'");
@@ -3941,11 +4388,11 @@
         <img id="${imgId}" class="bio-img" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='64' height='64'><rect width='64' height='64' rx='10' fill='%231e293b'/></svg>" alt="${item.name}" style="cursor:zoom-in;" title="Увеличить фото">
         <div style="flex:1;min-width:0;">
           <div class="${tagCls}">${tagText}</div>
-          <div class="bio-name">${item.name} <span style="font-size:12px;font-weight:400;color:#94a3b8;">(${item.lat})</span></div>
+          <div class="bio-name">${item.name} <span style="font-size: 0.875rem;font-weight:400;color:#94a3b8;">(${item.lat})</span></div>
           <div class="bio-desc" style="margin-top:3px;">📍 <b>Где искать:</b> ${item.place}</div>
-          <div style="font-size:12px;color:#fde68a;background:rgba(146,64,14,0.28);border:1px solid rgba(251,191,36,0.35);border-radius:7px;padding:4px 7px;margin-top:5px;">⚠️ ${item.warn}</div>
+          <div style="font-size: 0.875rem;color:#fde68a;background:rgba(146,64,14,0.28);border:1px solid rgba(251,191,36,0.35);border-radius:7px;padding:4px 7px;margin-top:5px;">⚠️ ${item.warn}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
-            <button type="button" onclick="openSpeciesArticleFromList('${safeName}', '${safeLat}', event, '')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">📖 О виде и двойниках</button>
+            <button type="button" onclick="openSpeciesArticleFromList('${safeName}', '${safeLat}', event, '')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:600;cursor:pointer;">📖 О виде и двойниках</button>
           </div>
         </div>
       </div>`;
@@ -3955,7 +4402,7 @@
       tabsHtml +
       renderBioTile('forageMushImg', 'bio-tag-day', '🍄 ГРИБ СЕЗОНА', mushItem, mSafeName, mSafeLat) +
       renderBioTile('forageBerryImg', 'bio-tag-week', '🍓 ЯГОДА СЕЗОНА', berryItem, bSafeName, bSafeLat) +
-      '<div style="font-size:12px;color:#94a3b8;margin-top:6px;">🌲 <b>Правило безопасности:</b> справочник носит ознакомительный характер — берите в корзину только те грибы и ягоды, которые вы лично знаете на 100%.</div>';
+      '<div style="font-size: 0.875rem;color:#94a3b8;margin-top:6px;">🧺 <b>Правило безопасности:</b> справочник носит ознакомительный характер — берите в корзину только те грибы и ягоды, которые вы лично знаете на 100%.</div>';
 
     // Подгружаем реальные фото вида из iNaturalist
     fetchTaxonPhotoCached(mushItem.lat).then(ph => {
@@ -3966,7 +4413,7 @@
       }
     });
     loadLocalForagingPool();
-    fetchTaxonPhotoCached(berryItem.lat).then(ph => {
+    fetchTaxonPhotoCached(berryItem.lat, true).then(ph => {
       var el = document.getElementById('forageBerryImg');
       if (el && ph && ph.thumb) {
         el.src = ph.thumb;
@@ -4030,17 +4477,17 @@
           const riverMin = Math.max(2, Math.round(iceCm * 0.4));
           const riverMax = Math.max(4, Math.round(iceCm * 0.85));
           if (iceCm >= 12) {
-            iceHtml = `<div class="advice-item">🧊 <b>Лёд на реке${wBadge}: ~${riverMin}–${riverMax} см</b> <span style="color:#facc15;font-weight:700;">(осторожно, течение!)</span><br><span style="font-size:12.5px;color:#94a3b8;">У берега и в затонах до ${riverMax} см, но на течении и фарватере лёд в 2–3 раза тоньше (~${riverMin} см) — проверяйте пешнёй!</span></div>`;
+            iceHtml = `<div class="advice-item">🧊 <b>Лёд на реке${wBadge}: ~${riverMin}–${riverMax} см</b> <span style="color:#facc15;font-weight:700;">(осторожно, течение!)</span><br><span style="font-size: 0.875rem;color:#94a3b8;">У берега и в затонах до ${riverMax} см, но на течении и фарватере лёд в 2–3 раза тоньше (~${riverMin} см) — проверяйте пешнёй!</span></div>`;
           } else if (iceCm >= 3) {
-            iceHtml = `<div class="advice-item">⚠️ <b>Тонкий речной лёд${wBadge}: ~${riverMin}–${riverMax} см</b> <span style="color:#fb7185;font-weight:700;">(выход крайне опасен!)</span><br><span style="font-size:12.5px;color:#94a3b8;">На течении река ещё не промёрзла, есть промоины.</span></div>`;
+            iceHtml = `<div class="advice-item">⚠️ <b>Тонкий речной лёд${wBadge}: ~${riverMin}–${riverMax} см</b> <span style="color:#fb7185;font-weight:700;">(выход крайне опасен!)</span><br><span style="font-size: 0.875rem;color:#94a3b8;">На течении река ещё не промёрзла, есть промоины.</span></div>`;
           } else {
             iceHtml = `<div class="advice-item">🌊 <b>Открытая вода${wBadge}:</b> ледостава нет, лучшее время клёва — утренняя и вечерняя зорька.</div>`;
           }
         } else {
           if (iceCm >= 10) {
-            iceHtml = `<div class="advice-item">🧊 <b>Лёд на стоячей воде${wBadge}: ~${iceCm} см</b> <span style="color:#34d399;font-weight:600;">(надёжный для выхода)</span><br><span style="font-size:12.5px;color:#94a3b8;">Расчёт по морозам за 40 дней с учётом снега. У родников и впадения ручьёв лёд тоньше!</span></div>`;
+            iceHtml = `<div class="advice-item">🧊 <b>Лёд на стоячей воде${wBadge}: ~${iceCm} см</b> <span style="color:#34d399;font-weight:600;">(надёжный для выхода)</span><br><span style="font-size: 0.875rem;color:#94a3b8;">Расчёт по морозам за 40 дней с учётом снега. У родников и впадения ручьёв лёд тоньше!</span></div>`;
           } else if (iceCm >= 3) {
-            iceHtml = `<div class="advice-item">⚠️ <b>Первый тонкий лёд${wBadge}: ~${iceCm} см</b> <span style="color:#fb7185;font-weight:700;">(выход опасен!)</span><br><span style="font-size:12.5px;color:#94a3b8;">Ждём промерзания минимум до 10 см.</span></div>`;
+            iceHtml = `<div class="advice-item">⚠️ <b>Первый тонкий лёд${wBadge}: ~${iceCm} см</b> <span style="color:#fb7185;font-weight:700;">(выход опасен!)</span><br><span style="font-size: 0.875rem;color:#94a3b8;">Ждём промерзания минимум до 10 см.</span></div>`;
           } else {
             iceHtml = `<div class="advice-item">🌊 <b>Открытая вода${wBadge}:</b> устойчивого ледостава нет, лучшее время клёва — утренняя и вечерняя зорька.</div>`;
           }
@@ -4051,7 +4498,7 @@
     box.innerHTML = `
       <div class="advice-item" style="padding-top:0;">
         🎣 <b>Прогноз клёва:</b> <span style="color:${biteColor};font-weight:800;">${biteTitle}</span><br>
-        <span style="font-size:13.5px;color:#cbd5e1;">${biteNote}</span>
+        <span style="font-size: 1rem;color:#cbd5e1;">${biteNote}</span>
       </div>
       ${iceHtml}
       
@@ -4279,7 +4726,7 @@
     });
 
     var sel = document.createElement('select');
-    sel.style.cssText = 'background:#1e293b;border:1px solid #334155;color:#f1f5f9;border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:700;cursor:pointer;';
+    sel.style.cssText = 'background:#1e293b;border:1px solid #334155;color:#f1f5f9;border-radius:8px;padding:4px 8px;font-size: 0.875rem;font-weight:700;cursor:pointer;';
     sel.title = 'Выбрать любой год с 1940';
     for (let y = curY; y >= 1940; y--) {
       const opt = document.createElement('option');
@@ -4301,7 +4748,7 @@
         const mb = document.createElement('button');
         mb.type = 'button';
         var isAct = chartMonthTempMode === opt.id;
-        mb.style.cssText = 'border:none;border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;' +
+        mb.style.cssText = 'border:none;border-radius:6px;padding:3px 8px;font-size: 0.875rem;font-weight:700;cursor:pointer;' +
           (isAct ? 'background:#334155;color:#f8fafc;' : 'background:transparent;color:#94a3b8;');
         mb.textContent = opt.label;
         mb.onclick = () => {
@@ -4891,7 +5338,7 @@ function renderForecast(d) {
         pillHtml = '<span class="precip-pill precip-hail">🧊 Град!</span>';
       } else if (wInfo.text === 'Снег с дождём' && (rainMm >= 0.2 || snowCm >= 0.2)) {
         const wetCm = snowCm >= 0.2 ? snowCm : +(rainMm * 0.6).toFixed(1);
-        pillHtml = `<span class="precip-pill precip-rain" style="line-height:1.25;">${rainMm.toFixed(1).replace('.', ',')} мм<br><span style="font-size:11px;opacity:0.9;">~${wetCm.toFixed(1).replace('.', ',')} см</span></span>`;
+        pillHtml = `<span class="precip-pill precip-rain" style="line-height:1.25;">${rainMm.toFixed(1).replace('.', ',')} мм<br><span style="font-size: 0.875rem;opacity:0.9;">~${wetCm.toFixed(1).replace('.', ',')} см</span></span>`;
       } else if (snowCm >= 0.2 && snowCm * 7 >= rainMm) {
         pillHtml = `<span class="precip-pill precip-snow">${snowCm.toFixed(1).replace('.', ',')} см</span>`;
       } else if (rainMm >= 0.2) {
@@ -4913,14 +5360,15 @@ function renderForecast(d) {
           const hCode = (d.hourly.weather_code && d.hourly.weather_code[idxH]) || 0;
           const hInfo = getWeatherInfo(hCode, ht);
 
+          const htCol = getSmartTempColor(ht);
           hoursHtml += `<div class="h-cell">
             <div style="color:#94a3b8;font-weight:700;">${String(h).padStart(2, '0')}:00</div>
-            <div style="font-size:18px;margin:3px 0;">${hInfo.icon}</div>
-            <div style="font-size:10.5px;color:${hInfo.isHail ? '#fda4af' : '#cbd5e1'};margin-bottom:3px;">${hInfo.text}</div>
-            <div style="font-weight:800;font-size:14.5px;color:#fff;">${fmtT(ht)}</div>
-            <div style="color:#38bdf8;font-size:11px;margin-top:2px;">${hp > 0 ? hp.toFixed(1) + ' мм' : 'сухо'}</div>
-            <div style="color:#94a3b8;font-size:11px;">🌬 ${hw} м/с</div>
-            <div style="color:#facc15;font-size:10.5px;margin-top:1px;">☀️ ${hRad} Вт/м²</div>
+            <div style="font-size: 1.2rem;margin:3px 0;">${hInfo.icon}</div>
+            <div style="font-size: 0.875rem;color:${hInfo.isHail ? '#fda4af' : '#cbd5e1'};margin-bottom:3px;">${hInfo.text}</div>
+            <div class="h-temp-colored" style="font-weight:800;font-size: 1.05rem;color:${htCol} !important;">${fmtT(ht)}</div>
+            <div style="color:#38bdf8;font-size: 0.875rem;margin-top:2px;">${hp > 0 ? hp.toFixed(1) + ' мм' : 'сухо'}</div>
+            <div style="color:#94a3b8;font-size: 0.875rem;">🌬 ${hw} м/с</div>
+            <div style="color:#facc15;font-size: 0.875rem;margin-top:1px;">☀️ ${hRad} Вт/м²</div>
           </div>`;
         }
       }
@@ -4934,14 +5382,14 @@ function renderForecast(d) {
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
               <span style="display:inline-flex;align-items:center;gap:4px;">
-                <span class="day-ico">${wInfo.icon}</span>
-                <span class="day-ico-lbl ${wInfo.isHail ? 'hail' : ''}">${wInfo.text}</span>
+                <span class="day-ico">${pillHtml.indexOf('precip-none') >= 0 && /снег|дождь|морось|ливень/i.test(wInfo.text) ? '☁️' : wInfo.icon}</span>
+                <span class="day-ico-lbl ${wInfo.isHail ? 'hail' : ''}">${pillHtml.indexOf('precip-none') >= 0 && /снег|дождь|морось|ливень/i.test(wInfo.text) ? 'Пасмурно' : wInfo.text}</span>
               </span>
               ${pillHtml}
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;width:100%;">
-            <div class="day-temps">Ночь ${fmtT(tMin)} &nbsp;День ${fmtT(tMax)}</div>
+            <div class="day-temps">Ночь <span style="color:${getSmartTempColor(tMin)} !important;font-weight:800;">${fmtT(tMin)}</span> &nbsp;День <span style="color:${getSmartTempColor(tMax)} !important;font-weight:800;">${fmtT(tMax)}</span></div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="day-wind">${wStr}</span>
               ${subLine}
@@ -5261,12 +5709,12 @@ function renderForecast(d) {
       return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,163,184,0.18);">' +
         (thumb ? '<img src="' + thumb + '" alt="" onclick="openPhoto(\'' + full + '\', \'' + safeNm + '\')" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;cursor:zoom-in;">' : '') +
         '<div style="flex:1;min-width:0;">' +
-          '<div style="font-weight:700;font-size:14.5px;color:#f8fafc;">' + nm + (isRare ? ' <span style="font-size:11px;color:#fbbf24;background:rgba(245,158,11,0.18);padding:1px 6px;border-radius:6px;">🔭 редкий</span>' : '') + '</div>' +
-          (lat && lat !== nm ? '<div style="font-size:12px;color:#94a3b8;font-style:italic;">' + lat + '</div>' : '') +
+          '<div style="font-weight:700;font-size: 1rem;color:#f8fafc;">' + nm + (isRare ? ' <span style="font-size: 0.875rem;color:#fbbf24;background:rgba(245,158,11,0.18);padding:1px 6px;border-radius:6px;">🔭 редкий</span>' : '') + '</div>' +
+          (lat && lat !== nm ? '<div style="font-size: 0.875rem;color:#94a3b8;font-style:italic;">' + lat + '</div>' : '') +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;">' +
-            '<button type="button" onclick="toggleBirdVoice(this, \'' + safeLat + '\', \'' + safeNm + '\', event)" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.38);color:#bbf7d0;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🔊 Голос</button>' +
-            '<button type="button" class="bird-next-voice-btn" onclick="nextBirdVoice(event)" style="display:none;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">⏭ Ещё</button>' +
-            '<button type="button" onclick="openBirdArticle(\'' + safeNm + '\', \'' + safeLat + '\', event, true)" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📖 О птице</button>' +
+            '<button type="button" onclick="toggleBirdVoice(this, \'' + safeLat + '\', \'' + safeNm + '\', event)" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.38);color:#bbf7d0;padding:4px 8px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">🔊 Голос</button>' +
+            '<button type="button" class="bird-next-voice-btn" onclick="nextBirdVoice(event)" style="display:none;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 8px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">⏭ Ещё</button>' +
+            '<button type="button" onclick="openBirdArticle(\'' + safeNm + '\', \'' + safeLat + '\', event, true)" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:4px 8px;border-radius:8px;font-size: 0.875rem;font-weight:600;cursor:pointer;">📖 О птице</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -5302,13 +5750,13 @@ function renderForecast(d) {
 
     var m = (new Date()).getMonth() + 1;
     const feederTip = (m >= 11 || m <= 3)
-      ? '<div style="font-size:12.5px;color:#94a3b8;margin-top:8px;">🌻 Зимой птицы особенно рады нежареным семечкам подсолнечника и несолёному салу в кормушке.</div>'
+      ? '<div style="font-size: 0.875rem;color:#94a3b8;margin-top:8px;">🌻 Зимой птицы особенно рады нежареным семечкам подсолнечника и несолёному салу в кормушке.</div>'
       : '';
 
     var topActionsRow = currentBirdsPool.length > 2
       ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-           <button type="button" onclick="openAllBirdsModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:6px 10px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;">📋 Все виды рядом (${currentBirdsPool.length})</button>
-           <button type="button" onclick="rotateBirdsCard()" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:6px 10px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;">🔄 Другие птицы</button>
+           <button type="button" onclick="openAllBirdsModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:6px 10px;border-radius:10px;font-size: 0.875rem;font-weight:700;cursor:pointer;">📋 Все виды рядом (${currentBirdsPool.length})</button>
+           <button type="button" onclick="rotateBirdsCard()" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:6px 10px;border-radius:10px;font-size: 0.875rem;font-weight:700;cursor:pointer;">🔄 Другие птицы</button>
          </div>`
       : '';
 
@@ -5320,9 +5768,9 @@ function renderForecast(d) {
           <div class="bio-name" onclick="openPhoto('${fullUrl}', '${safeName}')" style="cursor:pointer;">${name}</div>
           <div class="bio-desc">${descTxt}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
-            <button type="button" onclick="toggleBirdVoice(this, '${safeLat}', '${safeName}', event)" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.38);color:#bbf7d0;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;">🔊 Голос</button>
-            <button type="button" class="bird-next-voice-btn" onclick="nextBirdVoice(event)" style="display:none;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:5px 8px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;" title="Следующая запись голоса">⏭ Ещё</button>
-            <button type="button" onclick="openBirdArticle('${safeName}', event)" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">📖 О птице</button>
+            <button type="button" onclick="toggleBirdVoice(this, '${safeLat}', '${safeName}', event)" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.38);color:#bbf7d0;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">🔊 Голос</button>
+            <button type="button" class="bird-next-voice-btn" onclick="nextBirdVoice(event)" style="display:none;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:5px 8px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;" title="Следующая запись голоса">⏭ Ещё</button>
+            <button type="button" onclick="openBirdArticle('${safeName}', event)" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:600;cursor:pointer;">📖 О птице</button>
           </div>
         </div>
       </div>
@@ -5348,7 +5796,7 @@ function renderForecast(d) {
       var obsCnt = rare.count || 1;
       var razWord = (obsCnt % 10 >= 2 && obsCnt % 10 <= 4 && (obsCnt % 100 < 10 || obsCnt % 100 >= 20)) ? 'раза' : 'раз';
       var rareDesc = 'Отмечена в этом месяце всего ' + obsCnt + ' ' + razWord + ' — повод взять бинокль!';
-      rareCardHtml = renderSingleBird('bio-tag-week', '🔭 РЕДКИЙ ГОСТЬ', rareDesc, rare.taxon.default_photo.square_url, rFull, rName, rLat, rSafeName, rSafeLat, 'border:1px solid rgba(251,191,36,0.35);background:rgba(245,158,11,0.08);');
+      rareCardHtml = renderSingleBird('bio-tag-rare', '🔭 РЕДКИЙ ГОСТЬ', rareDesc, rare.taxon.default_photo.square_url, rFull, rName, rLat, rSafeName, rSafeLat, 'border:1px solid rgba(251,191,36,0.35);background:rgba(245,158,11,0.08);');
     }
 
     box.innerHTML =
@@ -5356,7 +5804,7 @@ function renderForecast(d) {
       renderSingleBird('bio-tag-day', '🦩 ПТИЦА ДНЯ РЯДОМ', 'Герой сегодняшнего дня в окрестностях', first.taxon.default_photo.square_url, dFull, dName, dLat, dSafeName, dSafeLat, '') +
       secondCardHtml +
       rareCardHtml +
-      (others.length ? `<div style="font-size:12.5px;color:#94a3b8;margin-top:6px;">Также рядом сейчас: ${others.join(', ')}</div>` : '') +
+      (others.length ? `<div style="font-size: 0.875rem;color:#94a3b8;margin-top:6px;">Также рядом сейчас: ${others.join(', ')}</div>` : '') +
       feederTip;
   }
 
@@ -5437,7 +5885,7 @@ function renderForecast(d) {
           applyValidPool(staleCache);
           return;
         }
-        box.innerHTML = 'Наблюдений за птицами в этом сезоне рядом пока немного. <button type="button" onclick="loadBirds()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 Обновить</button>';
+        box.innerHTML = 'Наблюдений за птицами в этом сезоне рядом пока немного. <button type="button" onclick="loadBirds()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size: 0.875rem;cursor:pointer;">🔄 Обновить</button>';
         return;
       }
 
@@ -5451,7 +5899,7 @@ function renderForecast(d) {
         applyValidPool(staleCache);
         return;
       }
-      box.innerHTML = 'Не удалось загрузить список птиц. <button type="button" onclick="loadBirds()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 Повторить</button>';
+      box.innerHTML = 'Не удалось загрузить список птиц. <button type="button" onclick="loadBirds()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size: 0.875rem;cursor:pointer;">🔄 Повторить</button>';
     }
   }
 
@@ -5548,7 +5996,7 @@ function renderForecast(d) {
     if (!document.getElementById('fishCatchStatus')) {
       box.innerHTML =
         '<img id="fishCatchPreview" alt="Улов" style="display:none;width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:8px;">' +
-        '<div id="fishCatchStatus" style="font-size:12.5px;color:#94a3b8;margin-bottom:6px;"></div>' +
+        '<div id="fishCatchStatus" style="font-size: 0.875rem;color:#94a3b8;margin-bottom:6px;"></div>' +
         '<div id="fishCatchResults" class="cv-res-list"></div>';
     }
     return {
@@ -5610,7 +6058,7 @@ function renderForecast(d) {
     var safeName = (ruName || '').replace(/'/g, "\\'");
 
     const redBookAlertHtml = redBook
-      ? '<div style="background:rgba(127,29,29,0.45);border:1px solid rgba(248,113,113,0.65);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+      ? '<div style="background:rgba(127,29,29,0.45);border:1px solid rgba(248,113,113,0.65);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size: 1rem;line-height:1.45;color:#fee2e2;">' +
           '<b>📕 Красная книга — вылов запрещён!</b><br>' +
           'Если эта рыба случайно попалась на крючок, максимально аккуратно снимите её <b>мокрыми руками</b> (не берите за жабры и не кладите на сухую траву/землю) и <b>сразу отпустите обратно в водоём</b>.' +
         '</div>'
@@ -5620,13 +6068,13 @@ function renderForecast(d) {
     b.style.whiteSpace = 'normal';
     b.innerHTML =
       redBookAlertHtml +
-      '<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px;font-weight:700;color:#bae6fd;">' +
+      '<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size: 1rem;font-weight:700;color:#bae6fd;">' +
         tactics.seasonLabel +
       '</div>' +
-      '<div style="white-space:pre-line;line-height:1.55;font-size:13.5px;color:#e2e8f0;margin-bottom:12px;">' +
+      '<div style="white-space:pre-line;line-height:1.55;font-size: 1rem;color:#e2e8f0;margin-bottom:12px;">' +
         tactics.text +
       '</div>' +
-      '<button type="button" onclick="closeWikiModalSmart(true); askAboutIdentified(\'Подробно расскажи, как, на какие снасти и наживки ловить рыбу (и есть ли запреты на вылов): ' + safeName + ' в моём регионе в этом месяце\')" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid rgba(74,222,128,0.45);background:rgba(22,163,74,0.2);color:#dcfce7;font-weight:700;font-size:13px;cursor:pointer;">💬 Спросить подробнее у справочника</button>';
+      '<button type="button" onclick="closeWikiModalSmart(true); askAboutIdentified(\'Подробно расскажи, как, на какие снасти и наживки ловить рыбу (и есть ли запреты на вылов): ' + safeName + ' в моём регионе в этом месяце\')" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid rgba(74,222,128,0.45);background:rgba(22,163,74,0.2);color:#dcfce7;font-weight:700;font-size: 1rem;cursor:pointer;">💬 Спросить подробнее у справочника</button>';
 
     m.style.display = 'flex';
     m.style.zIndex = '9999';
@@ -5670,14 +6118,14 @@ function renderForecast(d) {
       return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,163,184,0.18);">' +
         (thumb ? '<img src="' + thumb + '" alt="" onclick="openPhoto(\'' + full + '\', \'' + safeNm + '\')" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;cursor:zoom-in;">' : '') +
         '<div style="flex:1;min-width:0;">' +
-          '<div style="font-weight:700;font-size:14.5px;color:#f8fafc;">' + nm +
-            (isRb ? ' <span style="font-size:11px;color:#fca5a5;background:rgba(220,38,38,0.28);border:1px solid rgba(248,113,113,0.45);padding:1px 6px;border-radius:6px;">📕 Красная книга</span>' : '') +
-            (isRare ? ' <span style="font-size:11px;color:#fbbf24;background:rgba(245,158,11,0.18);padding:1px 6px;border-radius:6px;">🔭 редкий</span>' : '') +
+          '<div style="font-weight:700;font-size: 1rem;color:#f8fafc;">' + nm +
+            (isRb ? ' <span style="font-size: 0.875rem;color:#fca5a5;background:rgba(220,38,38,0.28);border:1px solid rgba(248,113,113,0.45);padding:1px 6px;border-radius:6px;">📕 Красная книга</span>' : '') +
+            (isRare ? ' <span style="font-size: 0.875rem;color:#fbbf24;background:rgba(245,158,11,0.18);padding:1px 6px;border-radius:6px;">🔭 редкий</span>' : '') +
           '</div>' +
-          (lat && lat !== nm ? '<div style="font-size:12px;color:#94a3b8;font-style:italic;">' + lat + '</div>' : '') +
+          (lat && lat !== nm ? '<div style="font-size: 0.875rem;color:#94a3b8;font-style:italic;">' + lat + '</div>' : '') +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;">' +
-            '<button type="button" onclick="openFishHowToCatch(\'' + safeNm + '\', \'' + safeLat + '\', event, true)" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🎣 Как ловить</button>' +
-            '<button type="button" onclick="openSpeciesArticleFromList(\'' + safeNm + '\', \'' + safeLat + '\', event, \'fish\')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📖 О рыбе</button>' +
+            '<button type="button" onclick="openFishHowToCatch(\'' + safeNm + '\', \'' + safeLat + '\', event, true)" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 8px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">🎣 Как ловить</button>' +
+            '<button type="button" onclick="openSpeciesArticleFromList(\'' + safeNm + '\', \'' + safeLat + '\', event, \'fish\')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:4px 8px;border-radius:8px;font-size: 0.875rem;font-weight:600;cursor:pointer;">📖 О рыбе</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -5770,17 +6218,17 @@ function renderForecast(d) {
     var dSafeLat = dLat.replace(/'/g, "\\'");
 
     var topActionsRow = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-      ${currentFishPool.length > 2 ? `<button type="button" onclick="openAllFishModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:7px 11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">📋 Все рыбы (${currentFishPool.length})</button>` : ''}
+      ${currentFishPool.length > 2 ? `<button type="button" onclick="openAllFishModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:7px 11px;border-radius:10px;font-size: 1rem;font-weight:700;cursor:pointer;">📋 Все рыбы (${currentFishPool.length})</button>` : ''}
       <div style="display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
-        <button type="button" onclick="startIdentifyCaughtFish(false)" style="display:inline-flex;align-items:center;gap:5px;background:rgba(22,163,74,0.22);border:1px solid rgba(74,222,128,0.45);color:#bbf7d0;padding:7px 11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;"><span style="font-size:16px;line-height:1;">📸</span><span>Снять улов</span></button>
-        <button type="button" onclick="startIdentifyCaughtFish(true)" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;" title="Выбрать фото улова из галереи"><span style="font-size:15px;line-height:1;">📁</span><span>Галерея</span></button>
+        <button type="button" onclick="startIdentifyCaughtFish(false)" style="display:inline-flex;align-items:center;gap:5px;background:rgba(22,163,74,0.22);border:1px solid rgba(74,222,128,0.45);color:#bbf7d0;padding:7px 11px;border-radius:10px;font-size: 1rem;font-weight:700;cursor:pointer;"><span style="font-size: 1.067rem;line-height:1;">📸</span><span>Снять улов</span></button>
+        <button type="button" onclick="startIdentifyCaughtFish(true)" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:7px 10px;border-radius:10px;font-size: 1rem;font-weight:700;cursor:pointer;" title="Выбрать фото улова из галереи"><span style="font-size: 1rem;line-height:1;">📁</span><span>Галерея</span></button>
       </div>
     </div>
     <div id="fishCatchPhotoBox" style="display:none;background:rgba(15,23,42,0.65);border:1px solid rgba(74,222,128,0.35);border-radius:11px;padding:9px 10px;margin-bottom:10px;"></div>`;
 
     const renderSingleFish = (tagCls, tagTxt, descTxt, thumbUrl, fullUrl, name, latName, safeName, safeLat, extraBorder) => {
       const rbWarn = isRedBookFish(name, latName)
-        ? '<div style="font-size:12px;color:#fca5a5;background:rgba(220,38,38,0.22);border:1px solid rgba(248,113,113,0.4);border-radius:7px;padding:4px 7px;margin-top:5px;">📕 <b>Красная книга:</b> при поимке аккуратно снимите с крючка и отпустите!</div>'
+        ? '<div style="font-size: 0.875rem;color:#fca5a5;background:rgba(220,38,38,0.22);border:1px solid rgba(248,113,113,0.4);border-radius:7px;padding:4px 7px;margin-top:5px;">📕 <b>Красная книга:</b> при поимке аккуратно снимите с крючка и отпустите!</div>'
         : '';
       return `
       <div class="bio-subcard" style="align-items:flex-start;cursor:default;${extraBorder || ''}">
@@ -5791,8 +6239,8 @@ function renderForecast(d) {
           <div class="bio-desc">${descTxt}</div>
           ${rbWarn}
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
-            <button type="button" onclick="openFishHowToCatch('${safeName}', '${safeLat}', event, false)" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;">🎣 Как ловить</button>
-            <button type="button" onclick="openSpeciesArticleFromList('${safeName}', '${safeLat}', event, '')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">📖 О рыбе</button>
+            <button type="button" onclick="openFishHowToCatch('${safeName}', '${safeLat}', event, false)" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">🎣 Как ловить</button>
+            <button type="button" onclick="openSpeciesArticleFromList('${safeName}', '${safeLat}', event, '')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:600;cursor:pointer;">📖 О рыбе</button>
           </div>
         </div>
       </div>`;
@@ -5818,7 +6266,7 @@ function renderForecast(d) {
       var obsCnt = rare.count || 1;
       var razWord = (obsCnt % 10 >= 2 && obsCnt % 10 <= 4 && (obsCnt % 100 < 10 || obsCnt % 100 >= 20)) ? 'раза' : 'раз';
       var rareDesc = 'Отмечена в районе всего ' + obsCnt + ' ' + razWord + ' — редкий трофей!';
-      rareCardHtml = renderSingleFish('bio-tag-week', '🔭 РЕДКИЙ ТРОФЕЙ', rareDesc, rare.taxon.default_photo.square_url, rFull, rName, rLat, rSafeName, rSafeLat, 'border:1px solid rgba(251,191,36,0.35);background:rgba(245,158,11,0.08);');
+      rareCardHtml = renderSingleFish('bio-tag-rare', '🔭 РЕДКИЙ ТРОФЕЙ', rareDesc, rare.taxon.default_photo.square_url, rFull, rName, rLat, rSafeName, rSafeLat, 'border:1px solid rgba(251,191,36,0.35);background:rgba(245,158,11,0.08);');
     }
 
     box.innerHTML =
@@ -5826,7 +6274,7 @@ function renderForecast(d) {
       renderSingleFish('bio-tag-day', '🐟 РЫБА ДНЯ РЯДОМ', 'Популярный обитатель местных водоёмов', first.taxon.default_photo.square_url, dFull, dName, dLat, dSafeName, dSafeLat, '') +
       secondCardHtml +
       rareCardHtml +
-      (others.length ? `<div style="font-size:12.5px;color:#94a3b8;margin-top:6px;">Также водятся рядом: ${others.join(', ')}</div>` : '');
+      (others.length ? `<div style="font-size: 0.875rem;color:#94a3b8;margin-top:6px;">Также водятся рядом: ${others.join(', ')}</div>` : '');
   }
 
   async function loadFishSpecies() {
@@ -5916,7 +6364,7 @@ function renderForecast(d) {
           applyFishPool(staleCache);
           return;
         }
-        box.innerHTML = 'Наблюдений по видам рыб в этом районе пока немного. <button type="button" onclick="loadFishSpecies()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 Обновить</button>';
+        box.innerHTML = 'Наблюдений по видам рыб в этом районе пока немного. <button type="button" onclick="loadFishSpecies()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size: 0.875rem;cursor:pointer;">🔄 Обновить</button>';
         return;
       }
 
@@ -5930,7 +6378,7 @@ function renderForecast(d) {
         applyFishPool(staleCache);
         return;
       }
-      box.innerHTML = 'Не удалось загрузить список рыб. <button type="button" onclick="loadFishSpecies()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 Повторить</button>';
+      box.innerHTML = 'Не удалось загрузить список рыб. <button type="button" onclick="loadFishSpecies()" style="margin-left:6px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:4px 9px;border-radius:8px;font-size: 0.875rem;cursor:pointer;">🔄 Повторить</button>';
     }
   }
 
@@ -5988,20 +6436,34 @@ function renderForecast(d) {
     // 7 главных астрономических событий года + ближайшее полнолуние с традиционным названием
     const catalog = [
       { m: 0, d: 4, icon: '☄️', title: 'Звездопад Квадрантиды', desc: 'Первый мощный поток года (до 80–110 метеоров в час) в северо-восточной части неба после полуночи.' },
-      { m: 2, d: 20, icon: '🌱', title: 'Весеннее равноденствие', desc: 'День и ночь сравниваются по длительности, начинается астрономическая весна.' },
-      { m: 5, d: 21, icon: '☀️', title: 'Летнее солнцестояние', desc: 'Самый длинный световой день и самая короткая ночь в году.' },
+      { m: 2, d: 20, isSeasonPoint: true, icon: '🌱', title: 'Весеннее равноденствие', desc: 'День и ночь сравниваются по длительности, начинается астрономическая весна.' },
+      { m: 5, d: 21, isSeasonPoint: true, icon: '☀️', title: 'Летнее солнцестояние', desc: 'Самый длинный световой день и самая короткая ночь в году.' },
       { m: 7, d: 12, icon: '🌠', title: 'Главный звездопад года — Персеиды', desc: 'До 100 ярких метеоров в час — лучшее время для наблюдений тёплой августовской ночью.' },
-      { m: 8, d: 22, icon: '🍂', title: 'Осеннее равноденствие', desc: 'Световой день снова равен ночи, далее темнеть начинает заметно раньше.' },
+      { m: 8, d: 22, isSeasonPoint: true, icon: '🍂', title: 'Осеннее равноденствие', desc: 'Световой день снова равен ночи, далее темнеть начинает заметно раньше.' },
       { m: 11, d: 14, icon: '🌠', title: 'Звездопад Геминиды', desc: 'Самый обильный метеорный поток года (до 120 ярких метеоров в час) в созвездии Близнецов.' },
-      { m: 11, d: 21, icon: '❄️', title: 'Зимнее солнцестояние', desc: 'Самая длинная ночь и самый короткий день в году — после этой даты день начинает прибавляться.' }
+      { m: 11, d: 21, isSeasonPoint: true, icon: '❄️', title: 'Зимнее солнцестояние', desc: 'Самая длинная ночь и самый короткий день в году — после этой даты день начинает прибавляться.' }
     ];
 
     var items = [];
     for (const ev of catalog) {
-      let dt = new Date(y, ev.m, ev.d);
-      if (dt < todayZero) dt = new Date(y + 1, ev.m, ev.d);
-      var diffDays = Math.round((dt - todayZero) / 86400000);
-      items.push({ ...ev, diffDays, dateLabel: ev.d + ' ' + monthsRu[ev.m] });
+      if (ev.isSeasonPoint) {
+        let matchedDiff = null;
+        for (const yr of [y - 1, y, y + 1]) {
+          const dtCand = new Date(yr, ev.m, ev.d);
+          const dCand = Math.round((dtCand - todayZero) / 86400000);
+          if (dCand >= -3 && dCand <= 5) {
+            matchedDiff = dCand;
+            break;
+          }
+        }
+        if (matchedDiff === null) continue;
+        items.push({ ...ev, diffDays: matchedDiff, dateLabel: ev.d + ' ' + monthsRu[ev.m] });
+      } else {
+        let dt = new Date(y, ev.m, ev.d);
+        if (dt < todayZero) dt = new Date(y + 1, ev.m, ev.d);
+        var diffDays = Math.round((dt - todayZero) / 86400000);
+        items.push({ ...ev, diffDays, dateLabel: ev.d + ' ' + monthsRu[ev.m] });
+      }
     }
 
     if (nextFullMoon) {
@@ -6016,17 +6478,21 @@ function renderForecast(d) {
 
     items.sort((a, b) => a.diffDays - b.diffDays);
     return items.slice(0, 3).map(ev => {
-      let whenTxt = 'через ' + ev.diffDays + ' дн.';
-      let badgeColor = '#7dd3fc';
-      if (ev.diffDays === 0) { whenTxt = 'Сегодня!'; badgeColor = '#4ade80'; }
-      else if (ev.diffDays === 1) { whenTxt = 'Завтра'; badgeColor = '#fde68a'; }
-      else if (ev.diffDays <= 7) { badgeColor = '#fde68a'; }
+      const isLightAstro = document.documentElement.getAttribute('data-theme') === 'light';
+      let whenTxt = ev.diffDays < 0
+        ? (ev.diffDays === -1 ? 'вчера' : Math.abs(ev.diffDays) + ' дн. назад')
+        : ('через ' + ev.diffDays + ' дн.');
+      let badgeColor = isLightAstro ? '#0369a1' : '#7dd3fc';
+      if (ev.diffDays === 0) { whenTxt = 'Сегодня!'; badgeColor = isLightAstro ? '#15803d' : '#4ade80'; }
+      else if (ev.diffDays === 1) { whenTxt = 'Завтра'; badgeColor = isLightAstro ? '#b45309' : '#fde68a'; }
+      else if (ev.diffDays < 0) { badgeColor = isLightAstro ? '#475569' : '#94a3b8'; }
+      else if (ev.diffDays <= 7) { badgeColor = isLightAstro ? '#b45309' : '#fde68a'; }
 
       const moonNote = (ev.icon === '☄️' || ev.icon === '🌠') && ev.diffDays <= 3 && illumPct >= 75
         ? ' (яркая Луна ' + illumPct + '% может немного засвечивать слабые метеоры)'
         : '';
 
-      return '<div style="padding:6px 0;border-top:1px solid rgba(148,163,184,0.14);font-size:12.5px;line-height:1.4;">' +
+      return '<div style="padding:6px 0;border-top:1px solid rgba(148,163,184,0.14);font-size: 0.875rem;line-height:1.4;">' +
         '<div>' + ev.icon + ' <b>' + ev.title + '</b> — <span style="color:' + badgeColor + ';font-weight:700;">' + ev.dateLabel + ' (' + whenTxt + ')</span></div>' +
         '<div style="color:#94a3b8;margin-top:2px;">' + ev.desc + moonNote + '</div>' +
       '</div>';
@@ -6119,19 +6585,19 @@ function renderForecast(d) {
       box.innerHTML =
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
           '<div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:8px 10px;">' +
-            '<div style="font-size:11.5px;color:#94a3b8;">☀️ Восход / Закат</div>' +
-            '<div style="font-size:15px;font-weight:800;color:#fde68a;margin-top:2px;">' + sunrise + ' / ' + sunset + '</div>' +
-            '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">День: ' + fmtDur(daySec) + ' (' + diffTxt + ')</div>' +
+            '<div style="font-size: 0.875rem;color:#94a3b8;">☀️ Восход / Закат</div>' +
+            '<div style="font-size: 1rem;font-weight:800;color:#fde68a;margin-top:2px;">' + sunrise + ' / ' + sunset + '</div>' +
+            '<div style="font-size: 0.875rem;color:#cbd5e1;margin-top:2px;">День: ' + fmtDur(daySec) + ' (' + diffTxt + ')</div>' +
           '</div>' +
           '<div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:8px 10px;">' +
-            '<div style="font-size:11.5px;color:#94a3b8;">' + moonIcon + ' Фаза Луны</div>' +
-            '<div style="font-size:14.5px;font-weight:800;color:#e0f2fe;margin-top:2px;">' + moonName + '</div>' +
-            '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">' + moonSubLine + '</div>' +
+            '<div style="font-size: 0.875rem;color:#94a3b8;">' + moonIcon + ' Фаза Луны</div>' +
+            '<div style="font-size: 1rem;font-weight:800;color:#e0f2fe;margin-top:2px;">' + moonName + '</div>' +
+            '<div style="font-size: 0.875rem;color:#cbd5e1;margin-top:2px;">' + moonSubLine + '</div>' +
           '</div>' +
         '</div>' +
-        '<div style="font-size:13px;color:#cbd5e1;line-height:1.45;margin-bottom:8px;">' + skyNote + '</div>' +
+        '<div style="font-size: 1rem;color:#cbd5e1;line-height:1.45;margin-bottom:8px;">' + skyNote + '</div>' +
         '<div style="background:rgba(15,23,42,0.45);border:1px solid rgba(148,163,184,0.14);border-radius:10px;padding:8px 10px;">' +
-          '<div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">🔭 Ближайшие события невооружённым глазом:</div>' +
+          '<div style="font-size: 0.875rem;font-weight:700;color:#e2e8f0;margin-bottom:4px;">🔭 Ближайшие события невооружённым глазом:</div>' +
           eventsHtml +
         '</div>';
     } catch (_) {
@@ -6188,7 +6654,7 @@ function renderForecast(d) {
       if (!meta) return '';
       const isVis = (!cfg || cfg[meta.cfgKey] !== false);
       return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin-bottom:6px;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.2);border-radius:10px;">' +
-        '<label style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;font-size:13.5px;font-weight:600;color:' + (isVis ? '#f1f5f9' : '#64748b') + ';">' +
+        '<label style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;font-size: 1rem;font-weight:600;color:' + (isVis ? '#f1f5f9' : '#64748b') + ';">' +
           '<input type="checkbox" ' + (isVis ? 'checked' : '') + ' onchange="toggleLayoutSectionVis(\'' + meta.cfgKey + '\', this.checked)" style="width:17px;height:17px;accent-color:#38bdf8;cursor:pointer;">' +
           '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + meta.title + '</span>' +
         '</label>' +
@@ -6328,7 +6794,7 @@ function renderForecast(d) {
     if (!document.getElementById('foragingPhotoStatus')) {
       box.innerHTML =
         '<img id="foragingPhotoPreview" alt="Находка" style="display:none;width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:8px;">' +
-        '<div id="foragingPhotoStatus" style="font-size:12.5px;color:#94a3b8;margin-bottom:6px;"></div>' +
+        '<div id="foragingPhotoStatus" style="font-size: 0.875rem;color:#94a3b8;margin-bottom:6px;"></div>' +
         '<div id="foragingPhotoResults" class="cv-res-list"></div>';
     }
     return {
@@ -6391,7 +6857,7 @@ function renderForecast(d) {
           if (!warnEl && statusEl && statusEl.parentNode) {
             warnEl = document.createElement('div');
             warnEl.id = 'aiPhotoBlurWarn';
-            warnEl.style.cssText = 'display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:13px;line-height:1.35;';
+            warnEl.style.cssText = 'display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size: 1rem;line-height:1.35;';
             statusEl.parentNode.insertBefore(warnEl, statusEl);
           }
           if (warnEl) {
@@ -6497,7 +6963,7 @@ function renderForecast(d) {
   function renderFishLookalikeBlock(fishText) {
     var info = getFishLookalikeInfo(fishText);
     if (!info) return '';
-    return '<div style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:12.5px;line-height:1.45;color:#e0f2fe;">' +
+    return '<div style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size: 0.875rem;line-height:1.45;color:#e0f2fe;">' +
       '🔍 <b>Возможный двойник:</b> ' + info.text +
     '</div>';
   }
@@ -6514,28 +6980,28 @@ function renderForecast(d) {
     var safeName = cleanName.replace(/'/g, "\\'");
 
     const redBookBannerHtml = isRb
-      ? '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+      ? '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size: 1rem;line-height:1.45;color:#fee2e2;">' +
           '<b>📕 Красная книга — вылов запрещён законом!</b><br>' +
           'При случайной поимке максимально аккуратно снимите рыбу с крючка <b>мокрыми руками</b> (не берите за жабры и не кладите на землю) и <b>сразу отпустите обратно в водоём</b>.' +
         '</div>'
       : '';
 
     const tacticsHtml = tactics
-      ? '<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:9px;padding:6px 9px;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#bae6fd;">' + tactics.seasonLabel + '</div>' +
-        '<div style="font-size:13px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;white-space:pre-line;">' + tactics.text + '</div>'
+      ? '<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:9px;padding:6px 9px;margin-bottom:8px;font-size: 0.875rem;font-weight:700;color:#bae6fd;">' + tactics.seasonLabel + '</div>' +
+        '<div style="font-size: 1rem;color:#cbd5e1;line-height:1.45;margin-bottom:10px;white-space:pre-line;">' + tactics.text + '</div>'
       : '';
 
     const refineBlockHtml =
       '<div style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(148,163,184,0.2);">' +
-        '<div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">❓ Похоже на двойника? Уточнить вид вручную:</div>' +
+        '<div style="font-size: 0.875rem;color:#94a3b8;margin-bottom:6px;">❓ Похоже на двойника? Уточнить вид вручную:</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;">' +
           ['Голавль', 'Язь', 'Плотва', 'Краснопёрка', 'Карась', 'Карп', 'Подлещик', 'Густера'].map(sp =>
-            '<button type="button" onclick="applyManualFishSpecies(\'' + sp + '\')" style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#bae6fd;padding:4px 8px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;">' + sp + '</button>'
+            '<button type="button" onclick="applyManualFishSpecies(\'' + sp + '\')" style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#bae6fd;padding:4px 8px;border-radius:7px;font-size: 0.875rem;font-weight:700;cursor:pointer;">' + sp + '</button>'
           ).join('') +
         '</div>' +
         '<div style="display:flex;gap:6px;">' +
-          '<input type="text" id="manualFishSpeciesInput" placeholder="Или впишите свой вариант..." style="flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#f8fafc;font-size:12.5px;">' +
-          '<button type="button" onclick="applyManualFishSpecies(document.getElementById(\'manualFishSpeciesInput\').value)" style="background:#16a34a;border:none;color:#fff;padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;">ОК</button>' +
+          '<input type="text" id="manualFishSpeciesInput" placeholder="Или впишите свой вариант..." style="flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#f8fafc;font-size: 0.875rem;">' +
+          '<button type="button" onclick="applyManualFishSpecies(document.getElementById(\'manualFishSpeciesInput\').value)" style="background:#16a34a;border:none;color:#fff;padding:6px 11px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">ОК</button>' +
         '</div>' +
       '</div>';
 
@@ -6543,7 +7009,7 @@ function renderForecast(d) {
     resEl.innerHTML =
       '<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(74,222,128,0.45);border-radius:12px;padding:12px;margin-top:4px;">' +
         redBookBannerHtml + (isFishResult && typeof renderFishLookalikeBlock === 'function' ? renderFishLookalikeBlock(titleLine) : '') +
-        '<div style="font-size:15.5px;font-weight:800;color:#4ade80;margin-bottom:8px;line-height:1.3;">🐟 ' + cleanName + '</div>' + (typeof renderFishLookalikeBlock === 'function' ? renderFishLookalikeBlock(cleanName) : '') +
+        '<div style="font-size: 1.033rem;font-weight:800;color:#4ade80;margin-bottom:8px;line-height:1.3;">🐟 ' + cleanName + '</div>' + (typeof renderFishLookalikeBlock === 'function' ? renderFishLookalikeBlock(cleanName) : '') +
         tacticsHtml +
         '<button type="button" class="cv-ask-btn" style="width:100%;" onclick="askAboutIdentified(\'Подробнее про рыбу: ' + safeName + ' — отличия от двойников, правила рыболовства, как ловить и как приготовить в моём регионе\')">💬 Спросить подробнее</button>' +
         refineBlockHtml +
@@ -6739,25 +7205,25 @@ function renderForecast(d) {
     }
 
     if (isPet) {
-      box.style.cssText = 'background:rgba(120,53,15,0.42);border:1px solid rgba(251,191,36,0.55);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.4;color:#fef3c7;';
+      box.style.cssText = 'background:rgba(120,53,15,0.42);border:1px solid rgba(251,191,36,0.55);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size: 1rem;line-height:1.4;color:#fef3c7;';
       box.style.display = 'block';
       box.innerHTML =
-        '<div style="font-weight:800;font-size:14.5px;color:#fde68a;margin-bottom:6px;">🐾 Срочная ветпомощь рядом с участком</div>' +
-        '<div id="aiSosPlacesList" style="font-size:13px;color:#fef3c7;">⏳ Ищем ближайшие ветеринарные клиники…</div>';
+        '<div style="font-weight:800;font-size: 1rem;color:#fde68a;margin-bottom:6px;">🐾 Срочная ветпомощь рядом с участком</div>' +
+        '<div id="aiSosPlacesList" style="font-size: 1rem;color:#fef3c7;">⏳ Ищем ближайшие ветеринарные клиники…</div>';
     } else {
-      box.style.cssText = 'background:rgba(127,29,29,0.38);border:1px solid rgba(248,113,113,0.55);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.4;color:#fee2e2;';
+      box.style.cssText = 'background:rgba(127,29,29,0.38);border:1px solid rgba(248,113,113,0.55);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size: 1rem;line-height:1.4;color:#fee2e2;';
       box.style.display = 'block';
       const critNote = isCriticalAmbulanceQuery(queryText)
-        ? '<div style="background:rgba(220,38,38,0.35);border:1px solid #f87171;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-weight:700;color:#fff;font-size:13px;">⚠️ При подозрении на инфаркт, инсульт или потерю сознания не везите человека сами — немедленно звоните 112 и откройте ворота для скорой!</div>'
+        ? '<div style="background:rgba(220,38,38,0.35);border:1px solid #f87171;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-weight:700;color:#fff;font-size: 1rem;">⚠️ При подозрении на инфаркт, инсульт или потерю сознания не везите человека сами — немедленно звоните 112 и откройте ворота для скорой!</div>'
         : '';
       box.innerHTML =
-        '<div style="font-weight:800;font-size:14.5px;color:#fca5a5;margin-bottom:6px;">🚨 Экстренная помощь рядом с участком</div>' +
+        '<div style="font-weight:800;font-size: 1rem;color:#fca5a5;margin-bottom:6px;">🚨 Экстренная помощь рядом с участком</div>' +
         critNote +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
           '<a href="tel:112" style="flex:1 1 130px;text-align:center;padding:9px 10px;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;text-decoration:none;">📞 Позвонить 112</a>' +
           '<a href="tel:103" style="flex:1 1 130px;text-align:center;padding:9px 10px;border-radius:10px;background:rgba(220,38,38,0.28);border:1px solid rgba(248,113,113,0.5);color:#fecaca;font-weight:700;text-decoration:none;">🚑 Скорая 103</a>' +
         '</div>' +
-        '<div id="aiSosPlacesList" style="font-size:13px;color:#fecaca;">⏳ Ищем травмпункты и больницы района…</div>';
+        '<div id="aiSosPlacesList" style="font-size: 1rem;color:#fecaca;">⏳ Ищем травмпункты и больницы района…</div>';
     }
 
     var listEl = document.getElementById('aiSosPlacesList');
@@ -6777,8 +7243,8 @@ function renderForecast(d) {
 
       const headerTxt = isPet ? 'Ближайшие ветклиники:' : 'Ближайшие больницы и травмпункты:';
       const noteHtml = isPet
-        ? '<div style="font-size:12px;color:#fde68a;margin-top:6px;">💡 Перед выездом лучше позвонить в клинику и уточнить наличие дежурного врача и анализа на пироплазмоз.</div>'
-        : '<div style="font-size:12px;color:#fca5a5;margin-top:6px;">💡 Сельские амбулатории работают только днём по будням — вечером, в выходные или при укусе змеи/клеща обращайтесь в круглосуточное приёмное отделение районной больницы или звоните <b>112</b>.</div>';
+        ? '<div style="font-size: 0.875rem;color:#fde68a;margin-top:6px;">💡 Перед выездом лучше позвонить в клинику и уточнить наличие дежурного врача и анализа на пироплазмоз.</div>'
+        : '<div style="font-size: 0.875rem;color:#fca5a5;margin-top:6px;">💡 Сельские амбулатории работают только днём по будням — вечером, в выходные или при укусе змеи/клеща обращайтесь в круглосуточное приёмное отделение районной больницы или звоните <b>112</b>.</div>';
 
       listEl.innerHTML = '<div style="font-weight:700;margin-bottom:4px;color:#fff;">' + headerTxt + '</div>' +
         places.map(p => {
@@ -6794,7 +7260,7 @@ function renderForecast(d) {
             : '<a href="' + infoHref + '" target="_blank" rel="noopener" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">📞 Телефон и часы работы</a>';
           return '<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,0.16);">' +
             '<div><b>' + icon + ' ' + p.name + '</b> <span style="opacity:0.85;">(~' + Math.max(1, Math.round(p.dist * 1.3)) + ' км по дороге)</span></div>' +
-            (p.street ? '<div style="font-size:12.5px;opacity:0.92;margin-top:2px;">📍 ' + p.street + '</div>' : '') +
+            (p.street ? '<div style="font-size: 0.875rem;opacity:0.92;margin-top:2px;">📍 ' + p.street + '</div>' : '') +
             '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:4px;">' +
               telHtml +
               (mapHref ? '<a href="' + mapHref + '" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;text-decoration:underline;">🧭 Маршрут</a>' : '') +
@@ -7015,19 +7481,19 @@ function renderForecast(d) {
       let redBookBannerHtml = '';
       if (isToxicHit) {
         redBookBannerHtml =
-          '<div style="background:rgba(153,27,27,0.68);border:1px solid rgba(248,113,113,0.85);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+          '<div style="background:rgba(153,27,27,0.68);border:1px solid rgba(248,113,113,0.85);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size: 1rem;line-height:1.45;color:#fee2e2;">' +
             '<b>☠️ ОПАСНО ДЛЯ ЖИЗНИ — ядовитый или несъедобный вид!</b><br>' +
             'Ни в коем случае <b>не берите в корзину и не пробуйте на вкус</b>. После прикосновения тщательно вымойте руки.' +
           '</div>';
       } else if (isRedBookHit && isFishResult) {
         redBookBannerHtml =
-          '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+          '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size: 1rem;line-height:1.45;color:#fee2e2;">' +
             '<b>📕 Красная книга — вылов запрещён законом!</b><br>' +
             'При случайной поимке максимально аккуратно снимите рыбу с крючка <b>мокрыми руками</b> (не берите за жабры и не кладите на землю) и <b>сразу отпустите обратно в водоём</b>.' +
           '</div>';
       } else if (isRedBookHit && isForagingResult) {
         redBookBannerHtml =
-          '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.45;color:#fee2e2;">' +
+          '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size: 1rem;line-height:1.45;color:#fee2e2;">' +
             '<b>📕 Красная книга — сбор запрещён законом!</b><br>' +
             'Этот редкий вид находится под охраной государства. Не срывайте и не повреждайте грибницу или куст — оставьте находку в природе.' +
           '</div>';
@@ -7045,8 +7511,8 @@ function renderForecast(d) {
       resEl.innerHTML =
         '<div style="background:rgba(15,23,42,0.85);border:1px solid ' + (isToxicHit ? 'rgba(248,113,113,0.55)' : 'rgba(56,189,248,0.35)') + ';border-radius:12px;padding:12px;margin-top:4px;">' +
           redBookBannerHtml +
-          '<div style="font-size:15.5px;font-weight:800;color:' + titleColor + ';margin-bottom:6px;line-height:1.3;">' + titleIcon + ' ' + titleLine + '</div>' +
-          (bodyLines ? '<div style="font-size:13.5px;color:#e2e8f0;line-height:1.45;' + (isFishResult ? '' : 'margin-bottom:10px;') + '">' + bodyLines + '</div>' : '') +
+          '<div style="font-size: 1.033rem;font-weight:800;color:' + titleColor + ';margin-bottom:6px;line-height:1.3;">' + titleIcon + ' ' + titleLine + '</div>' +
+          (bodyLines ? '<div style="font-size: 1rem;color:#e2e8f0;line-height:1.45;' + (isFishResult ? '' : 'margin-bottom:10px;') + '">' + bodyLines + '</div>' : '') +
           (isFishResult ? '' : (
             '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
               '<button type="button" class="cv-ask-btn" style="width:100%;" onclick="askAboutIdentified(\'' + askPromptText + '\')">💬 Спросить подробнее</button>' +
@@ -7269,7 +7735,7 @@ function renderForecast(d) {
     }).join('');
 
     if (extraChips) {
-      blocks.push('<div style="margin-top:4px;"><span style="font-size:11.5px;color:#94a3b8;">Похожие темы:</span><div class="ai-chips" style="margin-top:4px;">' + extraChips + '</div></div>');
+      blocks.push('<div style="margin-top:4px;"><span style="font-size: 0.875rem;color:#94a3b8;">Похожие темы:</span><div class="ai-chips" style="margin-top:4px;">' + extraChips + '</div></div>');
     }
 
     return blocks.join('');
@@ -7396,7 +7862,7 @@ function renderForecast(d) {
       }
     }
 
-    ansBox.innerHTML = '<div style="font-size:11.5px;color:#34d399;font-weight:700;margin-bottom:6px;">📋 Ответ справочника (' + dateStr + '):</div>' + finalReply;
+    ansBox.innerHTML = '<div style="font-size: 0.875rem;color:#34d399;font-weight:700;margin-bottom:6px;">📋 Ответ справочника (' + dateStr + '):</div>' + finalReply;
 
     if (btn) btn.disabled = false;
   }
@@ -7660,11 +8126,11 @@ function renderForecast(d) {
     const neighborBadge = (showNeighborTag && !isLiked)
       ? '<span class="dj-neighbor-tag">🔥 Выбор соседей региона</span>'
       : '';
-    const dateSub = card.date ? '<span style="font-size:11px;color:#94a3b8;">' + formatDjDayLabel(card.date) + '</span>' : '';
+    const dateSub = card.date ? '<span style="font-size: 0.875rem;color:#94a3b8;">' + formatDjDayLabel(card.date) + '</span>' : '';
 
     const safeTitleEsc = String(card.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").split(String.fromCharCode(39)).join("&#39;");
     const photoBlockHtml = card.photoUrl
-      ? '<div style="margin:7px 0 8px;"><div style="position:relative;cursor:zoom-in;" onclick="openDjCardPhoto(\'' + card.id + '\')"><img src="' + getDjFastPreviewUrl(card.photoUrl) + '" data-full-src="' + card.photoUrl + '" alt="' + safeTitleEsc + '" referrerpolicy="no-referrer" loading="lazy" onerror="if(this.dataset.fullSrc&&this.src!==this.dataset.fullSrc){this.src=this.dataset.fullSrc;return;}if(this.parentElement&&this.parentElement.parentElement)this.parentElement.parentElement.hidden=true;" style="width:100%;max-height:230px;object-fit:cover;object-position:center 22%;border-radius:10px;border:1px solid rgba(148,163,184,0.22);display:block;"><span style="position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,0.75);color:#f8fafc;font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);">🔍 Полное фото</span></div></div>'
+      ? '<div style="margin:7px 0 8px;"><div style="position:relative;cursor:zoom-in;" onclick="openDjCardPhoto(\'' + card.id + '\')"><img src="' + getDjFastPreviewUrl(card.photoUrl) + '" data-full-src="' + card.photoUrl + '" alt="' + safeTitleEsc + '" referrerpolicy="no-referrer" loading="lazy" onerror="if(this.dataset.fullSrc&&this.src!==this.dataset.fullSrc){this.src=this.dataset.fullSrc;return;}if(this.parentElement&&this.parentElement.parentElement)this.parentElement.parentElement.hidden=true;" style="width:100%;max-height:230px;object-fit:cover;object-position:center 22%;border-radius:10px;border:1px solid rgba(148,163,184,0.22);display:block;"><span style="position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,0.75);color:#f8fafc;font-size: 0.875rem;padding:2px 7px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);">🔍 Полное фото</span></div></div>'
       : '';
 
     return (
@@ -7696,7 +8162,7 @@ function renderForecast(d) {
     if (djState.tab === 'fav') {
       const favList = Object.values(favMap).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
       if (!favList.length) {
-        area.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:10px 2px;line-height:1.45;">В «Избранном» пока пусто. Нажимайте <b>🤍 В избранное</b> на понравившихся советах, новых сортах и удобрениях — они сохранятся здесь как ваша личная записная книжка даже без интернета.</div>';
+        area.innerHTML = '<div style="font-size: 1rem;color:#94a3b8;padding:10px 2px;line-height:1.45;">В «Избранном» пока пусто. Нажимайте <b>🤍 В избранное</b> на понравившихся советах, новых сортах и удобрениях — они сохранятся здесь как ваша личная записная книжка даже без интернета.</div>';
         return;
       }
       area.innerHTML = favList.map(c => renderSingleDjCardHtml(c, favMap, false)).join('');
@@ -7706,23 +8172,23 @@ function renderForecast(d) {
     if (djState.tab === 'popular') {
       const popList = djState.popular || [];
       if (!popList.length) {
-        area.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:10px 2px;line-height:1.45;">В вашем регионе (<b>' + getDjRegionName() + '</b>) рейтинг недели только формируется. Поставьте первое ❤️ понравившемуся совету в ленте, чтобы он попал в топ соседей!</div>';
+        area.innerHTML = '<div style="font-size: 1rem;color:#94a3b8;padding:10px 2px;line-height:1.45;">В вашем регионе (<b>' + getDjRegionName() + '</b>) рейтинг недели только формируется. Поставьте первое ❤️ понравившемуся совету в ленте, чтобы он попал в топ соседей!</div>';
         return;
       }
       area.innerHTML =
-        '<div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Самые полезные карточки за 7 дней по оценкам дачников (<b>' + getDjRegionName() + '</b>):</div>' +
+        '<div style="font-size: 0.875rem;color:#94a3b8;margin-bottom:8px;">Самые полезные карточки за 7 дней по оценкам дачников (<b>' + getDjRegionName() + '</b>):</div>' +
         popList.map(c => renderSingleDjCardHtml(c, favMap, true)).join('');
       return;
     }
 
     // Вкладка "Лента по дням" (сверху вниз от Сегодня в прошлое)
     if (djState.loading && !djState.issues.length) {
-      area.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:8px 0;">⏳ Редакция готовит сегодняшний выпуск для региона «' + getDjRegionName() + '»…</div>';
+      area.innerHTML = '<div style="font-size: 1rem;color:#94a3b8;padding:8px 0;">⏳ Редакция готовит сегодняшний выпуск для региона «' + getDjRegionName() + '»…</div>';
       return;
     }
 
     if (!djState.issues.length) {
-      area.innerHTML = '<div style="font-size:13px;color:#fcd34d;padding:8px 0;">Не удалось загрузить выпуск. <button type="button" onclick="loadDachaJournal()" style="background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;border-radius:7px;padding:3px 9px;font-size:12px;cursor:pointer;margin-left:6px;">🔄 Повторить</button></div>';
+      area.innerHTML = '<div style="font-size: 1rem;color:#fcd34d;padding:8px 0;">Не удалось загрузить выпуск. <button type="button" onclick="loadDachaJournal()" style="background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;border-radius:7px;padding:3px 9px;font-size: 0.875rem;cursor:pointer;margin-left:6px;">🔄 Повторить</button></div>';
       return;
     }
 
@@ -7740,7 +8206,7 @@ function renderForecast(d) {
         '<div class="dj-day-group">' +
           '<div class="dj-day-header">' +
             '<span class="dj-day-pill">' + formatDjDayLabel(iss.date) + '</span>' +
-            '<span style="font-size:11.5px;color:#94a3b8;">' + (iss.region || getDjRegionName()) + '</span>' +
+            '<span style="font-size: 0.875rem;color:#94a3b8;">' + (iss.region || getDjRegionName()) + '</span>' +
           '</div>' +
           cardsHtml +
         '</div>'
@@ -7790,10 +8256,10 @@ function renderForecast(d) {
 <div class="modal-backdrop" id="sensorsGuideModal" onclick="if(event.target===this)closeSensorsGuide()">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <h2 style="margin:0;font-size:18px;">🛒 Какие датчики пригодятся на даче</h2>
+      <h2 style="margin:0;font-size: 1.2rem;">🛒 Какие датчики пригодятся на даче</h2>
       <button type="button" class="sh-close-btn" onclick="closeSensorsGuide()">✕</button>
     </div>
-    <p style="font-size:13px;color:#94a3b8;margin:6px 0 12px;line-height:1.4;">
+    <p style="font-size: 1rem;color:#94a3b8;margin:6px 0 12px;line-height:1.4;">
       Подойдут популярные Wi-Fi / Zigbee датчики (Tuya, Smart Life, Яндекс Умный Дом). Начать можно даже с одного самого важного:
     </p>
 
@@ -7827,10 +8293,10 @@ function renderForecast(d) {
 <div class="modal-backdrop" id="layoutModal" onclick="if(event.target===this)closeLayoutModal()">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <h2 style="margin:0;font-size:18px;">🎛 Блоки главного экрана</h2>
+      <h2 style="margin:0;font-size: 1.2rem;">🎛 Блоки главного экрана</h2>
       <button type="button" class="sh-close-btn" onclick="closeLayoutModal()">✕</button>
     </div>
-    <p style="font-size:13px;color:#94a3b8;margin:6px 0 12px;line-height:1.4;">
+    <p style="font-size: 1rem;color:#94a3b8;margin:6px 0 12px;line-height:1.4;">
       Поднимайте интересные разделы выше стрелками <b>⬆️ / ⬇️</b> и скрывайте ненужные.
     </p>
     <div id="layoutOrderList"></div>
@@ -7843,14 +8309,122 @@ function renderForecast(d) {
 <div class="modal-backdrop" id="wikiReaderModal" onclick="if(event.target===this){const m=document.getElementById('wikiReaderModal');if(m){m.classList.remove('open');m.style.display='none';}if(typeof stopBirdAudio==='function')stopBirdAudio();}">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-      <h2 id="wikiReaderTitle" style="margin:0;font-size:18px;line-height:1.25;">Справочник дачника</h2>
+      <h2 id="wikiReaderTitle" style="margin:0;font-size: 1.2rem;line-height:1.25;">Справочник дачника</h2>
       <button type="button" class="sh-close-btn" onclick="const m=document.getElementById('wikiReaderModal');if(m){m.classList.remove('open');m.style.display='none';}if(typeof stopBirdAudio==='function')stopBirdAudio();">✕</button>
     </div>
-    <div id="wikiReaderBody" style="font-size:13.5px;line-height:1.55;color:#e2e8f0;max-height:62vh;overflow-y:auto;padding-right:4px;white-space:pre-line;"></div>
+    <div id="wikiReaderBody" style="font-size: 1rem;line-height:1.55;color:#e2e8f0;max-height:62vh;overflow-y:auto;padding-right:4px;white-space:pre-line;"></div>
     <button type="button" id="wikiReaderBottomBtn" class="btn-primary" style="margin-top:12px;" onclick="closeWikiModalSmart()">Закрыть</button>
   </div>
 </div>
 <button type="button" id="djFloatingCloseBtn" class="dj-floating-close" onclick="toggleDachaJournal(true)">▲ Свернуть журнал</button>
+<script>
+  function getSmartTempColor(t) {
+    const n = Number(t);
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (!Number.isFinite(n)) return isLight ? '#0f172a' : '#f1f5f9';
+    if (n <= -10) return isLight ? '#1d4ed8' : '#38bdf8';
+    if (n < 0)    return isLight ? '#0284c7' : '#7dd3fc';
+    if (n === 0)  return isLight ? '#0369a1' : '#bae6fd';
+    if (n <= 10)  return isLight ? '#d63838' : '#fca5a5';
+    if (n <= 22)  return isLight ? '#dc2626' : '#f87171';
+    return isLight ? '#b91c1c' : '#ef4444';
+  }
+
+  function applyColorToTempContainer(el) {
+    if (!el) return;
+    const currentTxt = (el.textContent || '').trim();
+    if (!currentTxt || currentTxt.indexOf('°C') < 0) return;
+    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    if (el.dataset.lastTempTxt === currentTxt && el.dataset.lastTempTheme === currentTheme) return;
+
+    el.classList.add('has-smart-temp');
+    el.innerHTML = currentTxt.replace(/([+-]?\d+(?:[.,]\d+)?)\s*°C/g, function(full, numStr) {
+      const val = parseFloat(numStr.replace(',', '.'));
+      const col = getSmartTempColor(val);
+      return '<span class="smart-temp-val" style="color:' + col + ' !important;font-weight:800;">' + numStr + '°C</span>';
+    });
+    el.dataset.lastTempTxt = (el.textContent || '').trim();
+    el.dataset.lastTempTheme = currentTheme;
+  }
+
+  function colorizeAllTemperatures() {
+    const tNow = document.getElementById('tempNow');
+    if (tNow) {
+      const m = (tNow.textContent || '').match(/[+-]?\d+(?:[.,]\d+)?/);
+      if (m) {
+        const val = parseFloat(m[0].replace(',', '.'));
+        tNow.style.setProperty('color', getSmartTempColor(val), 'important');
+      }
+    }
+
+    const recMonthsRu = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    document.querySelectorAll('.temp-rec').forEach(function(el) {
+      if (el.textContent && /Рекорды\s+\d{1,2}\.\d{2}\s*:/.test(el.textContent)) {
+        el.textContent = el.textContent.replace(/Рекорды\s+(\d{1,2})\.(\d{2})\s*:/, function(_, dStr, mStr) {
+          const mIdx = parseInt(mStr, 10) - 1;
+          const mWord = recMonthsRu[mIdx] || mStr;
+          return 'Рекорды ' + parseInt(dStr, 10) + ' ' + mWord + ':';
+        });
+      }
+    });
+
+    document.querySelectorAll('.temp-mmm, .temp-rec, .stat-val, .m-val').forEach(function(el) {
+      if ((el.textContent || '').indexOf('°C') >= 0) {
+        applyColorToTempContainer(el);
+      }
+    });
+  }
+  setInterval(colorizeAllTemperatures, 650);
+
+  function applyAppThemeAndFont() {
+    const mode = localStorage.getItem('moya_dacha_theme_mode_v1') || 'auto';
+    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const resolved = (mode === 'dark' || (mode === 'auto' && sysDark)) ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', resolved);
+    document.documentElement.setAttribute('data-theme-mode', mode);
+
+    const metaThemes = document.querySelectorAll('meta[name="theme-color"]');
+    metaThemes.forEach(function(m) {
+      m.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#e7f1eb');
+    });
+
+    const fontMode = localStorage.getItem('moya_dacha_font_mode_v1') || 'large';
+    document.documentElement.setAttribute('data-font', fontMode);
+
+    const bAuto = document.getElementById('themeBtnAuto');
+    const bLight = document.getElementById('themeBtnLight');
+    const bDark = document.getElementById('themeBtnDark');
+    if (bAuto) bAuto.classList.toggle('active', mode === 'auto');
+    if (bLight) bLight.classList.toggle('active', mode === 'light');
+    if (bDark) bDark.classList.toggle('active', mode === 'dark');
+
+    const fLarge = document.getElementById('fontBtnLarge');
+    const fNorm = document.getElementById('fontBtnNormal');
+    if (fLarge) fLarge.classList.toggle('active', fontMode === 'large');
+    if (fNorm) fNorm.classList.toggle('active', fontMode === 'normal');
+  }
+
+  function setAppThemeMode(mode) {
+    try { localStorage.setItem('moya_dacha_theme_mode_v1', mode); } catch (_) {}
+    applyAppThemeAndFont();
+  }
+
+  function setAppFontMode(fontMode) {
+    try { localStorage.setItem('moya_dacha_font_mode_v1', fontMode); } catch (_) {}
+    applyAppThemeAndFont();
+  }
+
+  if (window.matchMedia) {
+    const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mqDark.addEventListener) {
+      mqDark.addEventListener('change', applyAppThemeAndFont);
+    } else if (mqDark.addListener) {
+      mqDark.addListener(applyAppThemeAndFont);
+    }
+  }
+  applyAppThemeAndFont();
+</script>
+
 </body>
 </html>
 
