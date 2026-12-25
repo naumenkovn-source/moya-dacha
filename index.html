@@ -2774,8 +2774,7 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script>if(typeof Chart==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');}</script>
+<script src="./chart.umd.min.js"></script>
 <script>
   const URL_ENSEMBLE = 'https://' + 'ensemble-api.' + 'open-meteo.com' + '/v1/ensemble';
   const URL_AQI = 'https://' + 'air-quality-api.' + 'open-meteo.com' + '/v1/air-quality';
@@ -2989,7 +2988,7 @@
     if (!url) return;
     document.getElementById('photoModalImg').src = url;
     document.getElementById('photoModalTitle').textContent = title;
-    const pm = document.getElementById('photoModal'); pm.style.zIndex = '10050'; pm.classList.add('open');
+    const pm = document.getElementById('photoModal'); pm.style.zIndex = '10050'; pm.classList.add('open'); if (typeof window._zsArmBack === 'function') window._zsArmBack('photo');
   }
 
   async function detectWaterBody() {
@@ -3546,6 +3545,7 @@
     });
   }
   function openSettings() {
+    if (typeof window._zsArmBack === 'function') window._zsArmBack('settings');
     isAddingNewPlace = false;
     var mTitle = document.getElementById('modalTitle');
     if (mTitle) mTitle.textContent = 'Настройки участка';
@@ -10005,7 +10005,7 @@ function renderForecast(d) {
     }
     updateNavBadges(a);
   };
-  window.switchBottomTab=function(t){try{sessionStorage.setItem('moya_dacha_active_tab_v1',t);}catch(_){}if(t&&t!=='home'&&typeof window._zsArmBack==='function')window._zsArmBack();window.applyNavLayout(t);window.scrollTo({top:0,behavior:'smooth'});};
+  window.switchBottomTab=function(t){try{sessionStorage.setItem('moya_dacha_active_tab_v1',t);}catch(_){}if(t&&t!=='home'&&typeof window._zsArmBack==='function')window._zsArmBack('tab-'+t);window.applyNavLayout(t);window.scrollTo({top:0,behavior:'smooth'});};
   window.setAppNavMode=function(m){try{localStorage.setItem('moya_dacha_nav_mode_v1',m);}catch(_){}window.applyNavLayout(m==='tabs'?'home':null);};
   setInterval(function(){updateNavBadges(sessionStorage.getItem('moya_dacha_active_tab_v1')||'home');},3000);
   window.applyNavLayout('home');
@@ -10472,9 +10472,9 @@ function renderForecast(d) {
 <script>
 (function() {
   if (window._zsBackReady) return;
-  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (_) {}
   window._zsBackReady = true;
-  var armed = false;
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (_) {}
+
   window._zsRestoreScroll = function() {
     setTimeout(function() {
       try {
@@ -10488,40 +10488,30 @@ function renderForecast(d) {
     }, 20);
   };
 
-  window._zsArmBack = function() {
-    if (armed) return;
+  window._zsArmBack = function(tag) {
     try {
-      history.pushState({ zsGuard: 1 }, '');
-      armed = true;
+      var hashTag = tag ? ('#zs-' + tag) : '#zs-app';
+      if (location.hash !== hashTag) {
+        history.pushState({ zsGuard: Date.now() }, '', hashTag);
+      }
     } catch (_) {}
   };
 
-  ['pointerdown', 'touchstart', 'click'].forEach(function(ev) {
-    window.addEventListener(ev, window._zsArmBack, { passive: true, capture: true });
-  });
-
   window.addEventListener('popstate', function() {
-    armed = false;
-
-    // 1. Закрываем открытое фото (только через класс .open, без поломки display)
     var pm = document.getElementById('photoModal');
     if (pm && pm.classList.contains('open')) {
       pm.classList.remove('open');
       if (typeof window._zsRestoreScroll === 'function') window._zsRestoreScroll();
-      setTimeout(window._zsArmBack, 30);
       return;
     }
 
-    // 2. Закрываем окно настроек (#settingsModal)
     var sm = document.getElementById('settingsModal');
     if (sm && sm.classList.contains('open')) {
       if (typeof closeSettings === 'function') closeSettings();
       else sm.classList.remove('open');
-      setTimeout(window._zsArmBack, 30);
       return;
     }
 
-    // 3. Закрываем любые другие модальные окна (справочник, подбор датчиков, порядок блоков)
     var otherModals = ['wikiReaderModal', 'sensorsGuideModal', 'layoutModal'];
     for (var i = 0; i < otherModals.length; i++) {
       var m = document.getElementById(otherModals[i]);
@@ -10532,34 +10522,14 @@ function renderForecast(d) {
           m.classList.remove('open');
           m.style.display = 'none';
         }
-        setTimeout(window._zsArmBack, 30);
         return;
       }
     }
 
-    // 4. Возвращаем с любой нижней вкладки на главный экран "Участок" (без сброса позиции ленты)
     var curTab = 'home';
     try { curTab = sessionStorage.getItem('moya_dacha_active_tab_v1') || 'home'; } catch (_) {}
     if (curTab !== 'home' && typeof window.switchBottomTab === 'function') {
       window.switchBottomTab('home');
-      setTimeout(window._zsArmBack, 30);
-      return;
-    }
-    var nowTs = Date.now();
-    if (!window._zsLastExitAttempt || (nowTs - window._zsLastExitAttempt) > 1600) {
-      window._zsLastExitAttempt = nowTs;
-      setTimeout(window._zsArmBack, 30);
-      var toast = document.getElementById('zsBackToast');
-      if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'zsBackToast';
-        toast.style.cssText = 'position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:rgba(15,23,42,0.92);color:#fff;padding:8px 16px;border-radius:999px;font-size:0.88rem;font-weight:600;z-index:11000;box-shadow:0 4px 14px rgba(0,0,0,0.3);pointer-events:none;transition:opacity 0.2s;';
-        toast.textContent = 'Нажмите «Назад» ещё раз для выхода';
-        document.body.appendChild(toast);
-      }
-      toast.style.opacity = '1';
-      clearTimeout(window._zsBackToastTimer);
-      window._zsBackToastTimer = setTimeout(function() { if (toast) toast.style.opacity = '0'; }, 1500);
     }
   });
 })();

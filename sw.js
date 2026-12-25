@@ -1,7 +1,8 @@
-const CACHE_NAME = 'moya-dacha-shell-v344';
+const CACHE_NAME = 'moya-dacha-shell-v346';
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './chart.umd.min.js',
   './manifest.json', './privacy.html',
   './icon-192.png',
   './icon-512.png',
