@@ -1359,8 +1359,8 @@
   html[data-nav="tabs"] body { padding-bottom: 84px !important; }
   .bottom-nav-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
-    display: none; grid-template-columns: repeat(5, 1fr); gap: 4px;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    display: none; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
     background: rgba(15, 23, 42, 0.96);
     border-top: 1px solid #263349;
     backdrop-filter: blur(12px);
@@ -1374,14 +1374,14 @@
   html[data-nav="tabs"] .bottom-nav-bar { display: grid; }
   .bottom-nav-btn {
     appearance: none; border: none; background: transparent;
-    color: #94a3b8; border-radius: 12px; padding: 6px 4px;
+    color: #94a3b8; border-radius: 11px; padding: 6px 1px; min-width: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 2px; cursor: pointer; transition: all 0.16s ease;
     font-family: inherit;
   }
   html[data-theme="light"] .bottom-nav-btn { color: #64748b; }
   .bottom-nav-btn .nav-ico { font-size: 1.25rem; line-height: 1.1; }
-  .bottom-nav-btn .nav-lbl { font-size: 0.75rem; font-weight: 700; line-height: 1.1; }
+  .bottom-nav-btn .nav-lbl { font-size: 0.66rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
   .bottom-nav-btn.active {
     background: rgba(56, 189, 248, 0.16);
     color: #38bdf8;
@@ -1820,6 +1820,19 @@
   #podiumPhotoResults button:not(#btnPublishPodium):not([onclick*="shareHarvestToSntChat"]) { display: none !important; }
   html[data-theme="light"] .blur-warn-box { background: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
   html[data-theme="light"] [style*="#fde047"] { background: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
+  @media (max-width: 420px) {
+    .hero-grid, .now-metrics, .weather-metrics, .metrics-row { gap: 6px !important; }
+    .hero-grid > div, .now-metrics > div, .weather-metrics > div, .metrics-row > div,
+    .metric-card, .mini-metric, .m-card {
+      padding-left: 5px !important;
+      padding-right: 5px !important;
+      word-break: keep-all !important;
+      overflow-wrap: normal !important;
+      hyphens: none !important;
+    }
+    .metric-card .m-lbl, .mini-metric .m-lbl, .m-lbl { font-size: 0.8rem !important; white-space: nowrap !important; }
+    .metric-card .m-val, .mini-metric .m-val, .m-val { font-size: 1.08rem !important; }
+  }
 </style>
 <link rel="stylesheet" href="https://unpkg.com" crossorigin="" />
 <style>
@@ -1837,8 +1850,8 @@
   html[data-nav="tabs"] body { padding-bottom: 84px !important; }
   .bottom-nav-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
-    display: none; grid-template-columns: repeat(5, 1fr); gap: 4px;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    display: none; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
     background: rgba(15, 23, 42, 0.96);
     border-top: 1px solid #263349;
     backdrop-filter: blur(12px);
@@ -1852,14 +1865,14 @@
   html[data-nav="tabs"] .bottom-nav-bar { display: grid; }
   .bottom-nav-btn {
     appearance: none; border: none; background: transparent;
-    color: #94a3b8; border-radius: 12px; padding: 6px 4px;
+    color: #94a3b8; border-radius: 11px; padding: 6px 1px; min-width: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 2px; cursor: pointer; transition: all 0.16s ease;
     font-family: inherit;
   }
   html[data-theme="light"] .bottom-nav-btn { color: #64748b; }
   .bottom-nav-btn .nav-ico { font-size: 1.25rem; line-height: 1.1; }
-  .bottom-nav-btn .nav-lbl { font-size: 0.75rem; font-weight: 700; line-height: 1.1; }
+  .bottom-nav-btn .nav-lbl { font-size: 0.66rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
   .bottom-nav-btn.active {
     background: rgba(56, 189, 248, 0.16);
     color: #38bdf8;
