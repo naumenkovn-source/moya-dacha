@@ -5,59 +5,54 @@
     window._zsBackHooked = true;
     var guardArmed = false;
 
-    function armBackGuard() {
+    window._zsArmBack = function() {
       if (guardArmed) return;
       try {
         history.pushState({ zsApp: 1 }, '');
         guardArmed = true;
       } catch (_) {}
-    }
+    };
 
     ['pointerdown', 'touchstart', 'click'].forEach(function(evt) {
-      window.addEventListener(evt, armBackGuard, { passive: true, capture: true });
+      window.addEventListener(evt, window._zsArmBack, { passive: true, capture: true });
     });
-
-    function hookTabs() {
-      if (typeof window.switchBottomTab === 'function' && !window.switchBottomTab._zsWrapped) {
-        var origSwitch = window.switchBottomTab;
-        var wrapped = function(tabName) {
-          var r = origSwitch.apply(this, arguments);
-          if (tabName && tabName !== 'home') armBackGuard();
-          return r;
-        };
-        wrapped._zsWrapped = true;
-        window.switchBottomTab = wrapped;
-      }
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', hookTabs);
-    } else {
-      hookTabs();
-    }
 
     window.addEventListener('popstate', function() {
       guardArmed = false;
-      var openModals = document.querySelectorAll('.modal.open, #photoModal.open, #placeModal.open, #alertModal.open, #layoutModal.open');
-      if (openModals.length > 0) {
-        for (var i = 0; i < openModals.length; i++) {
-          openModals[i].classList.remove('open');
-          openModals[i].style.removeProperty('display');
+
+      // 1. Ищем любое видимое модальное окно (настройки, фото, справочник, графики)
+      var allOverlays = document.querySelectorAll('.modal, .modal-backdrop, .overlay, [id*="Modal"], [id*="modal"]');
+      for (var i = allOverlays.length - 1; i >= 0; i--) {
+        var el = allOverlays[i];
+        var st = window.getComputedStyle(el);
+        if (st && st.display !== 'none' && st.visibility !== 'hidden' && el.offsetHeight > 50) {
+          var closeBtn = el.querySelector('[onclick*="close"], [onclick*="Close"], [onclick*="hide"], .close-btn, .modal-close');
+          if (closeBtn) {
+            closeBtn.click();
+          } else {
+            el.classList.remove('open', 'show', 'active');
+            el.style.display = 'none';
+          }
+          setTimeout(window._zsArmBack, 40);
+          return;
         }
-        armBackGuard();
-        return;
       }
+
+      // 2. Закрываем раскрытый Дачный журнал или правила Пьедестала
       var djBox = document.getElementById('djBodyBox');
       if (djBox && djBox.style.display !== 'none' && typeof toggleDachaJournal === 'function') {
         toggleDachaJournal();
-        armBackGuard();
+        setTimeout(window._zsArmBack, 40);
         return;
       }
       var podRules = document.getElementById('podiumRulesBox');
       if (podRules && podRules.style.display !== 'none' && typeof togglePodiumRules === 'function') {
         togglePodiumRules();
-        armBackGuard();
+        setTimeout(window._zsArmBack, 40);
         return;
       }
+
+      // 3. Возвращаем с любой нижней вкладки на главный экран "Участок"
       var curTab = localStorage.getItem('zs_bottom_tab_v1') || 'home';
       if (curTab !== 'home' && typeof window.switchBottomTab === 'function') {
         window.switchBottomTab('home');
