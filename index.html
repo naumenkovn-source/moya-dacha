@@ -24,6 +24,8 @@
       document.documentElement.setAttribute('data-theme-mode', mode);
       var fontMode = localStorage.getItem('moya_dacha_font_mode_v1') || 'large';
       document.documentElement.setAttribute('data-font', fontMode);
+      var navMode = localStorage.getItem('moya_dacha_nav_mode_v1') || 'tabs';
+      document.documentElement.setAttribute('data-nav', navMode);
     } catch (e) {
       document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.setAttribute('data-font', 'large');
@@ -184,10 +186,17 @@
     border-radius: 8px; padding: 6px 9px; font-size: 0.875rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
   }
   .advice-answer-box {
-    display: none; margin-top: 10px; padding: 11px 12px; border-radius: 12px;
-    background: #131c31; border: 1px solid #2b4168; color: #e2e8f0;
-    font-size: 1rem; line-height: 1.5; white-space: pre-line;
+    display: none; margin-top: 12px; padding: 13px 14px; border-radius: 14px;
+    background: #131c31; border: 1px solid #2b4168; color: #f1f5f9;
+    font-size: 1rem; line-height: 1.55; white-space: pre-line;
     user-select: text; -webkit-user-select: text;
+  }
+  .advice-answer-box * { color: inherit; }
+  html[data-theme="light"] .advice-answer-box {
+    background: #ffffff !important;
+    border: 1px solid #86efac !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
   }
   .advice-answer-box.open { display: block; }
   .layout-btn-bar {
@@ -264,6 +273,18 @@
   }
   .tick-banner-title { font-weight: 800; font-size: 1rem; color: #fef08a; margin-bottom: 3px; }
   .tick-banner.high .tick-banner-title { color: #fecaca; }
+  .tick-banner-dog { margin-top: 5px; color: #cbd5e1; }
+  .tick-banner-dog.spring { color: #fde047; }
+  html[data-theme="light"] .tick-banner {
+    background: #fefce8 !important; border-color: #facc15 !important; color: #1e293b !important;
+  }
+  html[data-theme="light"] .tick-banner.high {
+    background: #fef2f2 !important; border-color: #f87171 !important; color: #1e293b !important;
+  }
+  html[data-theme="light"] .tick-banner-title { color: #854d0e !important; }
+  html[data-theme="light"] .tick-banner.high .tick-banner-title { color: #991b1b !important; }
+  html[data-theme="light"] .tick-banner-dog { color: #334155 !important; }
+  html[data-theme="light"] .tick-banner-dog.spring { color: #854d0e !important; }
   .sh-demo-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .sh-demo-btn {
     background: #0f172a; border: 1px solid #334155; color: #e2e8f0;
@@ -1267,6 +1288,471 @@
     border-color: #15803d !important;
     color: #ffffff !important;
   }
+  /* === Навигация 4 нижние вкладки (v1.1 с возможностью отката) === */
+  html[data-nav="tabs"] body { padding-bottom: 84px !important; }
+  .bottom-nav-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
+    display: none; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(15, 23, 42, 0.96);
+    border-top: 1px solid #263349;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+  }
+  html[data-theme="light"] .bottom-nav-bar {
+    background: rgba(248, 250, 252, 0.96);
+    border-top: 1px solid #cbd5e1;
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+  html[data-nav="tabs"] .bottom-nav-bar { display: grid; }
+  .bottom-nav-btn {
+    appearance: none; border: none; background: transparent;
+    color: #94a3b8; border-radius: 12px; padding: 6px 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; cursor: pointer; transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  html[data-theme="light"] .bottom-nav-btn { color: #64748b; }
+  .bottom-nav-btn .nav-ico { font-size: 1.25rem; line-height: 1.1; }
+  .bottom-nav-btn .nav-lbl { font-size: 0.75rem; font-weight: 700; line-height: 1.1; }
+  .bottom-nav-btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+  }
+  html[data-theme="light"] .bottom-nav-btn.active {
+    background: rgba(2, 132, 199, 0.12);
+    color: #0284c7;
+  }
+    html[data-theme="light"] .bottom-nav-bar {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border-top: 1px solid #94a3b8 !important;
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.14) !important;
+  }
+  .bottom-nav-btn { position: relative; }
+  .bottom-nav-btn:active .nav-ico { transform: scale(0.86); }
+  .bottom-nav-btn.active .nav-ico { transform: scale(1.12); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .nav-badge-dot {
+    position: absolute; top: 5px; right: calc(50% - 17px);
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #f97316; border: 2px solid #0f172a;
+    display: none; pointer-events: none;
+    animation: navPulseDot 1.8s infinite ease-in-out;
+  }
+  html[data-theme="light"] .nav-badge-dot { border-color: #ffffff; }
+  .bottom-nav-btn.has-new .nav-badge-dot { display: block; }
+  .bottom-nav-btn.has-new .nav-ico { animation: navBellWiggle 3.6s infinite ease-in-out; }
+  @keyframes navPulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.32); opacity: 0.8; }
+  }
+  @keyframes navBellWiggle {
+    0%, 78%, 100% { transform: rotate(0deg) scale(1); }
+    82% { transform: rotate(-12deg) scale(1.12); }
+    87% { transform: rotate(12deg) scale(1.12); }
+    92% { transform: rotate(-7deg) scale(1.06); }
+    96% { transform: rotate(7deg) scale(1.06); }
+  }
+    #gardenBox {
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.08), rgba(245, 158, 11, 0.03)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  }
+  html[data-theme="light"] #gardenBox {
+    background: linear-gradient(145deg, #fffbeb, #fef3c7 140%) !important;
+    border: 1px solid #fde68a !important;
+  }
+  #gardenBox .advice-item {
+    border-bottom: 1px dashed rgba(251, 191, 36, 0.22);
+    padding-bottom: 9px;
+    margin-bottom: 9px;
+  }
+  #gardenBox .advice-item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+  #gardenDailyJournalTips .dj-card {
+    padding: 11px 13px !important;
+    margin-bottom: 8px !important;
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.06), var(--card)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.24) !important;
+  }
+  html[data-theme="light"] #gardenDailyJournalTips .dj-card {
+    background: linear-gradient(145deg, #fffdf5, #ffffff) !important;
+    border: 1px solid #fde68a !important;
+  }
+  #gardenDailyJournalTips .dj-card-top > span { display: none !important; }
+  #gardenDailyJournalTips .dj-like-btn { display: none !important; }
+  #gardenDailyJournalTips .dj-card-actions { display: none !important; }
+  #gardenDailyJournalTips .dj-ask-btn { width: auto !important; flex: 0 0 auto !important; padding: 6px 12px !important; font-size: 0.875rem !important; }
+    .ai-mode-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 13px; padding: 4px; margin-bottom: 12px;
+  }
+  html[data-theme="light"] .ai-mode-tabs {
+    background: #e2e8f0; border-color: #cbd5e1;
+  }
+  .ai-mode-tab {
+    appearance: none; border: none; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 0.9rem; font-weight: 700;
+    padding: 8px 6px; border-radius: 10px; cursor: pointer; transition: all 0.16s ease;
+    line-height: 1.2; text-align: center;
+  }
+  .ai-mode-tab.active {
+    background: var(--card); color: var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+  html[data-theme="light"] .ai-mode-tab.active {
+    background: #ffffff; color: #0284c7;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+  }
+  .ai-pane-hidden { display: none !important; }
+  .plant-score-card {
+    border-radius: 12px; padding: 11px 13px; margin-bottom: 10px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.06));
+  }
+  .plant-score-card.warn {
+    border-color: rgba(251, 191, 36, 0.5);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.06));
+  }
+  .plant-score-card.bad {
+    border-color: rgba(248, 113, 113, 0.5);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(185, 28, 28, 0.06));
+  }
+  .plant-score-bar {
+    height: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.25);
+    overflow: hidden; margin: 7px 0 6px;
+  }
+  .plant-score-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+  .fert-box {
+    background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px; padding: 11px 12px; margin-bottom: 10px;
+  }
+  html[data-theme="light"] .fert-box {
+    background: #f8fafc; border-color: #cbd5e1;
+  }
+    .ai-cat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 14px;
+  }
+  .ai-cat-tile {
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
+    border-radius: 14px; padding: 12px 13px; text-align: left; cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.55);
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .ai-cat-tile:active { transform: scale(0.97); }
+  html[data-theme="light"] .ai-cat-tile {
+    background: #ffffff; border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .ai-cat-tile-top {
+    display: flex; flex-direction: row; align-items: center; gap: 7px;
+    font-weight: 800; font-size: 1rem; line-height: 1.2; margin-bottom: 5px;
+  }
+  .ai-cat-tile-top > span:first-child { font-size: 1.3rem; line-height: 1; }
+  .ai-cat-tile-sub {
+    font-size: 0.88rem; line-height: 1.32; color: var(--muted);
+  }
+  .ai-shutter-wrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 6px;
+  }
+  .ai-shutter-btn {
+    width: 92px; height: 92px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(145deg, #22c55e, #15803d); color: #ffffff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; box-shadow: 0 8px 22px rgba(22, 163, 74, 0.42);
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    font-family: inherit;
+  }
+  html[data-theme="light"] .ai-shutter-btn {
+    border-color: rgba(22, 163, 74, 0.25);
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.32);
+  }
+  .ai-shutter-btn:active { transform: scale(0.91); }
+  .ai-gallery-pill {
+    appearance: none; border: 1px solid rgba(148, 163, 184, 0.32);
+    background: rgba(30, 41, 59, 0.55); color: var(--text);
+    padding: 7px 15px; border-radius: 99px; font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  html[data-theme="light"] .ai-gallery-pill {
+    background: #ffffff; border-color: #cbd5e1; color: #334155;
+  }
+    html[data-nav="tabs"] #djBodyBox > button:last-of-type { display: none !important; }
+  .dj-card.dj-card-accent {
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.08), var(--card)) !important;
+    border-color: rgba(56, 189, 248, 0.32) !important;
+  }
+  html[data-theme="light"] .dj-card.dj-card-accent {
+    background: linear-gradient(145deg, #f0f9ff, #ffffff) !important;
+    border-color: #bae6fd !important;
+  }
+  .dj-home-teaser-card {
+    display: none; margin-top: 12px; padding: 12px 14px;
+    border-radius: 14px; background: var(--card); border: 1px solid var(--card-border);
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  html[data-nav="tabs"][data-active-tab="home"]   html[data-theme="light"] .bottom-nav-bar {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border-top: 1px solid #94a3b8 !important;
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.14) !important;
+  }
+  .bottom-nav-btn { position: relative; }
+  .bottom-nav-btn:active .nav-ico { transform: scale(0.86); }
+  .bottom-nav-btn.active .nav-ico { transform: scale(1.12); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .nav-badge-dot {
+    position: absolute; top: 5px; right: calc(50% - 17px);
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #f97316; border: 2px solid #0f172a;
+    display: none; pointer-events: none;
+    animation: navPulseDot 1.8s infinite ease-in-out;
+  }
+  html[data-theme="light"] .nav-badge-dot { border-color: #ffffff; }
+  .bottom-nav-btn.has-new .nav-badge-dot { display: block; }
+  .bottom-nav-btn.has-new .nav-ico { animation: navBellWiggle 3.6s infinite ease-in-out; }
+  @keyframes navPulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.32); opacity: 0.8; }
+  }
+  @keyframes navBellWiggle {
+    0%, 78%, 100% { transform: rotate(0deg) scale(1); }
+    82% { transform: rotate(-12deg) scale(1.12); }
+    87% { transform: rotate(12deg) scale(1.12); }
+    92% { transform: rotate(-7deg) scale(1.06); }
+    96% { transform: rotate(7deg) scale(1.06); }
+  }
+    #gardenBox {
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.08), rgba(245, 158, 11, 0.03)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  }
+  html[data-theme="light"] #gardenBox {
+    background: linear-gradient(145deg, #fffbeb, #fef3c7 140%) !important;
+    border: 1px solid #fde68a !important;
+  }
+  #gardenBox .advice-item {
+    border-bottom: 1px dashed rgba(251, 191, 36, 0.22);
+    padding-bottom: 9px;
+    margin-bottom: 9px;
+  }
+  #gardenBox .advice-item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+  #gardenDailyJournalTips .dj-card {
+    padding: 11px 13px !important;
+    margin-bottom: 8px !important;
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.06), var(--card)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.24) !important;
+  }
+  html[data-theme="light"] #gardenDailyJournalTips .dj-card {
+    background: linear-gradient(145deg, #fffdf5, #ffffff) !important;
+    border: 1px solid #fde68a !important;
+  }
+  #gardenDailyJournalTips .dj-card-top > span { display: none !important; }
+  #gardenDailyJournalTips .dj-like-btn { display: none !important; }
+  #gardenDailyJournalTips .dj-card-actions { display: none !important; }
+  #gardenDailyJournalTips .dj-ask-btn { width: auto !important; flex: 0 0 auto !important; padding: 6px 12px !important; font-size: 0.875rem !important; }
+    .ai-mode-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 13px; padding: 4px; margin-bottom: 12px;
+  }
+  html[data-theme="light"] .ai-mode-tabs {
+    background: #e2e8f0; border-color: #cbd5e1;
+  }
+  .ai-mode-tab {
+    appearance: none; border: none; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 0.9rem; font-weight: 700;
+    padding: 8px 6px; border-radius: 10px; cursor: pointer; transition: all 0.16s ease;
+    line-height: 1.2; text-align: center;
+  }
+  .ai-mode-tab.active {
+    background: var(--card); color: var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+  html[data-theme="light"] .ai-mode-tab.active {
+    background: #ffffff; color: #0284c7;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+  }
+  .ai-pane-hidden { display: none !important; }
+  .plant-score-card {
+    border-radius: 12px; padding: 11px 13px; margin-bottom: 10px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.06));
+  }
+  .plant-score-card.warn {
+    border-color: rgba(251, 191, 36, 0.5);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.06));
+  }
+  .plant-score-card.bad {
+    border-color: rgba(248, 113, 113, 0.5);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(185, 28, 28, 0.06));
+  }
+  .plant-score-bar {
+    height: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.25);
+    overflow: hidden; margin: 7px 0 6px;
+  }
+  .plant-score-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+  .fert-box {
+    background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px; padding: 11px 12px; margin-bottom: 10px;
+  }
+  html[data-theme="light"] .fert-box {
+    background: #f8fafc; border-color: #cbd5e1;
+  }
+    .ai-cat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 14px;
+  }
+  .ai-cat-tile {
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
+    border-radius: 14px; padding: 12px 13px; text-align: left; cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.55);
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .ai-cat-tile:active { transform: scale(0.97); }
+  html[data-theme="light"] .ai-cat-tile {
+    background: #ffffff; border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .ai-cat-tile-top {
+    display: flex; flex-direction: row; align-items: center; gap: 7px;
+    font-weight: 800; font-size: 1rem; line-height: 1.2; margin-bottom: 5px;
+  }
+  .ai-cat-tile-top > span:first-child { font-size: 1.3rem; line-height: 1; }
+  .ai-cat-tile-sub {
+    font-size: 0.88rem; line-height: 1.32; color: var(--muted);
+  }
+  .ai-shutter-wrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 6px;
+  }
+  .ai-shutter-btn {
+    width: 92px; height: 92px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(145deg, #22c55e, #15803d); color: #ffffff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; box-shadow: 0 8px 22px rgba(22, 163, 74, 0.42);
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    font-family: inherit;
+  }
+  html[data-theme="light"] .ai-shutter-btn {
+    border-color: rgba(22, 163, 74, 0.25);
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.32);
+  }
+  .ai-shutter-btn:active { transform: scale(0.91); }
+  .ai-gallery-pill {
+    appearance: none; border: 1px solid rgba(148, 163, 184, 0.32);
+    background: rgba(30, 41, 59, 0.55); color: var(--text);
+    padding: 7px 15px; border-radius: 99px; font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  html[data-theme="light"] .ai-gallery-pill {
+    background: #ffffff; border-color: #cbd5e1; color: #334155;
+  }
+    html[data-nav="tabs"] #djBodyBox > button:last-of-type { display: none !important; }
+  .dj-card.dj-card-accent {
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.08), var(--card)) !important;
+    border-color: rgba(56, 189, 248, 0.32) !important;
+  }
+  html[data-theme="light"] .dj-card.dj-card-accent {
+    background: linear-gradient(145deg, #f0f9ff, #ffffff) !important;
+    border-color: #bae6fd !important;
+  }
+  .dj-home-teaser-card { display: flex; }
+  .nav-tab-hidden { display: none !important; }
+  html[data-nav="tabs"] .layout-btn-bar { display: none !important; }
+  html[data-nav="tabs"] .bottom-nav-bar { display: block !important; }
+  .bottom-nav-inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  #bottomNavBar .bottom-nav-btn { padding: 6px 2px; min-width: 0; }
+  #bottomNavBar .nav-lbl { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  html[data-nav="classic"] #podiumSection { display: none !important; }
+  #podiumPhotoResults .ai-btn-go { display: none !important; }
+  #podiumCaptureBox button[onclick*="askAi"], #podiumCaptureBox .ai-btn-go { display: none !important; }
+  .pod-profile-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.72));
+    border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 10px; cursor: pointer;
+  }
+  .pod-prof-name { font-weight: 800; font-size: 1rem; color: #f8fafc; display: flex; align-items: center; gap: 5px; }
+  .pod-prof-rank { font-size: 0.84rem; font-weight: 700; color: #fbbf24; margin-top: 2px; }
+  .pod-prof-best {
+    text-align: right; background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(250, 204, 21, 0.32); border-radius: 10px; padding: 5px 10px; flex-shrink: 0;
+  }
+  .pod-hero-btn {
+    width: 100%; padding: 12px 14px; border-radius: 13px; border: none;
+    background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
+    font-weight: 800; font-size: 0.98rem; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3);
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .pod-gal-btn {
+    padding: 0 14px; border-radius: 13px; border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.75); color: #e2e8f0;
+    font-weight: 700; font-size: 0.92rem; cursor: pointer; white-space: nowrap;
+  }
+  .pod-filter-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+  }
+  .pod-select {
+    width: 100%; padding: 8px 10px; border-radius: 11px;
+    background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #f8fafc; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  .pod-rules-box {
+    background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.38);
+    border-radius: 14px; padding: 13px; margin-bottom: 12px;
+  }
+  .pod-crowns-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .pod-crown-card {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: 13px; padding: 9px; text-align: center;
+  }
+  .pod-crown-single {
+    display: flex; align-items: center; gap: 11px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.8));
+    border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 14px; padding: 10px; margin-bottom: 12px;
+  }
+  .pod-crown-single img { width: 88px; height: 88px; object-fit: cover; border-radius: 10px; flex-shrink: 0; cursor: zoom-in; }
+  .pod-crown-badge { font-size: 0.78rem; font-weight: 800; color: #fbbf24; }
+  .pod-crown-img { width: 100%; height: 96px; object-fit: cover; border-radius: 9px; margin: 6px 0; cursor: zoom-in; }
+  .pod-feed-card {
+    background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 14px; padding: 11px; margin-bottom: 10px;
+  }
+  .pod-cat-pill {
+    font-size: 0.8rem; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+    background: rgba(56, 189, 248, 0.16); color: #7dd3fc;
+  }
+  .pod-score-pill { font-weight: 800; color: #4ade80; font-size: 0.95rem; }
+  .pod-feed-img { width: 100%; height: auto; max-height: 460px; object-fit: contain; background: rgba(15, 23, 42, 0.35); border-radius: 11px; margin: 8px 0; cursor: zoom-in; }
+  #podiumPhotoPreview, #aiPhotoPreview { width: 100%; height: auto !important; max-height: 440px !important; object-fit: contain !important; background: rgba(15, 23, 42, 0.35); }
+  .pod-del-btn { background: rgba(239,68,68,0.15); border: 1px solid rgba(248,113,113,0.45); color: #fca5a5; padding: 5px 10px; border-radius: 9px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+  html[data-theme="light"] .pod-del-btn { background: #fee2e2 !important; border-color: #f87171 !important; color: #dc2626 !important; }
+  .pod-vote-btn {
+    background: rgba(22, 163, 74, 0.22); border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #bbf7d0; padding: 6px 12px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+  }
+  .pod-vote-btn.voted { background: rgba(22, 163, 74, 0.48); border-color: #4ade80; color: #fff; }
+  html[data-theme="light"] .pod-profile-card {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7) !important; border-color: #f59e0b !important;
+  }
+  html[data-theme="light"] .pod-prof-name { color: #0f172a !important; }
+  html[data-theme="light"] .pod-prof-rank { color: #b45309 !important; }
+  html[data-theme="light"] .pod-prof-best { background: #ffffff !important; border-color: #fbbf24 !important; color: #0f172a !important; }
+  html[data-theme="light"] .pod-gal-btn { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+  html[data-theme="light"] .pod-select { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+  html[data-theme="light"] .pod-rules-box { background: #fffbeb !important; border-color: #f59e0b !important; color: #1e293b !important; }
+  html[data-theme="light"] .pod-crown-card,
+  html[data-theme="light"] .pod-crown-single,
+  html[data-theme="light"] .pod-feed-card { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+  html[data-theme="light"] .pod-crown-badge { color: #b45309 !important; }
+  html[data-theme="light"] .pod-cat-pill { background: #e0f2fe !important; color: #0369a1 !important; }
+  html[data-theme="light"] .pod-score-pill { color: #15803d !important; }
+  html[data-theme="light"] .pod-del-btn { background: rgba(239,68,68,0.15); border: 1px solid rgba(248,113,113,0.45); color: #fca5a5; padding: 5px 10px; border-radius: 9px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+  html[data-theme="light"] .pod-del-btn { background: #fee2e2 !important; border-color: #f87171 !important; color: #dc2626 !important; }
+  html[data-theme="light"] .pod-vote-btn { background: #dcfce7 !important; border-color: #16a34a !important; color: #166534 !important; }
+  html[data-theme="light"] .pod-vote-btn.voted { background: #16a34a !important; color: #ffffff !important; }
+  html[data-theme="light"] #podiumPhotoStatus { color: #475569 !important; font-weight: 600; }
+  #podiumPhotoResults button:not(#btnPublishPodium):not([onclick*="shareHarvestToSntChat"]) { display: none !important; }
+  html[data-theme="light"] .blur-warn-box { background: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
+  html[data-theme="light"] [style*="#fde047"] { background: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
 </style>
 <link rel="stylesheet" href="https://unpkg.com" crossorigin="" />
 <style>
@@ -1280,6 +1766,375 @@
     padding: 8px 10px; display: flex; justify-content: space-between;
     align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.875rem; color: #cbd5e1;
   }
+  /* === Навигация 4 нижние вкладки (v1.1 с возможностью отката) === */
+  html[data-nav="tabs"] body { padding-bottom: 84px !important; }
+  .bottom-nav-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
+    display: none; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(15, 23, 42, 0.96);
+    border-top: 1px solid #263349;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+  }
+  html[data-theme="light"] .bottom-nav-bar {
+    background: rgba(248, 250, 252, 0.96);
+    border-top: 1px solid #cbd5e1;
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+  html[data-nav="tabs"] .bottom-nav-bar { display: grid; }
+  .bottom-nav-btn {
+    appearance: none; border: none; background: transparent;
+    color: #94a3b8; border-radius: 12px; padding: 6px 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; cursor: pointer; transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  html[data-theme="light"] .bottom-nav-btn { color: #64748b; }
+  .bottom-nav-btn .nav-ico { font-size: 1.25rem; line-height: 1.1; }
+  .bottom-nav-btn .nav-lbl { font-size: 0.75rem; font-weight: 700; line-height: 1.1; }
+  .bottom-nav-btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+  }
+  html[data-theme="light"] .bottom-nav-btn.active {
+    background: rgba(2, 132, 199, 0.12);
+    color: #0284c7;
+  }
+    html[data-theme="light"] .bottom-nav-bar {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border-top: 1px solid #94a3b8 !important;
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.14) !important;
+  }
+  .bottom-nav-btn { position: relative; }
+  .bottom-nav-btn:active .nav-ico { transform: scale(0.86); }
+  .bottom-nav-btn.active .nav-ico { transform: scale(1.12); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .nav-badge-dot {
+    position: absolute; top: 5px; right: calc(50% - 17px);
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #f97316; border: 2px solid #0f172a;
+    display: none; pointer-events: none;
+    animation: navPulseDot 1.8s infinite ease-in-out;
+  }
+  html[data-theme="light"] .nav-badge-dot { border-color: #ffffff; }
+  .bottom-nav-btn.has-new .nav-badge-dot { display: block; }
+  .bottom-nav-btn.has-new .nav-ico { animation: navBellWiggle 3.6s infinite ease-in-out; }
+  @keyframes navPulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.32); opacity: 0.8; }
+  }
+  @keyframes navBellWiggle {
+    0%, 78%, 100% { transform: rotate(0deg) scale(1); }
+    82% { transform: rotate(-12deg) scale(1.12); }
+    87% { transform: rotate(12deg) scale(1.12); }
+    92% { transform: rotate(-7deg) scale(1.06); }
+    96% { transform: rotate(7deg) scale(1.06); }
+  }
+    #gardenBox {
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.08), rgba(245, 158, 11, 0.03)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  }
+  html[data-theme="light"] #gardenBox {
+    background: linear-gradient(145deg, #fffbeb, #fef3c7 140%) !important;
+    border: 1px solid #fde68a !important;
+  }
+  #gardenBox .advice-item {
+    border-bottom: 1px dashed rgba(251, 191, 36, 0.22);
+    padding-bottom: 9px;
+    margin-bottom: 9px;
+  }
+  #gardenBox .advice-item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+  #gardenDailyJournalTips .dj-card {
+    padding: 11px 13px !important;
+    margin-bottom: 8px !important;
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.06), var(--card)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.24) !important;
+  }
+  html[data-theme="light"] #gardenDailyJournalTips .dj-card {
+    background: linear-gradient(145deg, #fffdf5, #ffffff) !important;
+    border: 1px solid #fde68a !important;
+  }
+  #gardenDailyJournalTips .dj-card-top > span { display: none !important; }
+  #gardenDailyJournalTips .dj-like-btn { display: none !important; }
+  #gardenDailyJournalTips .dj-card-actions { display: none !important; }
+  #gardenDailyJournalTips .dj-ask-btn { width: auto !important; flex: 0 0 auto !important; padding: 6px 12px !important; font-size: 0.875rem !important; }
+    .ai-mode-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 13px; padding: 4px; margin-bottom: 12px;
+  }
+  html[data-theme="light"] .ai-mode-tabs {
+    background: #e2e8f0; border-color: #cbd5e1;
+  }
+  .ai-mode-tab {
+    appearance: none; border: none; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 0.9rem; font-weight: 700;
+    padding: 8px 6px; border-radius: 10px; cursor: pointer; transition: all 0.16s ease;
+    line-height: 1.2; text-align: center;
+  }
+  .ai-mode-tab.active {
+    background: var(--card); color: var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+  html[data-theme="light"] .ai-mode-tab.active {
+    background: #ffffff; color: #0284c7;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+  }
+  .ai-pane-hidden { display: none !important; }
+  .plant-score-card {
+    border-radius: 12px; padding: 11px 13px; margin-bottom: 10px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.06));
+  }
+  .plant-score-card.warn {
+    border-color: rgba(251, 191, 36, 0.5);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.06));
+  }
+  .plant-score-card.bad {
+    border-color: rgba(248, 113, 113, 0.5);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(185, 28, 28, 0.06));
+  }
+  .plant-score-bar {
+    height: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.25);
+    overflow: hidden; margin: 7px 0 6px;
+  }
+  .plant-score-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+  .fert-box {
+    background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px; padding: 11px 12px; margin-bottom: 10px;
+  }
+  html[data-theme="light"] .fert-box {
+    background: #f8fafc; border-color: #cbd5e1;
+  }
+    .ai-cat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 14px;
+  }
+  .ai-cat-tile {
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
+    border-radius: 14px; padding: 12px 13px; text-align: left; cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.55);
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .ai-cat-tile:active { transform: scale(0.97); }
+  html[data-theme="light"] .ai-cat-tile {
+    background: #ffffff; border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .ai-cat-tile-top {
+    display: flex; flex-direction: row; align-items: center; gap: 7px;
+    font-weight: 800; font-size: 1rem; line-height: 1.2; margin-bottom: 5px;
+  }
+  .ai-cat-tile-top > span:first-child { font-size: 1.3rem; line-height: 1; }
+  .ai-cat-tile-sub {
+    font-size: 0.88rem; line-height: 1.32; color: var(--muted);
+  }
+  .ai-shutter-wrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 6px;
+  }
+  .ai-shutter-btn {
+    width: 92px; height: 92px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(145deg, #22c55e, #15803d); color: #ffffff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; box-shadow: 0 8px 22px rgba(22, 163, 74, 0.42);
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    font-family: inherit;
+  }
+  html[data-theme="light"] .ai-shutter-btn {
+    border-color: rgba(22, 163, 74, 0.25);
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.32);
+  }
+  .ai-shutter-btn:active { transform: scale(0.91); }
+  .ai-gallery-pill {
+    appearance: none; border: 1px solid rgba(148, 163, 184, 0.32);
+    background: rgba(30, 41, 59, 0.55); color: var(--text);
+    padding: 7px 15px; border-radius: 99px; font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  html[data-theme="light"] .ai-gallery-pill {
+    background: #ffffff; border-color: #cbd5e1; color: #334155;
+  }
+    html[data-nav="tabs"] #djBodyBox > button:last-of-type { display: none !important; }
+  .dj-card.dj-card-accent {
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.08), var(--card)) !important;
+    border-color: rgba(56, 189, 248, 0.32) !important;
+  }
+  html[data-theme="light"] .dj-card.dj-card-accent {
+    background: linear-gradient(145deg, #f0f9ff, #ffffff) !important;
+    border-color: #bae6fd !important;
+  }
+  .dj-home-teaser-card {
+    display: none; margin-top: 12px; padding: 12px 14px;
+    border-radius: 14px; background: var(--card); border: 1px solid var(--card-border);
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  html[data-nav="tabs"][data-active-tab="home"]   html[data-theme="light"] .bottom-nav-bar {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border-top: 1px solid #94a3b8 !important;
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.14) !important;
+  }
+  .bottom-nav-btn { position: relative; }
+  .bottom-nav-btn:active .nav-ico { transform: scale(0.86); }
+  .bottom-nav-btn.active .nav-ico { transform: scale(1.12); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .nav-badge-dot {
+    position: absolute; top: 5px; right: calc(50% - 17px);
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #f97316; border: 2px solid #0f172a;
+    display: none; pointer-events: none;
+    animation: navPulseDot 1.8s infinite ease-in-out;
+  }
+  html[data-theme="light"] .nav-badge-dot { border-color: #ffffff; }
+  .bottom-nav-btn.has-new .nav-badge-dot { display: block; }
+  .bottom-nav-btn.has-new .nav-ico { animation: navBellWiggle 3.6s infinite ease-in-out; }
+  @keyframes navPulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.32); opacity: 0.8; }
+  }
+  @keyframes navBellWiggle {
+    0%, 78%, 100% { transform: rotate(0deg) scale(1); }
+    82% { transform: rotate(-12deg) scale(1.12); }
+    87% { transform: rotate(12deg) scale(1.12); }
+    92% { transform: rotate(-7deg) scale(1.06); }
+    96% { transform: rotate(7deg) scale(1.06); }
+  }
+    #gardenBox {
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.08), rgba(245, 158, 11, 0.03)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  }
+  html[data-theme="light"] #gardenBox {
+    background: linear-gradient(145deg, #fffbeb, #fef3c7 140%) !important;
+    border: 1px solid #fde68a !important;
+  }
+  #gardenBox .advice-item {
+    border-bottom: 1px dashed rgba(251, 191, 36, 0.22);
+    padding-bottom: 9px;
+    margin-bottom: 9px;
+  }
+  #gardenBox .advice-item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+  #gardenDailyJournalTips .dj-card {
+    padding: 11px 13px !important;
+    margin-bottom: 8px !important;
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.06), var(--card)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.24) !important;
+  }
+  html[data-theme="light"] #gardenDailyJournalTips .dj-card {
+    background: linear-gradient(145deg, #fffdf5, #ffffff) !important;
+    border: 1px solid #fde68a !important;
+  }
+  #gardenDailyJournalTips .dj-card-top > span { display: none !important; }
+  #gardenDailyJournalTips .dj-like-btn { display: none !important; }
+  #gardenDailyJournalTips .dj-card-actions { display: none !important; }
+  #gardenDailyJournalTips .dj-ask-btn { width: auto !important; flex: 0 0 auto !important; padding: 6px 12px !important; font-size: 0.875rem !important; }
+    .ai-mode-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 13px; padding: 4px; margin-bottom: 12px;
+  }
+  html[data-theme="light"] .ai-mode-tabs {
+    background: #e2e8f0; border-color: #cbd5e1;
+  }
+  .ai-mode-tab {
+    appearance: none; border: none; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 0.9rem; font-weight: 700;
+    padding: 8px 6px; border-radius: 10px; cursor: pointer; transition: all 0.16s ease;
+    line-height: 1.2; text-align: center;
+  }
+  .ai-mode-tab.active {
+    background: var(--card); color: var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+  html[data-theme="light"] .ai-mode-tab.active {
+    background: #ffffff; color: #0284c7;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+  }
+  .ai-pane-hidden { display: none !important; }
+  .plant-score-card {
+    border-radius: 12px; padding: 11px 13px; margin-bottom: 10px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.06));
+  }
+  .plant-score-card.warn {
+    border-color: rgba(251, 191, 36, 0.5);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.06));
+  }
+  .plant-score-card.bad {
+    border-color: rgba(248, 113, 113, 0.5);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(185, 28, 28, 0.06));
+  }
+  .plant-score-bar {
+    height: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.25);
+    overflow: hidden; margin: 7px 0 6px;
+  }
+  .plant-score-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+  .fert-box {
+    background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px; padding: 11px 12px; margin-bottom: 10px;
+  }
+  html[data-theme="light"] .fert-box {
+    background: #f8fafc; border-color: #cbd5e1;
+  }
+    .ai-cat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 14px;
+  }
+  .ai-cat-tile {
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
+    border-radius: 14px; padding: 12px 13px; text-align: left; cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.55);
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .ai-cat-tile:active { transform: scale(0.97); }
+  html[data-theme="light"] .ai-cat-tile {
+    background: #ffffff; border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .ai-cat-tile-top {
+    display: flex; flex-direction: row; align-items: center; gap: 7px;
+    font-weight: 800; font-size: 1rem; line-height: 1.2; margin-bottom: 5px;
+  }
+  .ai-cat-tile-top > span:first-child { font-size: 1.3rem; line-height: 1; }
+  .ai-cat-tile-sub {
+    font-size: 0.88rem; line-height: 1.32; color: var(--muted);
+  }
+  .ai-shutter-wrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 6px;
+  }
+  .ai-shutter-btn {
+    width: 92px; height: 92px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(145deg, #22c55e, #15803d); color: #ffffff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; box-shadow: 0 8px 22px rgba(22, 163, 74, 0.42);
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    font-family: inherit;
+  }
+  html[data-theme="light"] .ai-shutter-btn {
+    border-color: rgba(22, 163, 74, 0.25);
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.32);
+  }
+  .ai-shutter-btn:active { transform: scale(0.91); }
+  .ai-gallery-pill {
+    appearance: none; border: 1px solid rgba(148, 163, 184, 0.32);
+    background: rgba(30, 41, 59, 0.55); color: var(--text);
+    padding: 7px 15px; border-radius: 99px; font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  html[data-theme="light"] .ai-gallery-pill {
+    background: #ffffff; border-color: #cbd5e1; color: #334155;
+  }
+    html[data-nav="tabs"] #djBodyBox > button:last-of-type { display: none !important; }
+  .dj-card.dj-card-accent {
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.08), var(--card)) !important;
+    border-color: rgba(56, 189, 248, 0.32) !important;
+  }
+  html[data-theme="light"] .dj-card.dj-card-accent {
+    background: linear-gradient(145deg, #f0f9ff, #ffffff) !important;
+    border-color: #bae6fd !important;
+  }
+  .dj-home-teaser-card { display: flex; }
+  .nav-tab-hidden { display: none !important; }
+  html[data-nav="tabs"] .layout-btn-bar { display: none !important; }
+  html[data-nav="tabs"] .bottom-nav-bar { display: block !important; }
+  .bottom-nav-inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 </style>
 </head>
 <body>
@@ -1299,6 +2154,7 @@
 </div>
 <div class="sensor-alert-banner" id="sensorAlertBanner"></div>
 <div class="storm-banner" id="stormBanner"></div>
+<div class="tick-banner" id="tickBanner"></div>
 
 <div class="hero">
   <div class="hero-top" style="justify-content:space-between;align-items:center;gap:10px;">
@@ -1446,17 +2302,105 @@
 </div>
 
 <div class="chart-title"><span>Чем заняться на участке</span><span class="model-tag">по погоде и почве</span></div>
-<div class="info-card" id="gardenBox">Анализ условий участка...</div>
-
-<div id="aiAssistantSection">
-  <div class="chart-title"><span>Определить по фото и спросить совет</span><span class="model-tag">помощник дачника</span></div>
+<div class="info-card" id="gardenBox">Анализ условий участка...</div><div id="aiAssistantSection">
+  <div class="chart-title"><span>🌱 Помощник дачника</span><span class="model-tag">по фото и погоде</span></div>
   <div class="ai-box">
-    <!-- Часть 1: Встроенное определение по фото прямо в карточке -->
-    <div class="ai-sub-block">
-      <div id="aiQuotaBanner" style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.25);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size: 1rem;line-height:1.4;color:#cbd5e1;">
+    <div class="ai-mode-tabs" role="tablist">
+      <button type="button" class="ai-mode-tab active" data-aimode="photo" onclick="switchAiSubTab('photo')">📸 По фото</button>
+      <button type="button" class="ai-mode-tab" data-aimode="fert" onclick="switchAiSubTab('fert')">🧪 Удобрения</button>
+      <button type="button" class="ai-mode-tab" data-aimode="ask" onclick="switchAiSubTab('ask')">💬 Вопрос</button>
+    </div>
+
+    <!-- Режим 1: Проверка по фото с оценкой здоровья 0..100 -->
+        <div id="aiPanePhoto" class="ai-sub-block" style="border-top:none;padding-top:0;margin-top:0;">
+      <div class="ai-sub-title">📸 Определить по фото</div>
+      <div class="ai-cat-grid">
+        <div class="ai-cat-tile" style="border-color:rgba(16,185,129,0.38);" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;podiumMirrorMode=false;document.getElementById('aiCameraInput').click()">
+          <div class="ai-cat-tile-top" style="color:#10b981;"><span>🌿</span><span>Растения</span></div>
+          <div class="ai-cat-tile-sub">Вид, болезни, оценка 0–100 и удобрения</div>
+        </div>
+        <div class="ai-cat-tile" style="border-color:rgba(245,158,11,0.38);" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;podiumMirrorMode=false;document.getElementById('aiCameraInput').click()">
+          <div class="ai-cat-tile-top" style="color:#f59e0b;"><span>🍄</span><span>Грибы и ягоды</span></div>
+          <div class="ai-cat-tile-sub">Съедобность, двойники и заготовки</div>
+        </div>
+        <div class="ai-cat-tile" style="border-color:rgba(56,189,248,0.38);" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;podiumMirrorMode=false;document.getElementById('aiCameraInput').click()">
+          <div class="ai-cat-tile-top" style="color:#0284c7;"><span>🦊</span><span>Животные и птицы</span></div>
+          <div class="ai-cat-tile-sub">Кто в кадре, повадки и подкормка</div>
+        </div>
+        <div class="ai-cat-tile" style="border-color:rgba(248,113,113,0.38);" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;podiumMirrorMode=false;document.getElementById('aiCameraInput').click()">
+          <div class="ai-cat-tile-top" style="color:#ef4444;"><span>🐛</span><span>Вредители</span></div>
+          <div class="ai-cat-tile-sub">Кто портит лист и чем защитить</div>
+        </div>
+      </div>
+      <input type="file" id="aiCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiPhotoSelected(this)">
+      <input type="file" id="aiGalleryInput" accept="image/*" style="display:none;" onchange="handleAiPhotoSelected(this)">
+      <div class="ai-shutter-wrap">
+        <button type="button" class="ai-shutter-btn" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;podiumMirrorMode=false;document.getElementById('aiCameraInput').click()">
+          <span style="font-size:1.75rem;line-height:1;">📷</span>
+          <span style="font-size:0.8rem;font-weight:800;letter-spacing:0.2px;">Снять</span>
+        </button>
+        <button type="button" class="ai-gallery-pill" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;podiumMirrorMode=false;document.getElementById('aiGalleryInput').click()">🖼 Выбрать из галереи</button>
+      </div>
+      <img id="aiPhotoPreview" class="ai-photo-preview" alt="Выбранное фото">
+      <div id="aiPhotoStatus" style="font-size: 0.875rem;color:#94a3b8;margin-top:6px;"></div>
+      <div id="aiPhotoResults" class="cv-res-list"></div>
+    </div>
+
+    <!-- Режим 2: Удобрения и проверка "Можно ли смешать?" -->
+    <div id="aiPaneFert" class="ai-sub-block ai-pane-hidden" style="border-top:none;padding-top:0;margin-top:0;">
+      <div class="fert-box">
+        <div class="ai-sub-title" style="margin-bottom:4px;">🌿 Чем подкормить сейчас</div>
+        <div class="ai-sub-desc" style="margin-bottom:8px;">Нажмите на культуру или впишите свою — подберём простую схему под текущий сезон и климат участка:</div>
+        <div class="ai-chips" style="margin-bottom:8px;">
+          <button type="button" class="ai-chip" onclick="runFertScheme('Томаты')">🍅 Томаты</button>
+          <button type="button" class="ai-chip" onclick="runFertScheme('Огурцы')">🥒 Огурцы</button>
+          <button type="button" class="ai-chip" onclick="runFertScheme('Клубника')">🍓 Клубника</button>
+          <button type="button" class="ai-chip" onclick="runFertScheme('Розы')">🌹 Розы</button>
+          <button type="button" class="ai-chip" onclick="runFertScheme('Яблони и груши')">🍏 Яблони</button>
+          <button type="button" class="ai-chip" onclick="runFertScheme('Хвойные')">🌲 Хвойные</button>
+          <button type="button" class="ai-chip" onclick="runFertScheme('Рассада на окне')">🌱 Рассада</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="fertCultureInput" class="txt-input" placeholder="Или впишите свою культуру..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')runFertScheme()">
+          <button type="button" class="ai-btn-go" style="padding:8px 14px;flex-shrink:0;" onclick="runFertScheme()">Подобрать</button>
+        </div>
+      </div>
+
+      <div class="fert-box" style="margin-bottom:0;">
+        <div class="ai-sub-title" style="margin-bottom:4px;">⚗️ Можно ли смешать в одном опрыскивателе?</div>
+        <div class="ai-sub-desc" style="margin-bottom:8px;">Проверим совместимость двух средств от болезней, вредителей или подкормок простым языком:</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="mixDrug1" class="txt-input" placeholder="Напр. Хорус" style="margin:0;flex:1 1 120px;">
+          <span style="font-weight:800;color:var(--accent);">+</span>
+          <input type="text" id="mixDrug2" class="txt-input" placeholder="Напр. Актара" style="margin:0;flex:1 1 120px;" onkeydown="if(event.key==='Enter')runMixCheck()">
+        </div>
+        <button type="button" class="ai-btn-go" style="width:100%;margin-top:8px;" onclick="runMixCheck()">🔍 Проверить совместимость</button>
+      </div>
+    </div>
+
+    <!-- Режим 3: Свободный вопрос -->
+    <div id="aiPaneAsk" class="ai-sub-block ai-pane-hidden" style="border-top:none;padding-top:0;margin-top:0;">
+      <div class="ai-sub-title">💬 Спросить совет по саду, огороду или дому</div>
+      <div class="ai-sub-desc">Ответ появится прямо ниже с учётом даты, вашего района и погоды на участке:</div>
+      <textarea id="aiQuestionInput" class="ai-textarea" placeholder="Например: почему скручиваются листья у томатов в теплице?"></textarea>
+      <div class="ai-chips">
+        <button type="button" class="ai-chip" onclick="fillAiQuestion('Что можно сажать и делать на участке при текущей погоде?')">🌱 Что делать сейчас?</button>
+        <button type="button" class="ai-chip" onclick="fillAiQuestion('Чем подкормить и обработать сад в этом месяце?')">🍏 Уход за садом</button>
+        <button type="button" class="ai-chip" onclick="fillAiQuestion('Какие сорта овощей лучше выбрать для моего региона?')">🍅 Сорта для региона</button>
+      </div>
+      <div class="ai-btn-grid">
+        <button type="button" class="ai-btn-go" id="askAdviceBtn" style="width:100%;" onclick="askAiSearch()">💬 Получить совет</button>
+      </div>
+    </div>
+
+    <!-- Общий блок ответа на вопросы, удобрения и проверку смешивания -->
+    <div id="adviceAnswerBox" class="advice-answer-box"></div>
+
+    <!-- Спокойный компактный счётчик квоты в самом низу карточки -->
+    <div id="aiQuotaBanner" style="background:rgba(30,41,59,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:10px;padding:8px 11px;margin-top:12px;font-size: 0.875rem;line-height:1.35;color:#94a3b8;">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
-        <span id="aiQuotaText">Осталось сегодня: <b>5 фото</b> и <b>10 вопросов</b></span>
-        <a href="javascript:void(0)" onclick="toggleAiPromoBox()" style="color:#7dd3fc;font-size: 0.875rem;text-decoration:underline;">🔑 Код доступа</a>
+        <span id="aiQuotaText">Сегодня доступно: <b>5 фото</b> и <b>10 вопросов</b></span>
+        <a href="javascript:void(0)" onclick="toggleAiPromoBox()" style="color:#7dd3fc;font-size: 0.85rem;text-decoration:underline;">🔑 Код доступа</a>
       </div>
       <div id="aiPromoBox" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.2);gap:6px;flex-wrap:wrap;">
         <input type="text" id="aiPromoInput" placeholder="Введите код доступа" style="flex:1 1 140px;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#f8fafc;font-size: 1rem;">
@@ -1470,41 +2414,13 @@
         </div>
       </div>
     </div>
-    <div class="ai-sub-title">📸 Определить по фото (растение, гриб, вредитель, птица, рыба)</div>
-      <div class="ai-sub-desc">Снимите находку или выберите фото — результат с названием появится прямо здесь:</div>
-      <input type="file" id="aiCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiPhotoSelected(this)">
-      <input type="file" id="aiGalleryInput" accept="image/*" style="display:none;" onchange="handleAiPhotoSelected(this)">
-      <div class="ai-btn-grid" style="margin-top:0;">
-        <button type="button" class="sh-invite-btn-main" style="flex:1 1 130px;" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;document.getElementById('aiCameraInput').click()">📷 Снять фото</button>
-        <button type="button" class="sh-invite-btn-sec" style="flex:1 1 130px;" onclick="fishCatchMirrorMode=false;foragingMirrorMode=false;document.getElementById('aiGalleryInput').click()">🖼 Из галереи</button>
-      </div>
-      <img id="aiPhotoPreview" class="ai-photo-preview" alt="Выбранное фото">
-      <div id="aiPhotoStatus" style="font-size: 0.875rem;color:#94a3b8;margin-top:6px;"></div>
-      <div id="aiPhotoResults" class="cv-res-list"></div>
-    </div>
-
-    <!-- Часть 2: Вопрос с готовым ответом прямо внутри карточки -->
-    <div class="ai-sub-block">
-      <div class="ai-sub-title">💬 Спросить совет по саду, огороду или дому</div>
-      <div class="ai-sub-desc">Ответ появится прямо в этом окне с учётом даты, вашего района и погоды на участке:</div>
-      <textarea id="aiQuestionInput" class="ai-textarea" placeholder="Например: почему скручиваются листья у томатов в теплице?"></textarea>
-      <div class="ai-chips">
-        <button type="button" class="ai-chip" onclick="fillAiQuestion('Что можно сажать и делать на участке при текущей погоде?')">🌱 Что делать сейчас?</button>
-        <button type="button" class="ai-chip" onclick="fillAiQuestion('Чем подкормить и обработать сад в этом месяце?')">🍏 Уход за садом</button>
-        <button type="button" class="ai-chip" onclick="fillAiQuestion('Какие сорта овощей лучше выбрать для моего региона?')">🍅 Сорта для региона</button>
-      </div>
-      <div class="ai-btn-grid">
-        <button type="button" class="ai-btn-go" id="askAdviceBtn" style="width:100%;" onclick="askAiSearch()">💬 Получить совет</button>
-      </div>
-      <div id="adviceAnswerBox" class="advice-answer-box"></div>
-    </div>
   </div>
 </div>
 <div id="journalSection" style="margin-bottom:14px;">
   <button type="button" class="dj-header-btn" onclick="toggleDachaJournal()" id="djAccordionBtn">
     <div style="min-width:0;flex:1;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-weight:700;font-size: 1rem;">📰 Дачный журнал</span>
+        <span style="font-weight:700;font-size: 1rem;">💡 Идеи для дачи</span>
         <span id="djBellBadge" class="dj-bell-badge" style="display:none;">🔔 Новый выпуск</span>
       </div>
       <div id="djCollapsedTeaser" style="font-size: 0.875rem;color:#94a3b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -1541,7 +2457,73 @@
   <div class="info-card" id="birdsBox">Поиск наблюдений рядом...</div>
 </div>
 
-<div id="astroSection">
+<div id="podiumSection" class="nav-tab-hidden">
+  <div class="chart-title">
+    <span>🏆 Пьедестал урожая и природы</span>
+    <button type="button" onclick="togglePodiumRules()" style="background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.3);color:inherit;padding:4px 10px;border-radius:9px;font-size:0.84rem;font-weight:700;cursor:pointer;">? Правила</button>
+  </div>
+  <div class="info-card">
+    <div id="podiumRulesBox" class="pod-rules-box" style="display:none;">
+      <div style="font-weight:800;font-size:1.05rem;margin-bottom:6px;">🏆 Соревнуйтесь с дачниками вашего региона!</div>
+      <div style="font-size:0.93rem;line-height:1.45;margin-bottom:8px;">
+        1. Нажмите «📸 <b>Снять рекорд</b>» и снимите свой урожай, цветник, растение на подоконнике или трофей на рыбалке или грибной охоте.<br>
+        2. <b>Автоматическая оценка по 100-балльной шкале</b> учтёт здоровье растения, спелость и размер плодов, пышность цветения, а также редкость и размер трофея на рыбалке или грибной охоте. На пьедестал проходят снимки от <b>75 баллов и выше</b>.<br>
+        3. Собирайте голоса дачников своего региона и становитесь чемпионом недели!
+        <div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.14);font-size:0.86rem;">💡 <b>Совет для 95+ баллов:</b> снимайте при дневном свете, а трофейную рыбу или гриб держите в руке или положите рядом привычный предмет для масштаба.</div>
+      </div>
+      <div style="font-size:0.88rem;font-weight:700;margin-bottom:4px;">Как вас представить на пьедестале?</div>
+      <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <input type="text" id="podiumNickInput" class="txt-input" placeholder="Ваше имя или ник" style="margin:0;flex:1;min-width:0;">
+        <button type="button" class="ai-btn-go" style="padding:8px 14px;width:auto;flex-shrink:0;" onclick="savePodiumProfile()">Готово</button>
+      </div>
+      <div id="podiumPlaceBadge" style="font-size:0.84rem;color:#94a3b8;"></div>
+    </div>
+
+    <div class="pod-profile-card" onclick="togglePodiumRules()" title="Нажмите, чтобы изменить имя или посмотреть правила">
+      <div style="min-width:0;">
+        <div class="pod-prof-name"><span id="podiumProfNick">Дачник</span> <span style="font-size:0.85rem;opacity:0.75;">✏️</span></div>
+        <div class="pod-prof-rank" id="podiumProfRank">🌱 Новичок</div>
+      </div>
+      <div class="pod-prof-best">
+        <div style="font-size:0.72rem;opacity:0.75;font-weight:700;">ВАШ РЕКОРД</div>
+        <div id="podiumProfBest" style="font-weight:900;font-size:1.05rem;color:#f59e0b;">—</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button type="button" class="pod-hero-btn" style="flex:1;" onclick="startPodiumPhotoCapture(false)">📸 Снять рекорд</button>
+      
+    </div>
+
+    <div id="podiumCaptureBox" style="display:none;background:rgba(15,23,42,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:14px;padding:10px;margin-bottom:12px;">
+      <img id="podiumPhotoPreview" class="ai-photo-preview" alt="Снимок рекорда">
+      <div id="podiumPhotoStatus" style="font-size:0.9rem;color:#94a3b8;margin-top:6px;"></div>
+      <div id="podiumPhotoResults" class="cv-res-list"></div>
+    </div>
+
+    <div id="podiumCrownsArea"></div>
+
+    <div class="pod-filter-row">
+      <select id="podiumScopeSelect" class="pod-select" onchange="setPodiumScope(this.value)">
+        <option value="cluster">🌍 Весь регион</option>
+        <option value="oblast">📍 Моя область</option>
+        <option value="snt">🏘️ Моё СНТ</option>
+      </select>
+      <select id="podiumCatFilterSelect" class="pod-select" onchange="setPodiumCat(this.value)">
+        <option value="all">🏆 Все номинации</option>
+        <option value="garden">🍅 Огород и теплица</option>
+        <option value="flowers">🌸 Цветник и сад</option>
+        <option value="foraging">🍄 Грибы и ягоды</option>
+        <option value="fishing">🐟 Рыбалка</option>
+        <option value="window">🪴 Мой подоконник</option>
+      </select>
+    </div>
+
+    <div id="podiumFeedList">
+      <div style="font-size:0.95rem;color:#94a3b8;padding:12px 0;text-align:center;">Загружаем рекорды региона…</div>
+    </div>
+  </div>
+</div><div id="astroSection">
   <div class="chart-title"><span>Солнце, Луна и ночное небо</span><span class="model-tag">невооружённым глазом</span></div>
   <div class="info-card" id="astroBox">Расчёт светового дня, Луны и видимости неба...</div>
 </div>
@@ -2518,7 +3500,7 @@
   }
 
   async function resolveRegionIfMissing(placeObj) {
-    if (!placeObj || !placeObj.lat || !placeObj.lon || placeObj.region !== undefined) return;
+    if (!placeObj || !placeObj.lat || !placeObj.lon || (placeObj.region && String(placeObj.region).trim())) return;
     if (placeObj.name && placeObj.name.indexOf('Прибрежный') >= 0) {
       placeObj.region = 'Коломенский р-н, МО';
       persistPlaces();
@@ -3820,7 +4802,7 @@
     var snowCm = (d.hourly && d.hourly.snow_depth && d.hourly.snow_depth[hIdx] !== undefined)
       ? Number(d.hourly.snow_depth[hIdx]) * 100 : 0;
 
-    if (snowCm > 1 || Math.max(curT, maxT) <= 3) {
+    var _mTick = new Date().getMonth() + 1; var _minTickT = (_mTick === 3 || _mTick === 11) ? 6 : 4; if (_mTick === 12 || _mTick <= 2 || snowCm > 1 || Math.max(curT, maxT) <= _minTickT) {
       box.style.display = 'none';
       return;
     }
@@ -3832,9 +4814,9 @@
 
     let dogNote = '';
     if (month === 4 || month === 3) {
-      dogNote = '<div style="margin-top:5px;color:#fde047;">🐕 <b>Владельцам собак (начало сезона!):</b> пора надеть <b>специальный ошейник от клещей</b>, нанести капли или дать защитную таблетку — весенние клещи очень опасны для питомцев (риск пироплазмоза).</div>';
+      dogNote = '<div class="tick-banner-dog spring">🐕 <b>Владельцам собак (начало сезона!):</b> пора надеть <b>специальный ошейник от клещей</b>, нанести капли или дать защитную таблетку — весенние клещи очень опасны для питомцев (риск пироплазмоза).</div>';
     } else {
-      dogNote = '<div style="margin-top:5px;color:#cbd5e1;">🐕 <b>Владельцам собак:</b> проверяйте срок действия специального ошейника от клещей, капель или таблетки и осматривайте питомца после травы.</div>';
+      dogNote = '<div class="tick-banner-dog">🐕 <b>Владельцам собак:</b> проверяйте срок действия специального ошейника от клещей, капель или таблетки и осматривайте питомца после травы.</div>';
     }
 
     if (risk === 'high') {
@@ -4165,17 +5147,37 @@
 
     if (monthTips[m]) tips.push(monthTips[m]);
 
-    if (m === 12) {
-      const nyIdeas = [
-        '🎁 <b>Новогоднее настроение:</b> нарядите живую ёлочку или сосну прямо во дворе уличной гирляндой (с защитой от влаги IP65) и небьющимися шарами, а для синиц повесьте съедобные украшения — шишки с семечками или кусочки несолёного сала.',
-        '🕯 <b>Уют на крыльце и террасе:</b> сплетите рождественский венок из еловых веток, шишек и сушёных кружочков апельсина, а у входа поставьте пару фонарей с тёплыми светодиодными свечами — они создадут сказку даже в самый тихий зимний вечер.',
-        '🔥 <b>Праздничный уголок у мангала:</b> зимой на углях получаются бесподобная картошка в фольге с ароматными травами и горячий сбитень или безалкогольный глинтвейн на яблочном соке с корицей, гвоздикой и дольками мандарина.',
-        '🫙 <b>Вкус лета на зимнем столе:</b> самое время достать из погреба баночку своих хрустящих солёных огурчиков, квашеную капусту с клюквой или открыть к вечернему чаю домашнее малиновое варенье.'
-      ];
-      tips.push(nyIdeas[now.getDate() % nyIdeas.length]);
-    }
+        const dayNum = now.getDate();
+    const isNyPeriod = (m === 12 && dayNum >= 15) || (m === 1 && dayNum <= 14);
+    const cozySeasonalTips = isNyPeriod ? [
+      '🎁 <b>Новогоднее настроение:</b> нарядите живую ёлочку или сосну прямо во дворе уличной гирляндой (с защитой от влаги IP65) и небьющимися шарами, а для синиц повесьте съедобные украшения — шишки с семечками или кусочки несолёного сала.',
+      '🕯 <b>Уют на крыльце и террасе:</b> сплетите рождественский венок из еловых веток, шишек и сушёных кружочков апельсина, а у входа поставьте пару фонарей с тёплыми светодиодными свечами — они создадут сказку даже в самый тихий зимний вечер.',
+      '🔥 <b>Праздничный уголок у мангала:</b> зимой на углях получаются бесподобная картошка в фольге с ароматными травами и горячий сбитень или безалкогольный глинтвейн на яблочном соке с корицей, гвоздикой и дольками мандарина.',
+      '🫙 <b>Вкус лета на зимнем столе:</b> самое время достать из погреба баночку своих хрустящих солёных огурчиков, квашеную капусту с клюквой или открыть к вечернему чаю домашнее малиновое варенье.'
+    ] : (m === 12 || m === 1 || m === 2) ? [
+      '☕ <b>Зимний травяной чай:</b> заварите сушёную мяту, чабрец или лист чёрной смородины со своего участка — аромат сразу напомнит о тёплых июльских вечерах.',
+      '🐦 <b>Столовая для пернатых:</b> подсыпьте в кормушку нежареных семечек подсолнечника — синицы, поползни и снегири запомнят ваш участок и летом отблагодарят защитой сада от гусениц.',
+      '🪵 <b>Живое тепло дома:</b> если топите печь или камин, сохраните остывшую древесную золу в сухое ведро — весной это будет лучшее натуральное удобрение для клубники, смородины и картошки.',
+      '🫙 <b>Запасы из погреба:</b> самое время открыть баночку своего лечо, хрустящих огурчиков или протёртой с сахаром лесной ягоды к вечернему семейному ужину.'
+    ] : (m >= 3 && m <= 5) ? [
+      '🌱 <b>Первый глоток весны:</b> выйдите утром на крыльцо с кружкой горячего чая — послушайте, как возвращаются птицы и звенит капель, весна уже на пороге.',
+      '🔥 <b>Открытие мангального сезона:</b> в первый сухой выходной устройте семейный обед на свежем воздухе — дымок от берёзовых дров на участке ни с чем не сравнить.',
+      '🌸 <b>Время весеннего цветения:</b> не пропустите вечера, когда зацветают вишни, сливы и черёмуха — лучший момент для неспешной прогулки по саду перед закатом.',
+      '🌿 <b>Свежая зелень к столу:</b> первый редис, молодой щавель и перья зелёного лука с грядки или из теплицы превращают любой простой ужин в праздник.'
+    ] : (m >= 6 && m <= 8) ? [
+      '🍵 <b>Чай прямо с грядки:</b> сорвите перед заваркой свежий лист мяты, мелиссы, малины или чёрной смородины — такой чай на веранде вкуснее любого магазинного.',
+      '🌌 <b>Звёздные летние вечера:</b> выключите вечером уличный фонарь на 15 минут, укройтесь пледом и посмотрите на Млечный Путь — за городом небо совсем другое.',
+      '🥒 <b>Хруст первого урожая:</b> нет ничего вкуснее первого тёплого огурчика или сладкой ягоды клубники, съеденных прямо у грядки утром.',
+      '🔥 <b>Уют у вечернего костра:</b> посиделки у огня под треск поленьев и стрекот кузнечиков — то, ради чего мы всю неделю ждём пятницы.'
+    ] : [
+      '🥧 <b>Аромат домашней шарлотки:</b> спеките пирог со своими осенними яблоками и корицей — весь дом сразу наполнится настоящим дачным уютом.',
+      '🌧 <b>Уют под стук дождя:</b> если за окном моросит осенний дождь, самое время затопить печь, достать тёплый плед и почитать хорошую книгу.',
+      '🥔 <b>Картошка в углях:</b> пока сжигаете сухие ветки в мангале или бочке, запеките в углях крупную картошку с солью и укропом — вкус детства.',
+      '🍂 <b>Тишина золотого сада:</b> пройдитесь по шуршащей листве перед сумерками и поблагодарите свой участок за щедрый урожай этого года.'
+    ];
+    tips.push(cozySeasonalTips[dayNum % cozySeasonalTips.length]);
 
-    box.innerHTML = tips.map(t => `<div class="advice-item">${t}</div>`).join('');
+    box.innerHTML = tips.map(t => `<div class="advice-item">${t}</div>`).join('') + '<div id="gardenDailyJournalTips"></div>'; if (typeof renderGardenJournalTips === 'function') renderGardenJournalTips();
   }
 
   const FORAGING_DB = {
@@ -4293,6 +5295,7 @@
     }
   }
 
+  var currentForagingRadiusKm = 25;
   async function loadLocalForagingPool() {
     var latNum = (typeof cfg !== 'undefined' && cfg && Number.isFinite(Number(cfg.lat))) ? Number(cfg.lat) : 55.75;
     var lonNum = (typeof cfg !== 'undefined' && cfg && Number.isFinite(Number(cfg.lon))) ? Number(cfg.lon) : 37.62;
@@ -4301,11 +5304,12 @@
       return;
     }
 
-    var cacheKey = 'md_forage_25km_v5_' + coordKey;
+    var cacheKey = 'md_forage_v10_' + coordKey;
     try {
       var cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
       if (cached && Array.isArray(cached.items) && cached.items.length && (Date.now() - cached.ts) < 12 * 3600 * 1000) {
         currentForagingPool = cached.items;
+        currentForagingRadiusKm = Number(cached.radiusKm) || 25;
         foragingPoolCoordsKey = coordKey;
         updateForagingAllBtn();
         return;
@@ -4314,45 +5318,56 @@
 
     try {
       const baseApi = ['https://api.', 'inaturalist.', 'org/v1/observations/species_counts'].join('');
-      // 1) Крупные грибы в радиусе 25 км (без лишайников Lecanoromycetes=54743 и ржавчинных Pucciniales=48251)
-      const fungiUrl = `${baseApi}?lat=${latNum}&lng=${lonNum}&radius=25&iconic_taxa=Fungi&without_taxon_id=54743,48251,53591,48341,52236&quality_grade=research&locale=ru&per_page=35`;
-      // 2) Только настоящие лесные и луговые ягодные роды (Fragaria=50298, Vaccinium=48353, Rubus=47544, Viburnum=54586, Rosa=53438, Sorbus=53783, Ribes=47130)
-      const berryUrl = `${baseApi}?lat=${latNum}&lng=${lonNum}&radius=25&taxon_id=50298,48353,47544,54586,53438,53783,47130&quality_grade=research&locale=ru&per_page=20`;
+      const treeBan = ['\u0447\u0435\u0440\u0451\u043c\u0443\u0445\u0430', '\u0447\u0435\u0440\u0435\u043c\u0443\u0445\u0430', '\u0432\u0438\u0448\u043d\u044f', '\u0441\u043b\u0438\u0432\u0430', '\u044f\u0431\u043b\u043e\u043d\u044f', '\u0433\u0440\u0443\u0448\u0430', 'prunus', 'malus', 'pyrus'];
+      const microFungiBan = ['\u0440\u0438\u0442\u0438\u0441\u043c\u0430', 'rhytisma', '\u043c\u0443\u0447\u043d\u0438\u0441\u0442\u0430\u044f \u0440\u043e\u0441\u0430', '\u0440\u0436\u0430\u0432\u0447\u0438\u043d\u0430', '\u0441\u043f\u043e\u0440\u044b\u043d\u044c\u044f', '\u0433\u043e\u043b\u043e\u0432\u043d\u044f', '\u043f\u044f\u0442\u043d\u0438\u0441\u0442\u043e\u0441\u0442\u044c', 'erysiphe', 'puccinia', 'claviceps', '\u0442\u0440\u0443\u0442\u043e\u0432\u0438\u043a', 'fomes', 'fomitopsis', 'gloeophyllum', '\u0442\u0440\u0430\u043c\u0435\u0442\u0435\u0441', 'trametes', '\u0444\u0435\u043b\u043b\u0438\u043d\u0443\u0441', 'phellinus', '\u0441\u0443\u0445\u043b\u044f\u043d\u043a\u0430', 'coltricia', '\u043a\u0441\u0435\u0440\u043e\u043c\u0444\u0430\u043b\u0438\u043d\u0430', 'xeromphalina', '\u043c\u0438\u0446\u0435\u043d\u0430', 'mycena', '\u043a\u043b\u0430\u0432\u0430\u0440\u0438\u0430\u0434\u0435\u043b\u044c\u0444\u0443\u0441', 'clavariadelphus', '\u0441\u0442\u0435\u0440\u0435\u0443\u043c', 'stereum', 'trichaptum', 'bjerkandera', 'daedalea', 'lenzites', '\u0442\u0438\u043b\u0430\u0445\u043b\u0438\u0434\u0438\u0443\u043c', 'tilachlidium', 'sepedonium', 'hypomyces', 'mycogone', 'spinellus', '\u043f\u043b\u0435\u0441\u0435\u043d', '\u0442\u0435\u043b\u0435\u0444\u043e\u0440\u0430', 'thelephora', '\u0444\u0435\u043b\u043b\u043e\u0434\u043e\u043d', 'phellodon', 'hydnellum', 'corticium', 'peniophora', '\u043f\u0435\u0446\u0438\u0446', 'peziz', '\u0434\u0440\u043e\u0436\u0430\u043b\u043a', 'tremella', 'exidia', 'polyporus', '\u043f\u043e\u043b\u0438\u043f\u043e\u0440\u0443\u0441'];
 
-      const [rFungi, rBerries] = await Promise.all([
-        fetch(fungiUrl).then(r => r.ok ? r.json() : null).catch(() => null),
-        fetch(berryUrl).then(r => r.ok ? r.json() : null).catch(() => null)
-      ]);
-
-      const merged = [];
-      const seenIds = new Set();
-      const treeBan = ['черёмуха', 'черемуха', 'вишня', 'слива', 'яблоня', 'груша', 'prunus', 'malus', 'pyrus'];
-      const microFungiBan = ['ритисма', 'rhytisma', 'мучнистая роса', 'ржавчина', 'спорынья', 'головня', 'пятнистость', 'erysiphe', 'puccinia', 'claviceps'];
-
-      const pushItems = (list, kind, limit) => {
-        let added = 0;
-        for (const item of (list || [])) {
-          if (added >= limit) break;
-          var tx = item && item.taxon;
-          if (!tx || !tx.default_photo || !tx.preferred_common_name) continue;
-          if (seenIds.has(tx.id)) continue;
-          if (!/[а-яё]/i.test(tx.preferred_common_name)) continue;
-          const lowCheck = (tx.preferred_common_name + ' ' + (tx.name || '')).toLowerCase();
-          if (kind === 'mushroom' && microFungiBan.some(m => lowCheck.includes(m))) continue;
-          if (kind === 'berry' && ((tx.iconic_taxon_name && tx.iconic_taxon_name !== 'Plantae') || treeBan.some(b => lowCheck.includes(b)))) continue;
-          seenIds.add(tx.id);
-          merged.push({ kind, count: item.count || 0, taxon: tx });
-          added++;
-        }
+      const fetchByRadius = async (radKm, strictResearch) => {
+        const qGrade = strictResearch ? '&quality_grade=research' : '';
+        const fungiUrl = `${baseApi}?lat=${latNum}&lng=${lonNum}&radius=${radKm}&iconic_taxa=Fungi&without_taxon_id=54743,48251,53591,48341,52236${qGrade}&locale=ru&per_page=40`;
+        const berryUrl = `${baseApi}?lat=${latNum}&lng=${lonNum}&radius=${radKm}&taxon_id=50298,48353,47544,54586,53438,53783,47130${qGrade}&locale=ru&per_page=25`;
+        const [rFungi, rBerries] = await Promise.all([
+          fetch(fungiUrl).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(berryUrl).then(r => r.ok ? r.json() : null).catch(() => null)
+        ]);
+        const listOut = [];
+        const seenIds = new Set();
+        const pushItems = (list, kind, limit) => {
+          let added = 0;
+          for (const item of (list || [])) {
+            if (added >= limit) break;
+            var tx = item && item.taxon;
+            if (!tx || !tx.default_photo || !tx.preferred_common_name) continue;
+            if (seenIds.has(tx.id)) continue;
+            if (!/[\u0430-\u044f\u0451]/i.test(tx.preferred_common_name)) continue;
+            const lowCheck = (tx.preferred_common_name + ' ' + (tx.name || '')).toLowerCase();
+            if (kind === 'mushroom' && microFungiBan.some(m => lowCheck.includes(m))) continue;
+            if (kind === 'berry' && ((tx.iconic_taxon_name && tx.iconic_taxon_name !== 'Plantae') || treeBan.some(b => lowCheck.includes(b)))) continue;
+            seenIds.add(tx.id);
+            listOut.push({ kind, count: item.count || 0, taxon: tx });
+            added++;
+          }
+        };
+        pushItems(rBerries && rBerries.results, 'berry', 12);
+        pushItems(rFungi && rFungi.results, 'mushroom', 22);
+        return listOut;
       };
 
-      pushItems(rBerries && rBerries.results, 'berry', 10);
-      pushItems(rFungi && rFungi.results, 'mushroom', 18);
+      let usedRad = 25;
+      let merged = await fetchByRadius(25, true);
+      var minLocalSpecies = (latNum >= 60) ? 18 : 12; if (merged.length < minLocalSpecies) {
+        usedRad = 120;
+        merged = await fetchByRadius(120, false);
+      }
+      var minLocalSpecies = (latNum >= 60) ? 18 : 12; if (merged.length < minLocalSpecies) {
+        usedRad = 350;
+        merged = await fetchByRadius(350, false);
+      }
 
       if (merged.length) {
         currentForagingPool = merged;
+        currentForagingRadiusKm = usedRad;
         foragingPoolCoordsKey = coordKey;
-        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: merged })); } catch (_) {}
+        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), radiusKm: usedRad, items: merged })); } catch (_) {}
         updateForagingAllBtn();
         enrichBerryFruitingPhotos(merged, cacheKey);
       }
@@ -4372,7 +5387,7 @@
     var b = document.getElementById('wikiReaderBody');
     if (!m || !b || !currentForagingPool.length) return;
 
-    if (t) t.textContent = 'Грибы и ягоды в радиусе 25 км (' + currentForagingPool.length + ')';
+    if (t) t.textContent = '\u0413\u0440\u0438\u0431\u044b \u0438 \u044f\u0433\u043e\u0434\u044b \u0432 \u0440\u0430\u0434\u0438\u0443\u0441\u0435 ' + currentForagingRadiusKm + ' \u043a\u043c (' + currentForagingPool.length + ')';
     wikiReturnTarget = '';
     var botBtn = document.getElementById('wikiReaderBottomBtn');
     if (botBtn) botBtn.textContent = 'Закрыть';
@@ -4380,7 +5395,7 @@
     b.scrollTop = 0;
     b.style.whiteSpace = 'normal';
     b.innerHTML =
-      '<div style="font-size: 0.875rem;color:#fde68a;background:rgba(146,64,14,0.28);border:1px solid rgba(251,191,36,0.35);border-radius:9px;padding:7px 9px;margin-bottom:8px;">⚠️ Отмечены натуралистами в радиусе 25 км. В списке есть как съедобные, так и ядовитые виды — берите только 100% знакомые!<br><span style="color:#bbf7d0;">🌲 Мы заранее подскажем по погоде и прогреву почвы, когда начнётся активный слой сбора — заглядывайте в приложение почаще!</span></div>' +
+      '<div style="font-size: 0.875rem;color:#fde68a;background:rgba(146,64,14,0.28);border:1px solid rgba(251,191,36,0.35);border-radius:9px;padding:7px 9px;margin-bottom:8px;">⚠️ Отмечены натуралистами в радиусе ' + currentForagingRadiusKm + ' км. В списке есть как съедобные, так и ядовитые виды — берите только 100% знакомые!<br><span style="color:#bbf7d0;">🌲 Мы заранее подскажем по погоде и прогреву почвы, когда начнётся активный слой сбора — заглядывайте в приложение почаще!</span></div>' +
       currentForagingPool.map(item => {
         var tx = item.taxon || {};
         var nm = tx.preferred_common_name || tx.name || 'Вид';
@@ -5533,11 +6548,12 @@ function renderForecast(d) {
       let pillHtml = '<span class="precip-pill precip-none">без осадков</span>';
       if (wInfo.isHail) {
         pillHtml = '<span class="precip-pill precip-hail">🧊 Град!</span>';
-      } else if (wInfo.text === 'Снег с дождём' && (rainMm >= 0.2 || snowCm >= 0.2)) {
+      } else if ((wInfo.text === 'Снег с дождём' && (rainMm >= 0.2 || snowCm >= 0.2)) || (rainMm >= 0.3 && snowCm >= 0.3)) {
         const wetCm = snowCm >= 0.2 ? snowCm : +(rainMm * 0.6).toFixed(1);
         pillHtml = `<span class="precip-pill precip-rain" style="line-height:1.25;">${rainMm.toFixed(1).replace('.', ',')} мм<br><span style="font-size: 0.875rem;opacity:0.9;">~${wetCm.toFixed(1).replace('.', ',')} см</span></span>`;
-      } else if (snowCm >= 0.2 && snowCm * 7 >= rainMm) {
-        pillHtml = `<span class="precip-pill precip-snow">${snowCm.toFixed(1).replace('.', ',')} см</span>`;
+      } else if ((snowCm >= 0.2 && snowCm * 7 >= rainMm) || (wInfo.text.indexOf('\u0421\u043d\u0435\u0433') >= 0 && wInfo.text !== '\u0421\u043d\u0435\u0433 \u0441 \u0434\u043e\u0436\u0434\u0451\u043c' && rainMm >= 0.2)) {
+        const dispSnowCm = snowCm >= 0.2 ? snowCm : Math.max(0.1, +rainMm.toFixed(1));
+        pillHtml = `<span class="precip-pill precip-snow">${dispSnowCm.toFixed(1).replace('.', ',')} см</span>`;
       } else if (rainMm >= 0.2) {
         pillHtml = `<span class="precip-pill precip-rain">${rainMm.toFixed(1).replace('.', ',')} мм</span>`;
       }
@@ -5791,73 +6807,8 @@ function renderForecast(d) {
   }
 
   async function openBirdArticle(birdName, latName, ev, fromAllList) {
-    if (ev && ev.stopPropagation) ev.stopPropagation();
-    var m = document.getElementById('wikiReaderModal');
-    var t = document.getElementById('wikiReaderTitle');
-    var b = document.getElementById('wikiReaderBody');
-    if (!m || !b) return;
-
-    if (t) t.textContent = birdName || 'О птице';
-    wikiReturnToBirdsList = Boolean(fromAllList);
-    var botBtn = document.getElementById('wikiReaderBottomBtn');
-    if (botBtn) botBtn.textContent = fromAllList ? '← Назад к списку птиц' : 'Закрыть';
-
-    b.scrollTop = 0;
-    b.style.whiteSpace = 'normal';
-    b.innerHTML = '<span style="color:#94a3b8;">⏳ Загружаем справку о птице…</span>';
-    m.style.display = 'flex';
-    m.style.zIndex = '9999';
-    m.classList.add('open');
-
-    try {
-      let extract = '';
-
-      // 1. В первую очередь ищем по точному латинскому названию вида (исключает страницы неоднозначности типа «Пухляк — рыхлый снег»)
-      if (latName) {
-        var apiLat = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent('"' + latName + '"'), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
-        var r1 = await fetch(apiLat);
-        var d1 = await r1.json();
-        var pages1 = (d1 && d1.query && d1.query.pages) ? Object.values(d1.query.pages) : [];
-        if (pages1[0] && pages1[0].extract) {
-          extract = pages1[0].extract.trim();
-        }
-      }
-
-      // 2. Если по латыни не нашлось — ищем с уточнением «птица» по-русски
-      if (!extract && birdName) {
-        var apiSearch = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent(birdName + ' птица'), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
-        var r2 = await fetch(apiSearch);
-        var d2 = await r2.json();
-        var pages2 = (d2 && d2.query && d2.query.pages) ? Object.values(d2.query.pages) : [];
-        if (pages2[0] && pages2[0].extract) {
-          extract = pages2[0].extract.trim();
-        }
-      }
-
-      // 3. Последний резерв — прямое русское название
-      if (!extract && birdName) {
-        var apiDirect = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=', encodeURIComponent(birdName), '&format=json&origin=*'].join('');
-        var r3 = await fetch(apiDirect);
-        var d3 = await r3.json();
-        var pages3 = (d3 && d3.query && d3.query.pages) ? Object.values(d3.query.pages) : [];
-        if (pages3[0] && pages3[0].extract) {
-          extract = pages3[0].extract.trim();
-        }
-      }
-
-      if (!extract) {
-        b.innerHTML = '<div>Подробная статья для этой птицы пока не найдена.</div>';
-        return;
-      }
-
-      var trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n…(сокращено для удобного чтения)') : extract;
-      var safeText = trimmed.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      b.innerHTML = '<div style="white-space:pre-line;">' + safeText + '</div>';
-    } catch (_) {
-      b.innerHTML = '<div>Не удалось загрузить справку. Проверьте подключение к интернету.</div>';
-    }
+    return openSpeciesArticleFromList(birdName, latName, ev, fromAllList ? 'birds' : '');
   }
-
   function shuffleBirdsPool(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -5967,7 +6918,7 @@ function renderForecast(d) {
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
             <button type="button" onclick="toggleBirdVoice(this, '${safeLat}', '${safeName}', event)" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.38);color:#bbf7d0;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">🔊 Голос</button>
             <button type="button" class="bird-next-voice-btn" onclick="nextBirdVoice(event)" style="display:none;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:5px 8px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;" title="Следующая запись голоса">⏭ Ещё</button>
-            <button type="button" onclick="openBirdArticle('${safeName}', event)" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:600;cursor:pointer;">📖 О птице</button>
+            <button type="button" onclick="openSpeciesArticleFromList('${safeName}', '${safeLat}', event, '')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:600;cursor:pointer;">📖 О птице</button>
           </div>
         </div>
       </div>
@@ -5992,7 +6943,7 @@ function renderForecast(d) {
       var rSafeLat = rLat.replace(/'/g, "\\'");
       var obsCnt = rare.count || 1;
       var razWord = (obsCnt % 10 >= 2 && obsCnt % 10 <= 4 && (obsCnt % 100 < 10 || obsCnt % 100 >= 20)) ? 'раза' : 'раз';
-      var rareDesc = 'Отмечена в этом месяце всего ' + obsCnt + ' ' + razWord + ' — повод взять бинокль!';
+      var rareDesc = 'В окрестностях за сезон отмечена всего ' + obsCnt + ' ' + razWord + ' — удача увидеть вживую!';
       rareCardHtml = renderSingleBird('bio-tag-rare', '🔭 РЕДКИЙ ГОСТЬ', rareDesc, rare.taxon.default_photo.square_url, rFull, rName, rLat, rSafeName, rSafeLat, 'border:1px solid rgba(251,191,36,0.35);background:rgba(245,158,11,0.08);');
     }
 
@@ -6028,8 +6979,10 @@ function renderForecast(d) {
       dailyBirdItem = commonTop[daySeed % commonTop.length];
 
       var restAll = pool.filter(r => r.taxon.id !== dailyBirdItem.taxon.id);
-      var rareStart = Math.max(1, Math.floor(restAll.length * 0.65));
-      var rareCandidates = restAll.slice(rareStart);
+      const commonBirdsRe = /воробей|голубь|ворона|галка|грач|сорока|скворец|кряква|чайка|большая синица|лазоревка|зяблик|трясогузка/i;
+      var rareCandidates = restAll.filter(r => !commonBirdsRe.test((r.taxon.preferred_common_name || '') + ' ' + (r.taxon.name || '')));
+      var rareStart = Math.max(0, Math.floor(rareCandidates.length * 0.55));
+      var rareCandidates = rareCandidates.slice(rareStart);
       rareBirdsList = shuffleBirdsPool(rareCandidates);
 
       var rareIds = new Set(rareCandidates.map(r => r.taxon.id));
@@ -6340,57 +7293,100 @@ function renderForecast(d) {
     var b = document.getElementById('wikiReaderBody');
     if (!m || !b) return;
 
-    if (t) t.textContent = ruName || 'Справка';
+    if (t) t.textContent = ruName || '\u0421\u043f\u0440\u0430\u0432\u043a\u0430';
     wikiReturnTarget = backType || '';
     var botBtn = document.getElementById('wikiReaderBottomBtn');
     if (botBtn) {
-      botBtn.textContent = backType === 'fish' ? '← Назад к списку рыб' : (backType === 'birds' ? '← Назад к списку птиц' : (backType === 'foraging' ? '← Назад к списку грибов и ягод' : 'Закрыть'));
+      botBtn.textContent = backType === 'fish'
+        ? '\u2190 \u041d\u0430\u0437\u0430\u0434 \u043a \u0441\u043f\u0438\u0441\u043a\u0443 \u0440\u044b\u0431'
+        : (backType === 'birds'
+            ? '\u2190 \u041d\u0430\u0437\u0430\u0434 \u043a \u0441\u043f\u0438\u0441\u043a\u0443 \u043f\u0442\u0438\u0446'
+            : (backType === 'foraging'
+                ? '\u2190 \u041d\u0430\u0437\u0430\u0434 \u043a \u0441\u043f\u0438\u0441\u043a\u0443 \u0433\u0440\u0438\u0431\u043e\u0432 \u0438 \u044f\u0433\u043e\u0434'
+                : '\u0417\u0430\u043a\u0440\u044b\u0442\u044c'));
     }
 
     b.scrollTop = 0;
     b.style.whiteSpace = 'normal';
-    b.innerHTML = '<span style="color:#94a3b8;">⏳ Загружаем справку…</span>';
+    b.innerHTML = '<span style="color:#94a3b8;">\u23f3 \u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c \u0441\u043f\u0440\u0430\u0432\u043a\u0443\u2026</span>';
     m.style.display = 'flex';
     m.style.zIndex = '9999';
     m.classList.add('open');
+
+    const wKey = 'md_species_wiki_v1_' + String(latName || ruName || '').toLowerCase();
+    try {
+      const cached = localStorage.getItem(wKey);
+      if (cached) {
+        b.innerHTML = '<div style="white-space:pre-line;">' + cached + '</div>';
+        return;
+      }
+    } catch (_) {}
+
+    const fetchWikiJson = async (url) => {
+      if (typeof fetchJsonTimed === 'function') return await fetchJsonTimed(url, {}, 4500);
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4500);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(tid);
+        return res && res.ok ? await res.json() : null;
+      } catch (_) {
+        clearTimeout(tid);
+        return null;
+      }
+    };
 
     try {
       let extract = '';
       if (latName) {
         var apiLat = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent('"' + latName + '"'), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
-        var r1 = await fetch(apiLat);
-        var d1 = await r1.json();
+        var d1 = await fetchWikiJson(apiLat);
         var pages1 = (d1 && d1.query && d1.query.pages) ? Object.values(d1.query.pages) : [];
         if (pages1[0] && pages1[0].extract) extract = pages1[0].extract.trim();
       }
       if (!extract && ruName) {
-        var apiSearch = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent(ruName + (backType === 'fish' ? ' рыба' : ' птица')), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
-        var r2 = await fetch(apiSearch);
-        var d2 = await r2.json();
+        var suffix = backType === 'fish'
+          ? ' \u0440\u044b\u0431\u0430'
+          : (backType === 'birds' ? ' \u043f\u0442\u0438\u0446\u0430' : ' \u0433\u0440\u0438\u0431 \u044f\u0433\u043e\u0434\u0430');
+        var apiSearch = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent(ruName + suffix), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
+        var d2 = await fetchWikiJson(apiSearch);
         var pages2 = (d2 && d2.query && d2.query.pages) ? Object.values(d2.query.pages) : [];
         if (pages2[0] && pages2[0].extract) extract = pages2[0].extract.trim();
       }
       if (!extract && ruName) {
         var apiDirect = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=', encodeURIComponent(ruName), '&format=json&origin=*'].join('');
-        var r3 = await fetch(apiDirect);
-        var d3 = await r3.json();
+        var d3 = await fetchWikiJson(apiDirect);
         var pages3 = (d3 && d3.query && d3.query.pages) ? Object.values(d3.query.pages) : [];
         if (pages3[0] && pages3[0].extract) extract = pages3[0].extract.trim();
       }
 
+      if (!extract && typeof YANDEX_PROXY_ENDPOINT === 'string' && YANDEX_PROXY_ENDPOINT) {
+        var aiPrompt = backType === 'foraging'
+          ? ('\u0414\u0430\u0439 \u043a\u0440\u0430\u0442\u043a\u0443\u044e \u0441\u043f\u0440\u0430\u0432\u043a\u0443 \u043e \u0432\u0438\u0434\u0435: ' + ruName + (latName ? ' (' + latName + ')' : '') + '. \u0423\u043a\u0430\u0436\u0438: 1) \u0441\u044a\u0435\u0434\u043e\u0431\u043d\u043e\u0441\u0442\u044c \u0438 \u0432\u043a\u0443\u0441; 2) \u0433\u0434\u0435 \u0438 \u043a\u043e\u0433\u0434\u0430 \u0438\u0441\u043a\u0430\u0442\u044c; 3) \u043e\u043f\u0430\u0441\u043d\u044b\u0435 \u0434\u0432\u043e\u0439\u043d\u0438\u043a\u0438 \u0438 \u043a\u0430\u043a \u043e\u0442\u043b\u0438\u0447\u0438\u0442\u044c.')
+          : ('\u0414\u0430\u0439 \u043a\u0440\u0430\u0442\u043a\u0443\u044e \u0441\u043f\u0440\u0430\u0432\u043a\u0443 \u043e \u0432\u0438\u0434\u0435: ' + ruName + (latName ? ' (' + latName + ')' : '') + '. \u0413\u0434\u0435 \u043e\u0431\u0438\u0442\u0430\u0435\u0442, \u043a\u0430\u043a \u0432\u044b\u0433\u043b\u044f\u0434\u0438\u0442 \u0438 \u0447\u0435\u043c \u0438\u043d\u0442\u0435\u0440\u0435\u0441\u0435\u043d.');
+        var aiRes = await (typeof fetchJsonTimed === 'function'
+          ? fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ question: aiPrompt, region: (typeof getDjRegionName === 'function' ? getDjRegionName() : '') })
+            }, 14000)
+          : null);
+        if (aiRes && aiRes.answer) extract = String(aiRes.answer).trim();
+      }
+
       if (!extract) {
-        b.innerHTML = '<div>Подробная статья для этого вида пока не найдена.</div>';
+        b.innerHTML = '<div>\u041f\u043e\u0434\u0440\u043e\u0431\u043d\u0430\u044f \u0441\u0442\u0430\u0442\u044c\u044f \u0434\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u0432\u0438\u0434\u0430 \u043f\u043e\u043a\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430.</div>';
         return;
       }
 
-      var trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n…(сокращено для удобного чтения)') : extract;
+      var trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n\u2026(\u0441\u043e\u043a\u0440\u0430\u0449\u0435\u043d\u043e \u0434\u043b\u044f \u0443\u0434\u043e\u0431\u043d\u043e\u0433\u043e \u0447\u0442\u0435\u043d\u0438\u044f)') : extract;
       var safeText = trimmed.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      try { localStorage.setItem(wKey, safeText); } catch (_) {}
       b.innerHTML = '<div style="white-space:pre-line;">' + safeText + '</div>';
     } catch (_) {
-      b.innerHTML = '<div>Не удалось загрузить справку. Проверьте подключение к интернету.</div>';
+      b.innerHTML = '<div>\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0441\u043f\u0440\u0430\u0432\u043a\u0443. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u043a \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0443.</div>';
     }
   }
-
   function renderFishSpeciesCards() {
     var box = document.getElementById('fishSpeciesBox');
     if (!box || !dailyFishItem) return;
@@ -6507,8 +7503,10 @@ function renderForecast(d) {
       dailyFishItem = commonTop[daySeed % commonTop.length];
 
       var restAll = seasonalPool.filter(r => r.taxon.id !== dailyFishItem.taxon.id);
-      var rareStart = Math.max(1, Math.floor(restAll.length * 0.65));
-      var rareCandidates = restAll.slice(rareStart);
+      const commonBirdsRe = /воробей|голубь|ворона|галка|грач|сорока|скворец|кряква|чайка|большая синица|лазоревка|зяблик|трясогузка/i;
+      var rareCandidates = restAll.filter(r => !commonBirdsRe.test((r.taxon.preferred_common_name || '') + ' ' + (r.taxon.name || '')));
+      var rareStart = Math.max(0, Math.floor(rareCandidates.length * 0.55));
+      var rareCandidates = rareCandidates.slice(rareStart);
       rareFishList = shuffleBirdsPool(rareCandidates);
 
       var rareIds = new Set(rareCandidates.map(r => r.taxon.id));
@@ -6804,7 +7802,7 @@ function renderForecast(d) {
     const LAYOUT_ORDER_KEY = 'moya_dacha_layout_v2';
   const LAYOUT_SECTIONS_META = [
     { id: 'aiAssistantSection', cfgKey: 'aiAssistant', title: '📸 Определить по фото и спросить совет' },
-    { id: 'journalSection', title: '📰 Дачный журнал (лента и советы)' },
+    { id: 'journalSection', title: '💡 Идеи для дачи (лента и советы)' },
       { id: 'fishingSection', cfgKey: 'fishing', title: '🎣 Рыбалка и рыбы рядом' },
     { id: 'foragingSection', cfgKey: 'foraging', title: '🍄 Грибы и ягоды' },
     { id: 'birdsSection', cfgKey: 'birds', title: '🦩 Птицы рядом' },
@@ -6940,16 +7938,17 @@ function renderForecast(d) {
     if (!count) return false;
     const mean = sum / count;
     const variance = (sumSq / count) - (mean * mean);
-    return variance < 55;
+    return variance < 32;
   }
 
   let currentAiPhotoIsLive = false;
 
   let foragingMirrorMode = false;
+  let podiumMirrorMode = false;
 
   const TOXIC_FORAGING_KEYS = [
     'бледная поганка', 'amanita phalloides', 'мухомор', 'amanita', 'галерина', 'galerina',
-    'ложноопёнок', 'ложноопенок', 'hypholoma', 'сатанинский гриб', 'rubroboletus satanas',
+    'ложноопёнок', 'ложноопенок', 'hypholoma', 'сатанинский гриб', 'rubroboletus satanas', 'желчный гриб', 'горчак', 'tylopilus felleus',
     'свинушка', 'paxillus', 'строчок', 'gyromitra', 'волоконница', 'inocybe',
     'говорушка беловатая', 'говорушка восковатая', 'clitocybe', 'энтолома ядовитая', 'entoloma sinuatum',
     'паутинник плюшевый', 'cortinarius rubellus', 'лепиота', 'lepiota', 'рядовка ядовитая', 'рядовка тигровая',
@@ -6992,7 +7991,7 @@ function renderForecast(d) {
       box.innerHTML =
         '<img id="foragingPhotoPreview" alt="Находка" style="display:none;width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:8px;">' +
         '<div id="foragingPhotoStatus" style="font-size: 0.875rem;color:#94a3b8;margin-bottom:6px;"></div>' +
-        '<div id="foragingPhotoResults" class="cv-res-list"></div>';
+        '<div class="blur-warn-box" id="foragingPhotoResults" class="cv-res-list"></div>';
     }
     return {
       box,
@@ -7024,11 +8023,13 @@ function renderForecast(d) {
     currentAiPhotoIsLive = Boolean(input && input.id === 'aiCameraInput');
     var isFishMode = Boolean(typeof fishCatchMirrorMode !== 'undefined' && fishCatchMirrorMode);
     var isForagingMode = Boolean(typeof foragingMirrorMode !== 'undefined' && foragingMirrorMode);
+    var isPodiumMode = Boolean(typeof podiumMirrorMode !== 'undefined' && podiumMirrorMode);
     var fishEls = isFishMode ? ensureFishCatchElements() : null;
     var forageEls = isForagingMode ? ensureForagingPhotoElements() : null;
-    var statusEl = fishEls ? fishEls.status : (forageEls ? forageEls.status : document.getElementById('aiPhotoStatus'));
-    const prevEl = fishEls ? fishEls.prev : (forageEls ? forageEls.prev : document.getElementById('aiPhotoPreview'));
-    var resEl = fishEls ? fishEls.res : (forageEls ? forageEls.res : document.getElementById('aiPhotoResults'));
+    var podEls = isPodiumMode ? { box: document.getElementById('podiumCaptureBox'), prev: document.getElementById('podiumPhotoPreview'), status: document.getElementById('podiumPhotoStatus'), res: document.getElementById('podiumPhotoResults') } : null; if (podEls && podEls.box) podEls.box.style.display = 'block';
+    var statusEl = podEls ? podEls.status : (fishEls ? fishEls.status : (forageEls ? forageEls.status : document.getElementById('aiPhotoStatus')));
+    const prevEl = podEls ? podEls.prev : (fishEls ? fishEls.prev : (forageEls ? forageEls.prev : document.getElementById('aiPhotoPreview')));
+    var resEl = podEls ? podEls.res : (fishEls ? fishEls.res : (forageEls ? forageEls.res : document.getElementById('aiPhotoResults')));
     resEl.innerHTML = '';
     statusEl.textContent = 'Анализируем снимок…';
 
@@ -7060,7 +8061,7 @@ function renderForecast(d) {
           if (warnEl) {
             if (isBlurry) {
               warnEl.innerHTML = '⚠️ <b>Снимок выглядит размытым</b> — результат может быть неточным. Для лучшей точности переснимите ближе и в фокусе.';
-              warnEl.style.display = 'block';
+              warnEl.style.display = 'block'; if (document.documentElement.getAttribute('data-theme') === 'light') { warnEl.style.background = '#fef3c7'; warnEl.style.borderColor = '#f59e0b'; warnEl.style.color = '#92400e'; }
             } else {
               warnEl.style.display = 'none';
             }
@@ -7578,10 +8579,12 @@ function renderForecast(d) {
   async function identifyPhotoInApp(blob) {
     var isFishMode = Boolean(typeof fishCatchMirrorMode !== 'undefined' && fishCatchMirrorMode);
     var isForagingMode = Boolean(typeof foragingMirrorMode !== 'undefined' && foragingMirrorMode);
+    var isPodiumMode = Boolean(typeof podiumMirrorMode !== 'undefined' && podiumMirrorMode);
     var fishEls = isFishMode ? ensureFishCatchElements() : null;
     var forageEls = isForagingMode ? ensureForagingPhotoElements() : null;
-    var statusEl = fishEls ? fishEls.status : (forageEls ? forageEls.status : document.getElementById('aiPhotoStatus'));
-    var resEl = fishEls ? fishEls.res : (forageEls ? forageEls.res : document.getElementById('aiPhotoResults'));
+    var podEls = isPodiumMode ? { box: document.getElementById('podiumCaptureBox'), prev: document.getElementById('podiumPhotoPreview'), status: document.getElementById('podiumPhotoStatus'), res: document.getElementById('podiumPhotoResults') } : null; if (podEls && podEls.box) podEls.box.style.display = 'block';
+    var statusEl = podEls ? podEls.status : (fishEls ? fishEls.status : (forageEls ? forageEls.status : document.getElementById('aiPhotoStatus')));
+    var resEl = podEls ? podEls.res : (fishEls ? fishEls.res : (forageEls ? forageEls.res : document.getElementById('aiPhotoResults')));
     if (!blob && !currentAiPhotoBase64) return;
 
     const qCheck = checkAiQuota('photo');
@@ -7659,12 +8662,24 @@ function renderForecast(d) {
         titleLine = cleanSubject;
       }
 
+      if (/leuciscus\s+idus/i.test(titleLine)) { titleLine = '\u042f\u0437\u044c (Leuciscus idus)'; }
       const hasNegation = /не\s+(занес[её]н[аоы]?|входит|включен[аоы]?)\s+в\s+красную\s+книгу|обычный\s+вид|вылов\s+разреш[её]н|сбор\s+разреш[её]н/i.test(rawAnswer);
-      const aiMentionsRedBook = (isFishResult || isForagingResult) && !hasNegation && /красн(ую|ой)\s+книг|вылов\s+запрещ|сбор\s+запрещ/i.test(rawAnswer);
-      const isRedBookHit = (isFishResult && (((typeof isRedBookFish === 'function') && isRedBookFish(titleLine, '')) || aiMentionsRedBook)) ||
-                           (isForagingResult && (((typeof isRedBookForaging === 'function') && isRedBookForaging(titleLine)) || aiMentionsRedBook));
+      const aiMentionsRedBook = !hasNegation && /красн(ую|ой)\s+книг|вылов\s+запрещ|сбор\s+запрещ|поймал-отпусти/i.test(rawAnswer);
+      const isChestnutBolete = /\u043a\u0430\u0448\u0442\u0430\u043d\u043e\u0432\u044b\u0439 \u0433\u0440\u0438\u0431|\u0437\u0430\u044f\u0447\u0438\u0439 \u0433\u0440\u0438\u0431|\u0433\u0438\u0440\u043e\u043f\u043e\u0440\u0443\u0441 \u043a\u0430\u0448\u0442\u0430\u043d\u043e\u0432\u044b\u0439|gyroporus castaneus/i.test(titleLine + ' ' + rawAnswer);
+      const isRedBookHit = isChestnutBolete || aiMentionsRedBook ||
+                           ((typeof isRedBookFish === 'function') && isRedBookFish(titleLine, '')) ||
+                           ((typeof isRedBookForaging === 'function') && isRedBookForaging(titleLine));
+      const isRedBookGrowing = isRedBookHit && /раст[её]т\s+в\s+природе|снято\s+без\s+срыва/i.test(rawAnswer);
+      const isRedBookPicked  = isRedBookHit && !isRedBookGrowing && /сбор\s+запрещ|сорван|срезан/i.test(rawAnswer);
 
-      const isToxicHit = isForagingResult && (
+      const isHallucinogenHit = /\u043f\u0441\u0438\u043b\u043e\u0446\u0438\u0431|psilocyb|\u043f\u0430\u043d[\u044d\u0435]\u043e\u043b\u0443\u0441|panaeolus|\u043a\u043e\u043d\u043e\u0446\u0438\u0431\u0435|conocybe|\u0433\u0438\u043c\u043d\u043e\u043f\u0438\u043b|gymnopilus|\u0433\u0430\u043b\u043b\u044e\u0446\u0438\u043d\u043e\u0433\u0435\u043d|\u043f\u0441\u0438\u0445\u043e\u0430\u043a\u0442\u0438\u0432/i.test(titleLine + ' ' + rawAnswer);
+      if (isHallucinogenHit) {
+        statusEl.textContent = '\u041e\u0431\u044a\u0435\u043a\u0442 \u043d\u0435 \u0440\u0430\u0441\u043f\u043e\u0437\u043d\u0430\u043d.';
+        resEl.innerHTML = '<div style="font-size:0.95rem;color:#94a3b8;">\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0441\u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0440\u0430\u0441\u0442\u0435\u043d\u0438\u0435, \u0433\u0440\u0438\u0431 \u0438\u043b\u0438 \u0443\u043b\u043e\u0432 \u043a\u0440\u0443\u043f\u043d\u0435\u0435 \u0438 \u043f\u0440\u0438 \u0445\u043e\u0440\u043e\u0448\u0435\u043c \u043e\u0441\u0432\u0435\u0449\u0435\u043d\u0438\u0438.</div>';
+        return;
+      }
+
+      const isToxicHit = (isForagingResult || /\u0433\u0440\u0438\u0431|\u0431\u043e\u0440\u043e\u0432\u0438\u043a|\u043c\u0443\u0445\u043e\u043c\u043e\u0440|\u043f\u043e\u0433\u0430\u043d\u043a|amanita|rubroboletus/i.test(titleLine + ' ' + rawAnswer)) && (
         ((typeof isToxicForaging === 'function') && isToxicForaging(titleLine, rawAnswer)) ||
         /статус:\s*(смертельно\s+)?ядовит|опасн\w*\s+ядовит\w*\s+гриб|не\s+употреблять\s+в\s+пищу/i.test(rawAnswer)
       );
@@ -7673,7 +8688,66 @@ function renderForecast(d) {
       if ((isFishResult || isForagingResult) && !isRedBookHit) {
         detailLines = detailLines.filter(l => !/охранный статус|обычный вид|не\s+занес[её]н[аоы]?\s+в\s+красную\s+книгу|вылов\s+разреш[её]н|сбор\s+разреш[её]н/i.test(l));
       }
-      const bodyLines = detailLines.join('<br>');
+      let scoreBannerHtml = '';
+      const scoreIdx = detailLines.findIndex(l => /оценка состояния:\s*(\d{1,3})\s*\/\s*100/i.test(l));
+      if (scoreIdx >= 0) {
+        const scLine = detailLines[scoreIdx];
+        const mSc = scLine.match(/оценка состояния:\s*(\d{1,3})\s*\/\s*100(?:\s*[—\-–:]\s*(.*))?/i);
+        if (mSc) {
+          const val = Math.max(0, Math.min(100, parseInt(mSc[1], 10)));
+          const verdict = (mSc[2] || '').trim() || (val >= 80 ? 'Ты молодец! Растение в отличной форме' : val >= 55 ? 'Есть небольшие недочёты — легко поправить' : 'Растению нужна срочная помощь');
+          const cls = val >= 80 ? '' : (val >= 55 ? ' warn' : ' bad');
+          const fillCol = val >= 80 ? '#10b981' : (val >= 55 ? '#f59e0b' : '#ef4444');
+          const emoji = val >= 80 ? '🏆' : (val >= 55 ? '🌤' : '🩺');
+          scoreBannerHtml = '<div class="plant-score-card' + cls + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<span style="font-weight:800;font-size:1.05rem;">' + emoji + ' Оценка: ' + val + ' из 100</span>' +
+              '<span style="font-size:0.8rem;font-weight:700;opacity:0.85;">оценка по фото</span>' +
+            '</div>' +
+            '<div class="plant-score-bar"><div class="plant-score-fill" style="width:' + val + '%;background:' + fillCol + ';"></div></div>' +
+            '<div style="font-size:0.95rem;font-weight:600;line-height:1.35;">' + verdict + '</div>' +
+          '</div>';
+          detailLines.splice(scoreIdx, 1);
+          var subjLow = (cleanSubject + ' ' + titleLine).toLowerCase();
+          var isFishCatHit = isFishResult || /\u0449\u0443\u043a|\u043e\u043a\u0443\u043d|\u0441\u0443\u0434\u0430\u043a|\u043b\u0435\u0449|\u043a\u0430\u0440\u0430\u0441|\u043a\u0430\u0440\u043f|\u0444\u043e\u0440\u0435\u043b|\u0445\u0430\u0440\u0438\u0443\u0441|\u0440\u044b\u0431|esox|perca|sander/i.test(subjLow);
+          var isForageCatHit = !isFishCatHit && (isForagingResult || /\u0431\u043e\u0440\u043e\u0432\u0438\u043a|\u0431\u0435\u043b\u044b\u0439 \u0433\u0440\u0438\u0431|\u043f\u043e\u0434\u043e\u0441\u0438\u043d\u043e\u0432|\u043f\u043e\u0434\u0431\u0435\u0440[\u0435\u0451]\u0437\u043e\u0432|\u043c\u0430\u0441\u043b[\u0435\u0451]\u043d|\u043b\u0438\u0441\u0438\u0447\u043a|\u043e\u043f[\u0435\u0451]\u043d|\u0433\u0440\u0443\u0437\u0434|\u0440\u044b\u0436\u0438\u043a|\u0433\u0440\u0438\u0431|\u044f\u0433\u043e\u0434|\u043c\u043e\u0440\u043e\u0448\u043a|\u0431\u0440\u0443\u0441\u043d\u0438\u043a|\u0447\u0435\u0440\u043d\u0438\u043a|\u0433\u043e\u043b\u0443\u0431\u0438\u043a|boletus|leccinum|suillus/i.test(subjLow));
+          var isWindowHit = /\u043e\u0440\u0445\u0438\u0434\u0435|\u0444\u0430\u043b\u0435\u043d\u043e\u043f\u0441\u0438\u0441|\u0444\u0438\u0430\u043b\u043a|\u0441\u0435\u043d\u043f\u043e\u043b|\u0433\u0435\u0440\u0430\u043d|\u043f\u0435\u043b\u0430\u0440\u0433\u043e\u043d|\u0444\u0438\u043a\u0443\u0441|\u043c\u043e\u043d\u0441\u0442\u0435\u0440|\u0433\u043e\u0440\u0448\u043e\u043a|\u043a\u043e\u043c\u043d\u0430\u0442\u043d/i.test(subjLow);
+          var isFlowerHit = !isWindowHit && /\u0440\u043e\u0437\u0430|\u043f\u0438\u043e\u043d|\u0433\u043e\u0440\u0442\u0435\u043d\u0437|\u0442\u044e\u043b\u044c\u043f\u0430\u043d|\u043b\u0438\u043b\u0438|\u0445\u0440\u0438\u0437\u0430\u043d\u0442\u0435\u043c|\u0433\u0435\u043e\u0440\u0433\u0438\u043d|\u043a\u043b\u0435\u043c\u0430\u0442\u0438\u0441|\u0444\u043b\u043e\u043a\u0441|\u0430\u0441\u0442\u0440/i.test(subjLow);
+          var detectedCat = isFishCatHit ? 'fishing' : (isForageCatHit ? 'foraging' : (isWindowHit ? 'window' : (isFlowerHit ? 'flowers' : 'garden')));
+
+          window._lastPhotoScoreObj = {
+            score: val,
+            title: (cleanSubject || titleLine || '\u0423\u0440\u043e\u0436\u0430\u0439').slice(0, 70),
+            verdict: verdict.slice(0, 140),
+            autoCat: detectedCat
+          };
+          var isRbFishNeedConfirm = isRedBookHit && isFishCatHit;
+          var isRbBlocked = isRedBookPicked || (isRedBookHit && !isRbFishNeedConfirm && !isRedBookGrowing);
+          if (val >= 75 && !isToxicHit && !isRbBlocked && currentAiPhotoIsLive) {
+            scoreBannerHtml +=
+              '<div style="margin-top:9px;padding-top:8px;border-top:1px dashed rgba(148,163,184,0.3);display:flex;flex-direction:column;gap:6px;">' +
+                (isRedBookGrowing ? '<div style="font-size:0.84rem;color:#86efac;font-weight:700;">\ud83d\udcd5 \u041a\u0440\u0430\u0441\u043d\u0430\u044f \u043a\u043d\u0438\u0433\u0430 (\u0441\u043d\u044f\u0442\u043e \u0432 \u043f\u0440\u0438\u0440\u043e\u0434\u0435 \u0431\u0435\u0437 \u0441\u0440\u044b\u0432\u0430) \u2014 \u0434\u043e\u043f\u0443\u0441\u043a\u0430\u0435\u0442\u0441\u044f \u043d\u0430 \u041f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b!</div>' : '') +
+                (isRbFishNeedConfirm ? '<label style="display:flex;align-items:flex-start;gap:7px;font-size:0.84rem;color:#fde047;background:rgba(127,29,29,0.45);padding:7px 9px;border-radius:9px;cursor:pointer;"><input type="checkbox" id="rbFishReleasedChk" onchange="var b=document.getElementById(\'btnPublishPodium\');if(b)b.disabled=!this.checked;" style="margin-top:2px;"><span>\ud83d\udc1f <b>\u041a\u0440\u0430\u0441\u043d\u0430\u044f \u043a\u043d\u0438\u0433\u0430:</b> \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0430\u044e, \u0447\u0442\u043e \u0440\u044b\u0431\u0430 \u0430\u043a\u043a\u0443\u0440\u0430\u0442\u043d\u043e \u0441\u043d\u044f\u0442\u0430 \u0441 \u043a\u0440\u044e\u0447\u043a\u0430 \u0438 \u043e\u0442\u043f\u0443\u0449\u0435\u043d\u0430 \u043e\u0431\u0440\u0430\u0442\u043d\u043e \u0432 \u0432\u043e\u0434\u043e\u0451\u043c</span></label>' : '') +
+                '<div style="display:flex;gap:6px;align-items:center;">' +
+                  '<select id="podiumCatSelect" style="flex:1;padding:7px 8px;border-radius:9px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;font-size:0.88rem;font-weight:600;">' +
+                    '<option value="garden"' + (detectedCat === 'garden' ? ' selected' : '') + '>\ud83c\udf45 \u041e\u0433\u043e\u0440\u043e\u0434 \u0438 \u0442\u0435\u043f\u043b\u0438\u0446\u0430</option>' +
+                    '<option value="flowers"' + (detectedCat === 'flowers' ? ' selected' : '') + '>\ud83c\udf38 \u0426\u0432\u0435\u0442\u043d\u0438\u043a \u0438 \u0441\u0430\u0434</option>' +
+                    '<option value="foraging"' + (detectedCat === 'foraging' ? ' selected' : '') + '>\ud83c\udf44 \u0413\u0440\u0438\u0431\u044b \u0438 \u044f\u0433\u043e\u0434\u044b</option>' +
+                    '<option value="fishing"' + (detectedCat === 'fishing' ? ' selected' : '') + '>\ud83d\udc1f \u0420\u044b\u0431\u0430\u043b\u043a\u0430</option>' +
+                    '<option value="window"' + (detectedCat === 'window' ? ' selected' : '') + '>\ud83e\udeb4 \u041c\u043e\u0439 \u043f\u043e\u0434\u043e\u043a\u043e\u043d\u043d\u0438\u043a</option>' +
+                  '</select>' +
+                  '<button type="button" id="btnPublishPodium"' + (isRbFishNeedConfirm ? ' disabled' : '') + ' onclick="publishLastPhotoToPodium()" style="padding:7px 12px;border-radius:9px;border:none;background:#f59e0b;color:#fff;font-weight:800;font-size:0.88rem;cursor:pointer;white-space:nowrap;">\ud83c\udfc6 \u041d\u0430 \u043f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b</button>' +
+                '</div>' +
+                '<button type="button" onclick="shareHarvestToSntChat()" style="width:100%;padding:7px 10px;border-radius:9px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;font-weight:700;font-size:0.88rem;cursor:pointer;">\ud83d\udcf2 \u041f\u043e\u0445\u0432\u0430\u0441\u0442\u0430\u0442\u044c\u0441\u044f \u0432 \u0447\u0430\u0442 \u0421\u041d\u0422</button>' +
+              '</div>';
+          } else if (isPodiumMode && !isToxicHit && !isRedBookHit) {
+            scoreBannerHtml += '<div style="margin-top:7px;font-size:0.85rem;opacity:0.85;">\u0414\u043b\u044f \u041f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b\u0430 \u043d\u0443\u0436\u043d\u043e \u043e\u0442 <b>75 \u0431\u0430\u043b\u043b\u043e\u0432</b> (\u0434\u043b\u044f \u0440\u044b\u0431\u0430\u043b\u043a\u0438 \u0438 \u0442\u0438\u0445\u043e\u0439 \u043e\u0445\u043e\u0442\u044b \u0441\u043d\u0438\u043c\u0438\u0442\u0435 \u043e\u0434\u0438\u043d \u0433\u043b\u0430\u0432\u043d\u044b\u0439 \u0442\u0440\u043e\u0444\u0435\u0439 \u043a\u0440\u0443\u043f\u043d\u0435\u0435).</div>';
+          }
+          if (isPodiumMode) { detailLines = []; }
+        }
+      }
+      if (isPodiumMode) { detailLines = []; if (!scoreBannerHtml && !isToxicHit && !isRedBookHit) { scoreBannerHtml = '<div style="font-size:0.92rem;color:#fbbf24;margin-top:6px;">\u26a0\ufe0f \u0414\u043b\u044f \u041f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b\u0430 \u043d\u0443\u0436\u0435\u043d \u0431\u043e\u043b\u0435\u0435 \u0447\u0451\u0442\u043a\u0438\u0439 \u043a\u0430\u0434\u0440 \u043a\u0440\u0443\u043f\u043d\u044b\u043c \u043f\u043b\u0430\u043d\u043e\u043c \u2014 \u043f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u0435\u0440\u0435\u0441\u043d\u044f\u0442\u044c \u043f\u0440\u0438 \u0445\u043e\u0440\u043e\u0448\u0435\u043c \u043e\u0441\u0432\u0435\u0449\u0435\u043d\u0438\u0438.</div>'; } }
+      const bodyLines = scoreBannerHtml + detailLines.join('<br>');
 
       let redBookBannerHtml = '';
       if (isToxicHit) {
@@ -7682,13 +8756,13 @@ function renderForecast(d) {
             '<b>☠️ ОПАСНО ДЛЯ ЖИЗНИ — ядовитый или несъедобный вид!</b><br>' +
             'Ни в коем случае <b>не берите в корзину и не пробуйте на вкус</b>. После прикосновения тщательно вымойте руки.' +
           '</div>';
-      } else if (isRedBookHit && isFishResult) {
+      } else if (isRedBookHit && (isFishResult || isFishCatHit)) {
         redBookBannerHtml =
           '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size: 1rem;line-height:1.45;color:#fee2e2;">' +
             '<b>📕 Красная книга — вылов запрещён законом!</b><br>' +
             'При случайной поимке максимально аккуратно снимите рыбу с крючка <b>мокрыми руками</b> (не берите за жабры и не кладите на землю) и <b>сразу отпустите обратно в водоём</b>.' +
           '</div>';
-      } else if (isRedBookHit && isForagingResult) {
+      } else if (isRedBookHit && !isFishResult && !isFishCatHit) {
         redBookBannerHtml =
           '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size: 1rem;line-height:1.45;color:#fee2e2;">' +
             '<b>📕 Красная книга — сбор запрещён законом!</b><br>' +
@@ -7814,7 +8888,7 @@ function renderForecast(d) {
   }
 
   // Для будущего подключения Варианта 2 (Cloudflare Worker + Gemini):
-  const CLOUDFLARE_AI_PROXY_URL = ['https://functions.', 'yandexcloud.net/', 'd4e4ch184esh9gquipu5'].join('');
+  const CLOUDFLARE_AI_PROXY_URL = YANDEX_PROXY_ENDPOINT;
 
 
   function openWikiReader(title, htmlBody) {
@@ -8030,7 +9104,7 @@ function renderForecast(d) {
     if (tempTxt && tempTxt !== '--°C') ctxParts.push('погода сейчас ' + tempTxt);
     if (soilTxt && soilTxt !== '--°C') ctxParts.push('почва ' + soilTxt);
 
-    ansBox.classList.add('open');
+    ansBox.classList.add('open'); ansBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); ansBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     ansBox.innerHTML = '<span style="color:#94a3b8;">⏳ Ищем ответ в справочнике…</span>';
     if (btn) btn.disabled = true;
 
@@ -8042,7 +9116,7 @@ function renderForecast(d) {
         var res = await fetch(CLOUDFLARE_AI_PROXY_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question: qRaw, context: ctxParts.join(', ') })
+          body: JSON.stringify(Object.assign({ question: qRaw, context: ctxParts.join(', '), region: (typeof cfg !== 'undefined' && cfg ? (cfg.region || cfg.name) : ''), lat: (typeof cfg !== 'undefined' && cfg ? cfg.lat : null), lon: (typeof cfg !== 'undefined' && cfg ? cfg.lon : null) }, window._pendingAiMeta || {}))
         });
         var j = await res.json();
         if (j && j.answer) finalReply = j.answer.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
@@ -8059,7 +9133,7 @@ function renderForecast(d) {
       }
     }
 
-    ansBox.innerHTML = '<div style="font-size: 0.875rem;color:#34d399;font-weight:700;margin-bottom:6px;">📋 Ответ справочника (' + dateStr + '):</div>' + finalReply;
+    ansBox.innerHTML = '<div style="font-size: 0.875rem;color:#34d399;font-weight:700;margin-bottom:6px;">📋 ' + (window._pendingAiTitle || 'Ответ справочника') + ' (' + dateStr + '):</div>' + finalReply;
 
     if (btn) btn.disabled = false;
   }
@@ -8089,14 +9163,37 @@ function renderForecast(d) {
   };
 
   function getDjRegionName() {
-    if (!cfg) return 'Средняя полоса России';
-    const rawAll = [String(cfg.region || ''), String(cfg.name || '')].join(', ');
-    const parts = rawAll.split(',').map(s => s.trim()).filter(Boolean);
-    const regPart = parts.find(p => /(?:обл(?:асть|\.)?|край|респ(?:ублика|\.)?|округ|АО|МО)(?:$|\s)/i.test(p));
-    if (regPart) {
-      return regPart.replace(/\bобласть\b/gi, 'обл').replace(/\bобл\./gi, 'обл').replace(/\s+/g, ' ').trim();
+    if (!cfg) return 'Центральная Россия';
+    const r = [String(cfg.region || ''), String(cfg.name || '')].join(', ').toLowerCase();
+    const nLat = Number(cfg.lat);
+    const nLon = Number(cfg.lon);
+    const hasCoords = Number.isFinite(nLat) && Number.isFinite(nLon) && (Math.abs(nLat) > 1 || Math.abs(nLon) > 1);
+
+    if (hasCoords) {
+      if (nLat >= 54.2 && nLat <= 55.4 && nLon >= 19.5 && nLon <= 23.0) return 'Калининградская обл';
+      if (nLat >= 43.3 && nLat <= 45.1 && nLon >= 36.8 && nLon <= 40.3) return 'Черноморское побережье и субтропики';
+      if (nLat >= 43.0 && nLat <= 48.2 && nLon >= 37.5 && nLon <= 45.5) return 'Кубань и степной Юг';
+      if (nLat >= 58.0 && nLat <= 62.0 && nLon >= 27.5 && nLon <= 36.5) return 'Северо-Запад';
+      if (nLat > 62.0) return 'Север и Арктика';
+      if (nLat >= 50.0 && nLat <= 53.6 && nLon >= 34.5 && nLon <= 43.0) return 'Черноземье';
+      if (nLat >= 53.6 && nLat <= 58.5 && nLon >= 31.0 && nLon <= 44.5) return 'Центральная Россия';
+      if (nLat >= 48.5 && nLat <= 57.5 && nLon >= 44.5 && nLon <= 54.0) return 'Среднее Поволжье';
+      if (nLat >= 51.0 && nLat <= 61.5 && nLon >= 54.0 && nLon <= 66.0) return 'Урал';
+      if (nLat >= 50.0 && nLat <= 59.0 && nLon >= 66.0 && nLon <= 96.0) return 'Южная Сибирь';
+      if (nLat >= 42.0 && nLat <= 56.0 && nLon >= 125.0 && nLon <= 145.0) return 'Дальний Восток';
     }
-    return parts[0] || 'Средняя полоса России';
+
+    if (/калининград/.test(r)) return 'Калининградская обл';
+    if (/сочи|адлер|туапсе|геленджик|новороссийск|анапа|лазаревск|субтропик|черноморск/.test(r)) return 'Черноморское побережье и субтропики';
+    if (/краснодар|кубан|адыге|ростов|ставропол|крым|севастопол|астрахан|калмык/.test(r)) return 'Кубань и степной Юг';
+    if (/воронеж|белгород|курск|липецк|тамбов|орлов|орёл/.test(r)) return 'Черноземье';
+    if (/петербург|спб|ленинград|новгород|псков|карел|вологод/.test(r)) return 'Северо-Запад';
+    if (/архангел|мурманск|коми|хмао|янао|якут|саха|магадан|камчат|север/.test(r)) return 'Север и Арктика';
+    if (/татарстан|самар|саратов|волгоград|нижегород|ульянов|пенз|чуваш|марий|мордов|поволж/.test(r)) return 'Среднее Поволжье';
+    if (/свердлов|екатеринбург|челябинск|перм|башкортостан|башкир|удмурт|оренбург|курган|тюмен|урал/.test(r)) return 'Урал';
+    if (/новосибир|омск|томск|кемеров|алтай|красноярск|иркутск|хакас|бурят|сибир/.test(r)) return 'Южная Сибирь';
+    if (/примор|владивосток|хабаровск|амурск|сахалин|дальний восток/.test(r)) return 'Дальний Восток';
+    return 'Центральная Россия';
   }
 
   function getDjFavoritesMap() {
@@ -8304,7 +9401,7 @@ function renderForecast(d) {
     }
   }
 
-  function askAgronomFromJournal(cardId) {
+  function askAgronomFromJournal(cardId) { if (typeof switchBottomTab === 'function') switchBottomTab('agronom'); if (typeof switchAiSubTab === 'function') switchAiSubTab('ask'); if (typeof switchBottomTab === 'function') switchBottomTab('agronom');
     const card = findDjCardById(cardId);
     if (!card) return;
     const inp = document.getElementById('aiQuestionInput');
@@ -8326,12 +9423,13 @@ function renderForecast(d) {
     const dateSub = card.date ? '<span style="font-size: 0.875rem;color:#94a3b8;">' + formatDjDayLabel(card.date) + '</span>' : '';
 
     const safeTitleEsc = String(card.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").split(String.fromCharCode(39)).join("&#39;");
-    const photoBlockHtml = card.photoUrl
+    const showCardPhoto = Boolean(card.photoUrl);
+    const photoBlockHtml = showCardPhoto
       ? '<div style="margin:7px 0 8px;"><div style="position:relative;cursor:zoom-in;" onclick="openDjCardPhoto(\'' + card.id + '\')"><img src="' + getDjFastPreviewUrl(card.photoUrl) + '" data-full-src="' + card.photoUrl + '" alt="' + safeTitleEsc + '" referrerpolicy="no-referrer" loading="lazy" onerror="if(this.dataset.fullSrc&&this.src!==this.dataset.fullSrc){this.src=this.dataset.fullSrc;return;}if(this.parentElement&&this.parentElement.parentElement)this.parentElement.parentElement.hidden=true;" style="width:100%;max-height:230px;object-fit:cover;object-position:center 22%;border-radius:10px;border:1px solid rgba(148,163,184,0.22);display:block;"><span style="position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,0.75);color:#f8fafc;font-size: 0.875rem;padding:2px 7px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);">🔍 Полное фото</span></div></div>'
       : '';
 
     return (
-      '<div class="dj-card">' +
+      '<div class="dj-card' + ((card.type === 'modern' || card.type === 'unusual') ? ' dj-card-accent' : '') + '">' +
         '<div class="dj-card-top">' +
           '<div><span class="dj-card-badge">' + (card.badge || '🌿 Совет дня') + '</span>' + neighborBadge + '</div>' +
           dateSub +
@@ -8344,11 +9442,42 @@ function renderForecast(d) {
             (isLiked ? '❤️ В избранном' : '🤍 В избранное') +
             (likesCount > 0 ? ' <span style="opacity:0.8;">(' + likesCount + ')</span>' : '') +
           '</button>' +
-          '<button type="button" class="dj-ask-btn" onclick="askAgronomFromJournal(\'' + card.id + '\')">💬 Подробнее у агронома</button>' +
+          '<button type="button" class="dj-ask-btn" onclick="askAgronomFromJournal(\'' + card.id + '\')">💬 Спросить помощника</button>' +
         '</div>' +
       '</div>'
     );
   }
+
+  function isLocalWeatherAlertRelevant(card) {
+    if (!card || card.type !== 'weather_tip') return true;
+    if (typeof weatherCache === 'undefined' || !weatherCache || !weatherCache.current) return true;
+    const txt = ((card.title || '') + ' ' + (card.text || '')).toLowerCase();
+    const curWind = Number(weatherCache.current.wind_speed_10m || 0);
+    const curGust = Number(weatherCache.current.wind_gusts_10m || curWind);
+    const dayMaxWind = (weatherCache.daily && Array.isArray(weatherCache.daily.wind_speed_10m_max)) ? Number(weatherCache.daily.wind_speed_10m_max[14] || 0) : 0;
+    const isKmh = !(weatherCache.current_units && weatherCache.current_units.wind_speed_10m === 'm/s'); const maxWindMs = Math.max(curWind, curGust, dayMaxWind) / (isKmh ? 3.6 : 1);
+
+    if (/ветер|ветра|ветре|шторм|порыв/.test(txt) && maxWindMs < 11) return false;
+    const tMinNext = (weatherCache.daily && Array.isArray(weatherCache.daily.temperature_2m_min)) ? Number(weatherCache.daily.temperature_2m_min[14] || 0) : 0;
+    if (/замороз|мороз|похолодан/.test(txt) && tMinNext > 1 && Number(weatherCache.current.temperature_2m || 0) > 2) return false;
+    return true;
+  }
+
+  function renderGardenJournalTips() {
+    const slot = document.getElementById('gardenDailyJournalTips');
+    if (!slot || !djState || !Array.isArray(djState.issues) || !djState.issues.length) return;
+    const todayIss = djState.issues[0];
+    if (!todayIss || !Array.isArray(todayIss.cards)) return;
+    const actionCards = todayIss.cards.filter(c => c && (c.type === 'task' || c.type === 'antitrend' || (c.type === 'weather_tip' && isLocalWeatherAlertRelevant(c))));
+    if (!actionCards.length) { slot.innerHTML = ''; return; }
+    slot.innerHTML = actionCards.map(c => {
+      const badge = c.badge ? `<span style="font-weight:700;">${c.badge}:</span> ` : '';
+      const title = c.title ? `<b>${c.title}</b> — ` : '';
+      return `<div class="advice-item" style="border-top:1px dashed rgba(251,191,36,0.22);padding-top:9px;margin-top:9px;">${badge}${title}${c.text || ''}</div>`;
+    }).join('');
+  }
+
+
 
   function renderDachaJournalContent() {
     const area = document.getElementById('djContentArea');
@@ -8393,7 +9522,9 @@ function renderForecast(d) {
     (djState.popular || []).forEach(p => { if (p && p.id) likesById[p.id] = p.likes; });
 
     area.innerHTML = djState.issues.map(function(iss) {
-      const sortedDayCards = (iss.cards || []).slice().sort((a, b) => (b && b.photoUrl ? 1 : 0) - (a && a.photoUrl ? 1 : 0));
+      const isIdeaType = (c) => c && (c.type === 'classic' || c.type === 'novelty' || c.type === 'idea' || c.type === 'modern' || c.type === 'unusual');
+      const filteredDayCards = (iss.cards || []).filter(isIdeaType);
+      const sortedDayCards = (filteredDayCards.length ? filteredDayCards : (iss.cards || [])).slice().sort((a, b) => (b && b.photoUrl ? 1 : 0) - (a && a.photoUrl ? 1 : 0));
       const cardsHtml = sortedDayCards.map(function(c) {
         const mergedCard = { ...c, date: iss.date, likes: likesById[c.id] || 0 };
         return renderSingleDjCardHtml(mergedCard, favMap, false);
@@ -8408,7 +9539,41 @@ function renderForecast(d) {
           cardsHtml +
         '</div>'
       );
-    }).join('');
+        }).join('') +
+    (djState.noMoreArchive
+      ? '<div style="text-align:center;font-size:0.875rem;color:#94a3b8;padding:10px 0 4px;">\u0412\u044b \u043f\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u043b\u0438 \u0432\u0441\u0435 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u0435 \u0432\u044b\u043f\u0443\u0441\u043a\u0438</div>'
+      : '<div style="margin-top:10px;"><button type="button" id="djLoadMoreBtn" onclick="loadMoreDachaJournal()" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#38bdf8;font-weight:700;font-size:0.95rem;cursor:pointer;">' +
+        (djState.loadingMore ? '\u23f3 \u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c \u0435\u0449\u0451 5 \u0434\u043d\u0435\u0439\u2026' : '\ud83d\udcc5 \u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0435\u0449\u0451 5 \u0434\u043d\u0435\u0439') +
+        '</button></div>');
+  }
+
+  async function loadMoreDachaJournal() {
+    if (djState.loadingMore || djState.noMoreArchive) return;
+    const regionName = getDjRegionName();
+    djState.loadingMore = true;
+    renderDachaJournalContent();
+    const currentOffset = Array.isArray(djState.issues) ? djState.issues.length : 5;
+    const prevCount = currentOffset;
+    const data = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'journal_feed',
+        region: regionName,
+        lat: cfg ? Number(cfg.lat) : null,
+        lon: cfg ? Number(cfg.lon) : null,
+        days: 5,
+        offset: currentOffset
+      })
+    }, 28000);
+    djState.loadingMore = false;
+    if (data && Array.isArray(data.issues) && data.issues.length) {
+      djState.issues = mergeDjArchiveIssues(regionName, data.issues);
+      if (djState.issues.length <= prevCount) djState.noMoreArchive = true;
+    } else {
+      djState.noMoreArchive = true;
+    }
+    renderDachaJournalContent();
   }
 
   async function loadDachaJournal() {
@@ -8416,6 +9581,7 @@ function renderForecast(d) {
     djState.issues = getDjArchiveIssues(regionName);
     djState.popular = [];
     djState.loading = true;
+    if (typeof renderGardenJournalTips === 'function') renderGardenJournalTips();
     updateDjHeaderUI();
     if (djState.isOpen) renderDachaJournalContent();
 
@@ -8433,8 +9599,10 @@ function renderForecast(d) {
       body: JSON.stringify({
         action: 'journal_feed',
         region: regionName,
+        lat: cfg ? Number(cfg.lat) : null,
+        lon: cfg ? Number(cfg.lon) : null,
         weatherHint: weatherHint,
-        days: 3
+        days: 5, offset: 0
       })
     }, 26000);
 
@@ -8446,6 +9614,7 @@ function renderForecast(d) {
       djState.popular = data.popular;
     }
 
+    if (typeof renderGardenJournalTips === 'function') renderGardenJournalTips();
     updateDjHeaderUI();
     if (djState.isOpen) renderDachaJournalContent();
   }
@@ -8587,6 +9756,8 @@ function renderForecast(d) {
 
     const fontMode = localStorage.getItem('moya_dacha_font_mode_v1') || 'large';
     document.documentElement.setAttribute('data-font', fontMode);
+      var navMode = localStorage.getItem('moya_dacha_nav_mode_v1') || 'tabs';
+      document.documentElement.setAttribute('data-nav', navMode);
 
     const bAuto = document.getElementById('themeBtnAuto');
     const bLight = document.getElementById('themeBtnLight');
@@ -8622,6 +9793,519 @@ function renderForecast(d) {
   applyAppThemeAndFont();
 </script>
 
+<nav class="bottom-nav-bar" id="bottomNavBar">
+  <div class="bottom-nav-inner">
+    <button type="button" class="bottom-nav-btn active" data-tab="home" onclick="switchBottomTab('home')"><span class="nav-ico">&#127969;</span><span class="nav-lbl">&#1059;&#1095;&#1072;&#1089;&#1090;&#1086;&#1082;</span></button>
+    <button type="button" class="bottom-nav-btn" data-tab="agronom" onclick="switchBottomTab('agronom')"><span class="nav-badge-dot"></span><span class="nav-ico">&#127793;</span><span class="nav-lbl">&#1055;&#1086;&#1084;&#1086;&#1097;&#1085;&#1080;&#1082;</span></button>
+    <button type="button" class="bottom-nav-btn" data-tab="journal" onclick="switchBottomTab('journal')"><span class="nav-badge-dot"></span><span class="nav-ico">&#128161;</span><span class="nav-lbl">&#1048;&#1076;&#1077;&#1080;</span></button>
+    <button type="button" class="bottom-nav-btn" data-tab="nature" onclick="switchBottomTab('nature')"><span class="nav-badge-dot"></span><span class="nav-ico">&#127794;</span><span class="nav-lbl">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></button>
+    <button type="button" class="bottom-nav-btn" data-tab="podium" onclick="switchBottomTab('podium')"><span class="nav-badge-dot"></span><span class="nav-ico">🏆</span><span class="nav-lbl">Пьедестал</span></button>
+  </div>
+</nav>
+<script>
+(function(){
+  var TABS={agronom:['aiAssistantSection'],journal:['journalSection'],nature:['fishingSection','fishSpeciesSection','foragingSection','birdsSection','astroSection'],podium:['podiumSection']};
+  var ALL=['aiAssistantSection','journalSection','fishingSection','fishSpeciesSection','foragingSection','birdsSection','astroSection','podiumSection'];
+
+  function todayKey(){
+    var d=new Date();
+    return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  }
+
+  function updateNavBadges(activeTab){
+    var tk=todayKey();
+    if(activeTab==='journal'||activeTab==='nature'||activeTab==='agronom'){
+      try{localStorage.setItem('md_seen_tab_'+activeTab,tk);}catch(_){}
+    }
+    var seenJ='',seenN='',seenA='';
+    try{
+      seenJ=localStorage.getItem('md_seen_tab_journal')||'';
+      seenN=localStorage.getItem('md_seen_tab_nature')||'';
+      seenA=localStorage.getItem('md_seen_tab_agronom')||'';
+    }catch(_){}
+
+    var teaser=document.getElementById('djCollapsedTeaser');
+    var hasJournalReady=teaser&&teaser.textContent&&teaser.textContent.trim().length>8;
+    var jBtn=document.querySelector('#bottomNavBar .bottom-nav-btn[data-tab="journal"]');
+    if(jBtn)jBtn.classList.toggle('has-new',Boolean(hasJournalReady&&seenJ!==tk&&activeTab!=='journal'));
+
+    var nBtn=document.querySelector('#bottomNavBar .bottom-nav-btn[data-tab="nature"]');
+    if(nBtn)nBtn.classList.toggle('has-new',Boolean(seenN!==tk&&activeTab!=='nature'));
+
+    var aBtn=document.querySelector('#bottomNavBar .bottom-nav-btn[data-tab="agronom"]');
+    if(aBtn)aBtn.classList.toggle('has-new',Boolean(!seenA&&activeTab!=='agronom'));
+  }
+
+  window.applyNavLayout=function(t){
+    var m=localStorage.getItem('moya_dacha_nav_mode_v1')||'tabs';
+    document.documentElement.setAttribute('data-nav',m);
+    var b1=document.getElementById('navBtnTabs'),b2=document.getElementById('navBtnClassic');
+    if(b1)b1.classList.toggle('active',m==='tabs');if(b2)b2.classList.toggle('active',m==='classic');
+    var a=t||sessionStorage.getItem('moya_dacha_active_tab_v1')||'home';
+    document.documentElement.setAttribute('data-active-tab',a);
+    document.querySelectorAll('#bottomNavBar .bottom-nav-btn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===a);});
+    var ab=document.querySelector('.layout-btn-bar');
+    var box=ab&&ab.parentNode?ab.parentNode:document.body;
+    var hdr=document.querySelector('.header'),pb=document.getElementById('placesBar');
+    Array.prototype.slice.call(box.children).forEach(function(el){
+      var tag=(el.tagName||'').toUpperCase();
+      if(tag==='SCRIPT'||tag==='STYLE'||tag==='NAV')return;
+      if(el.classList.contains('modal-backdrop')||el.classList.contains('photo-modal')||el.id==='sensorAlertBanner')return;
+      if(m==='classic'){el.classList.remove('nav-tab-hidden');return;}
+      if(el===hdr||el===pb){el.classList.remove('nav-tab-hidden');return;}
+      var id=el.id||'';
+      if(a==='home'){
+        if(ALL.indexOf(id)>=0)el.classList.add('nav-tab-hidden');else el.classList.remove('nav-tab-hidden');
+      }else{
+        if((TABS[a]||[]).indexOf(id)>=0)el.classList.remove('nav-tab-hidden');else el.classList.add('nav-tab-hidden');
+      }
+    });
+    if(m==='tabs'&&a==='journal'){var d=document.getElementById('djBodyBox');if(d&&d.style.display==='none'&&typeof toggleDachaJournal==='function')toggleDachaJournal();}if(m==='tabs'&&a==='podium'&&typeof initPodiumTab==='function'){initPodiumTab();}
+    var ds=document.getElementById('djHomeTeaserText');
+    if(ds&&typeof djState!=='undefined'&&djState.issues&&djState.issues[0]&&Array.isArray(djState.issues[0].cards)){
+      var nov=djState.issues[0].cards.find(function(c){return c&&c.type==='novelty';})||djState.issues[0].cards.find(function(c){return c&&c.type==='classic';});
+      if(nov&&nov.title)ds.textContent=nov.title;
+    }
+    updateNavBadges(a);
+  };
+  window.switchBottomTab=function(t){try{sessionStorage.setItem('moya_dacha_active_tab_v1',t);}catch(_){}window.applyNavLayout(t);window.scrollTo({top:0,behavior:'smooth'});};
+  window.setAppNavMode=function(m){try{localStorage.setItem('moya_dacha_nav_mode_v1',m);}catch(_){}window.applyNavLayout(m==='tabs'?'home':null);};
+  setInterval(function(){updateNavBadges(sessionStorage.getItem('moya_dacha_active_tab_v1')||'home');},3000);
+  window.applyNavLayout('home');
+})();
+</script>
+<script>
+  window.switchAiSubTab = function(mode) {
+    var panes = { photo: 'aiPanePhoto', fert: 'aiPaneFert', ask: 'aiPaneAsk' };
+    Object.keys(panes).forEach(function(k) {
+      var el = document.getElementById(panes[k]);
+      if (el) el.classList.toggle('ai-pane-hidden', k !== mode);
+    });
+    document.querySelectorAll('#aiAssistantSection .ai-mode-tab').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-aimode') === mode);
+    });
+    window._pendingAiMeta = null;
+    window._pendingAiTitle = '';
+  };
+
+  window.runFertScheme = function(presetCulture) {
+    var inp = document.getElementById('fertCultureInput');
+    var culture = presetCulture || (inp ? inp.value.trim() : '');
+    if (!culture) {
+      if (inp) inp.focus();
+      return;
+    }
+    if (inp && presetCulture) inp.value = presetCulture;
+    var qInp = document.getElementById('aiQuestionInput');
+    if (qInp) {
+      qInp.value = '\u041f\u043e\u0434\u043a\u043e\u0440\u043c\u043a\u0430: ' + culture;
+    }
+    window._pendingAiMeta = { mode: 'fert', culture: culture };
+    window._pendingAiTitle = '\ud83c\udf3f \u041f\u043e\u0434\u043a\u043e\u0440\u043c\u043a\u0430: ' + culture;
+    if (typeof askAiSearch === 'function') {
+      askAiSearch().finally(function() { window._pendingAiMeta = null; window._pendingAiTitle = ''; });
+    }
+  };
+
+  window.runMixCheck = function() {
+    var d1 = (document.getElementById('mixDrug1')?.value || '').trim();
+    var d2 = (document.getElementById('mixDrug2')?.value || '').trim();
+    if (!d1 || !d2) {
+      if (!d1) document.getElementById('mixDrug1')?.focus();
+      else document.getElementById('mixDrug2')?.focus();
+      return;
+    }
+    var pair = d1 + ' + ' + d2;
+    var qInp = document.getElementById('aiQuestionInput');
+    if (qInp) {
+      qInp.value = '\u0421\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u043e\u0441\u0442\u044c: ' + pair;
+    }
+    window._pendingAiMeta = { mode: 'mix', mixItems: pair };
+    window._pendingAiTitle = '\u2697\ufe0f \u0421\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u043e\u0441\u0442\u044c: ' + pair;
+    if (typeof askAiSearch === 'function') {
+      askAiSearch().finally(function() { window._pendingAiMeta = null; window._pendingAiTitle = ''; });
+    }
+  };
+</script>
+<script>
+(function(){
+  var podiumState = { scope: 'cluster', cat: 'all', data: null, loading: false };
+
+  function getDeviceId() {
+    var id = '';
+    try { id = localStorage.getItem('zs_device_id_v1') || ''; } catch (_) {}
+    if (!id) {
+      id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      try { localStorage.setItem('zs_device_id_v1', id); } catch (_) {}
+    }
+    return id;
+  }
+
+  function getPlaceBinding() {
+    var placeName = (typeof cfg !== 'undefined' && cfg && cfg.name) ? String(cfg.name).trim() : '';
+    var regionFull = (typeof cfg !== 'undefined' && cfg && cfg.region) ? String(cfg.region).trim() : '';
+    var rParts = regionFull.split(',').map(function(s){ return s.trim(); }).filter(Boolean); var oblast = (rParts.length > 1 ? rParts[rParts.length - 1] : (rParts[0] || placeName));
+    var snt = placeName || oblast;
+    return { snt: snt, oblast: oblast, label: [snt, oblast].filter(Boolean).join(' • ') };
+  }
+
+  window.togglePodiumRules = function(forceShow) {
+    var box = document.getElementById('podiumRulesBox');
+    if (!box) return;
+    var show = (typeof forceShow === 'boolean') ? forceShow : (box.style.display === 'none');
+    box.style.display = show ? 'block' : 'none';
+    var inp = document.getElementById('podiumNickInput');
+    if (inp && !inp.value) {
+      try { inp.value = localStorage.getItem('zs_podium_nick_v1') || ''; } catch (_) {}
+    }
+    var pb = document.getElementById('podiumPlaceBadge');
+    if (pb) {
+      var b = getPlaceBinding();
+      pb.textContent = b.label ? ('📍 Ваш участок для связки: ' + b.label) : '📍 Укажите участок в настройках наверху для привязки к СНТ.';
+    }
+  };
+
+  window.savePodiumProfile = function() {
+    var inp = document.getElementById('podiumNickInput');
+    var nick = inp ? inp.value.trim() : '';
+    if (!nick) { if (inp) inp.focus(); return; }
+    try {
+      localStorage.setItem('zs_podium_nick_v1', nick);
+      localStorage.setItem('zs_podium_seen_rules_v1', '1');
+    } catch (_) {}
+    window.togglePodiumRules(false);
+    updateRankBanner(); updatePodiumScopeLabels(); var clPre = document.getElementById('podiumClusterLabel'); if (clPre) { var clName = (typeof getDjRegionName === 'function') ? getDjRegionName() : ''; if (!clName && typeof cfg !== 'undefined' && cfg && cfg.region) { var pArr = String(cfg.region).split(','); clName = pArr[pArr.length - 1].trim(); } clPre.textContent = clName ? ('\ud83c\udf0d ' + clName) : ''; }
+  };
+
+  function updatePodiumScopeLabels(clusterOverride) {
+    var bind = getPlaceBinding();
+    var cl = clusterOverride || (podiumState.data && podiumState.data.cluster) || (typeof getDjRegionName === 'function' ? getDjRegionName() : '') || '\u0412\u0435\u0441\u044c \u0440\u0435\u0433\u0438\u043e\u043d';
+    var sel = document.getElementById('podiumScopeSelect');
+    if (sel && sel.options.length >= 3) {
+      sel.options[0].textContent = '\ud83c\udf0d ' + cl;
+      sel.options[1].textContent = '\ud83d\udccd ' + (bind.oblast || '\u041c\u043e\u044f \u043e\u0431\u043b\u0430\u0441\u0442\u044c');
+      sel.options[2].textContent = '\ud83c\udfd8\ufe0f ' + (bind.snt || '\u041c\u043e\u0451 \u0421\u041d\u0422');
+    }
+  }
+
+  function updateRankBanner() {
+    var nick = 'Дачник';
+    var best = 0;
+    var posts = 0;
+    try {
+      nick = localStorage.getItem('zs_podium_nick_v1') || 'Дачник';
+      best = Number(localStorage.getItem('zs_podium_best_score_v1') || 0);
+      posts = Number(localStorage.getItem('zs_podium_posts_cnt_v1') || 0);
+    } catch (_) {}
+    var rank = posts === 0 ? '🌱 Новичок' : (best >= 90 ? '🍎 Мастер урожая' : '🌿 Садовод');
+    var nEl = document.getElementById('podiumProfNick');
+    var rEl = document.getElementById('podiumProfRank');
+    var bEl = document.getElementById('podiumProfBest');
+    if (nEl) nEl.textContent = nick;
+    if (rEl) rEl.textContent = rank + (posts > 0 ? (' • ' + posts + ' фото') : '');
+    if (bEl) bEl.textContent = best > 0 ? (best + '/100') : '—';
+  }
+
+  window.startPodiumPhotoCapture = function(useGallery) {
+    if (typeof fishCatchMirrorMode !== 'undefined') fishCatchMirrorMode = false;
+    if (typeof foragingMirrorMode !== 'undefined') foragingMirrorMode = false;
+    podiumMirrorMode = true;
+    var box = document.getElementById('podiumCaptureBox');
+    var prev = document.getElementById('podiumPhotoPreview');
+    var st = document.getElementById('podiumPhotoStatus');
+    var res = document.getElementById('podiumPhotoResults');
+    if (box) box.style.display = 'block';
+    if (prev) { prev.style.display = 'none'; prev.removeAttribute('src'); }
+    if (res) res.innerHTML = '';
+    if (st) st.textContent = '📷 Выберите фото для оценки…';
+    var inp = document.getElementById(useGallery ? 'aiGalleryInput' : 'aiCameraInput');
+    if (inp) { inp.value = ''; inp.click(); }
+  };
+
+  window.publishLastPhotoToPodium = async function() {
+    var obj = window._lastPhotoScoreObj;
+    if (!obj || !currentAiPhotoBase64 || typeof YANDEX_PROXY_ENDPOINT !== 'string') return;
+    var nick = '';
+    try { nick = localStorage.getItem('zs_podium_nick_v1') || ''; } catch (_) {}
+    if (!nick) {
+      var entered = prompt('Ваше имя или ник для Пьедестала:', 'Дачник');
+      if (!entered || !entered.trim()) return;
+      nick = entered.trim();
+      try {
+        localStorage.setItem('zs_podium_nick_v1', nick);
+        localStorage.setItem('zs_podium_seen_rules_v1', '1');
+      } catch (_) {}
+    }
+
+    var btn = document.getElementById('btnPublishPodium');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Публикуем…'; }
+    var catEl = document.getElementById('podiumCatSelect');
+    var cat = catEl ? catEl.value : (obj.autoCat || 'garden');
+    var bind = getPlaceBinding();
+
+    try {
+      var res = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'podium_submit',
+          deviceId: getDeviceId(),
+          region: (typeof getDjRegionName === 'function' ? getDjRegionName() : ''),
+          lat: (cfg && cfg.lat) || 55.75,
+          lon: (cfg && cfg.lon) || 37.62,
+          oblast: bind.oblast,
+          snt: bind.snt,
+          nick: nick,
+          title: obj.title,
+          verdict: (document.getElementById('rbFishReleasedChk')?.checked ? (obj.verdict + ' (🐟 отпущена в водоём)') : obj.verdict),
+          category: cat,
+          score: obj.score,
+          imageBase64: currentAiPhotoBase64
+        })
+      }, 15000);
+
+      if (res && res.ok) {
+        try {
+          var prevBest = Number(localStorage.getItem('zs_podium_best_score_v1') || 0);
+          if (obj.score > prevBest) localStorage.setItem('zs_podium_best_score_v1', String(obj.score));
+          var prevCnt = Number(localStorage.getItem('zs_podium_posts_cnt_v1') || 0);
+          localStorage.setItem('zs_podium_posts_cnt_v1', String(prevCnt + 1));
+          if (res.item && res.item.id) { var myIds = JSON.parse(localStorage.getItem('zs_my_pod_ids_v1') || '[]'); myIds.push(res.item.id); localStorage.setItem('zs_my_pod_ids_v1', JSON.stringify(myIds)); }
+        } catch (_) {}
+        if (btn) { btn.textContent = '✅ На пьедестале!'; }
+        var cb = document.getElementById('podiumCaptureBox');
+        if (cb) setTimeout(function(){ cb.style.display = 'none'; }, 1000);
+        podiumState.data = null;
+        if (typeof switchBottomTab === 'function') switchBottomTab('podium');
+      } else {
+        var msg = (res && res.error === 'daily_limit' || res.error === 'duplicate_photo')
+          ? (res.error === 'duplicate_photo' ? 'Этот снимок уже опубликован на Пьедестале.' : 'Лимит: можно выставлять до 2 рекордов в сутки.')
+          : 'Не удалось опубликовать снимок. Попробуйте ещё раз.';
+        alert(msg);
+        if (btn) { btn.disabled = false; btn.textContent = '🏆 На пьедестал'; }
+      }
+    } catch (_) {
+      alert('Нет связи с сервером — попробуйте чуть позже.');
+      if (btn) { btn.disabled = false; btn.textContent = '🏆 На пьедестал'; }
+    }
+  };
+
+  window.shareHarvestToSntChat = async function() {
+    var obj = window._lastPhotoScoreObj;
+    if (!obj) return;
+    var appUrl = window.location.origin + window.location.pathname;
+    var shareText = 'Мой результат («' + obj.title + '») получил оценку ' + obj.score + '/100 🏆 в приложении «Зато своё!»\n' + obj.verdict + '\nПопробуйте обойти мой рекорд: ' + appUrl;
+
+    try {
+      if (navigator.share) {
+        var sharePayload = { title: 'Рекорд в «Зато своё!»', text: shareText };
+        if (currentAiPhotoBase64 && navigator.canShare) {
+          var byteChars = atob(currentAiPhotoBase64);
+          var byteArr = new Uint8Array(byteChars.length);
+          for (var i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
+          var file = new File([byteArr], 'zato-svoe-record.jpg', { type: 'image/jpeg' });
+          if (navigator.canShare({ files: [file] })) sharePayload.files = [file];
+        }
+        await navigator.share(sharePayload);
+        return;
+      }
+    } catch (_) {}
+
+    try {
+      await navigator.clipboard.writeText(shareText);
+      alert('Открытка с вашей оценкой скопирована! Вставьте её в чат вашего СНТ.');
+    } catch (_) {
+      prompt('Скопируйте текст для чата СНТ:', shareText);
+    }
+  };
+
+  window.setPodiumScope = function(sc) {
+    podiumState.scope = sc;
+    var sel = document.getElementById('podiumScopeSelect');
+    if (sel && sel.value !== sc) sel.value = sc;
+    renderPodiumFeed();
+  };
+
+  window.setPodiumCat = function(cat) {
+    podiumState.cat = cat;
+    var sel = document.getElementById('podiumCatFilterSelect');
+    if (sel && sel.value !== cat) sel.value = cat;
+    renderPodiumFeed();
+  };
+
+  window.deletePodiumItem = async function(itemId) {
+    if (!podiumState.data || !podiumState.data.cluster) return;
+    if (!confirm('Убрать этот снимок с Пьедестала?')) return;
+    try {
+      var res = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'podium_delete',
+          cluster: podiumState.data.cluster,
+          itemId: itemId,
+          deviceId: getDeviceId()
+        })
+      }, 10000);
+      if (res && res.ok) {
+        if (Array.isArray(podiumState.data.items)) {
+          podiumState.data.items = podiumState.data.items.filter(function(x) { return x.id !== itemId; });
+          if (podiumState.data.champion && podiumState.data.champion.id === itemId) podiumState.data.champion = podiumState.data.items[0] || null;
+          if (podiumState.data.recordHolder && podiumState.data.recordHolder.id === itemId) podiumState.data.recordHolder = podiumState.data.items[0] || null;
+        }
+        renderPodiumFeed();
+      } else {
+        alert('Можно снимать только свои записи.');
+      }
+    } catch (_) {
+      alert('Не удалось связаться с сервером.');
+    }
+  };
+
+  window.votePodiumItem = async function(itemId, mode) {
+    if (!podiumState.data || !podiumState.data.cluster) return;
+    var voteKey = 'zs_pod_' + mode + '_' + itemId;
+    try { if (localStorage.getItem(voteKey)) return; } catch (_) {}
+
+    if (mode === 'report' && !confirm('Отправить жалобу, если фото не по теме?')) return;
+
+    try {
+      var res = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'podium_vote',
+          cluster: podiumState.data.cluster,
+          itemId: itemId,
+          deviceId: getDeviceId(),
+          mode: mode
+        })
+      }, 10000);
+      if (res && res.ok) {
+        try { localStorage.setItem(voteKey, '1'); } catch (_) {}
+        if (Array.isArray(podiumState.data.items)) {
+          var found = podiumState.data.items.find(function(x) { return x.id === itemId; });
+          if (found && mode === 'vote') found.votes = (found.votes || 0) + 1;
+          if (found && mode === 'report') podiumState.data.items = podiumState.data.items.filter(function(x) { return x.id !== itemId; });
+        }
+        renderPodiumFeed();
+      }
+    } catch (_) {}
+  };
+
+  function catLabel(c) {
+    if (c === 'flowers') return '🌸 Цветник';
+    if (c === 'foraging' || c === 'nature') return '🍄 Грибы и ягоды';
+    if (c === 'fishing') return '🐟 Рыбалка';
+    if (c === 'window') return '🪴 Мой подоконник';
+    return '🍅 Огород';
+  }
+
+  function renderPodiumFeed() {
+    var crownsEl = document.getElementById('podiumCrownsArea');
+    var listEl = document.getElementById('podiumFeedList');
+    if (!listEl || !podiumState.data) return;
+
+    var ch = podiumState.data.champion;
+    var rec = podiumState.data.recordHolder;
+    if (crownsEl) {
+      if (!ch && !rec) {
+        crownsEl.innerHTML = '';
+      } else if (ch && rec && ch.id === rec.id) {
+        crownsEl.innerHTML = '<div class="pod-crown-single">' +
+          '<img src="' + ch.photoUrl + '" alt="" onclick="openPhoto(\'' + ch.photoUrl + '\', \'' + String(ch.title || '').replace(/'/g, '') + '\')">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="pod-crown-badge">👑 Лидер недели в регионе</div>' +
+            '<div style="font-weight:800;font-size:1.02rem;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + ch.title + '</div>' +
+            '<div style="font-size:0.86rem;opacity:0.85;">🏆 <b>' + ch.score + '/100</b> • 👏 ' + (ch.votes || 0) + ' гол. • ' + ch.nick + '</div>' +
+          '</div>' +
+        '</div>';
+      } else {
+        var crownCard = function(badge, item, sub) {
+          if (!item) return '<div class="pod-crown-card"><div class="pod-crown-badge">' + badge + '</div><div style="font-size:0.85rem;color:#94a3b8;margin-top:20px;">Место свободно</div></div>';
+          return '<div class="pod-crown-card">' +
+            '<div class="pod-crown-badge">' + badge + '</div>' +
+            '<img class="pod-crown-img" src="' + item.photoUrl + '" alt="" onclick="openPhoto(\'' + item.photoUrl + '\', \'' + String(item.title || '').replace(/'/g, '') + '\')">' +
+            '<div style="font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + item.title + '</div>' +
+            '<div style="font-size:0.8rem;opacity:0.8;">' + sub + ' • ' + item.nick + '</div>' +
+          '</div>';
+        };
+        crownsEl.innerHTML = '<div class="pod-crowns-grid">' +
+          crownCard('👑 Чемпион недели', ch, (ch ? ('👏 ' + (ch.votes || 0) + ' гол.') : '')) +
+          crownCard('💎 Рекорд недели', rec, (rec ? (rec.score + '/100') : '')) +
+        '</div>';
+      }
+    }
+
+    var bind = getPlaceBinding();
+    var filtered = (podiumState.data.items || []).filter(function(it) {
+      if (podiumState.cat !== 'all' && it.category !== podiumState.cat) return false;
+      if (podiumState.scope === 'oblast' && bind.oblast && it.oblast !== bind.oblast) return false;
+      if (podiumState.scope === 'snt' && bind.snt && it.snt !== bind.snt) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:18px 8px;color:#94a3b8;font-size:0.95rem;">В этой номинации пока нет рекордов.<br>Станьте первым — нажмите <b>«📸 Снять рекорд»</b> наверху!</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(function(it) {
+      var isVoted = false;
+      try { isVoted = Boolean(localStorage.getItem('zs_pod_vote_' + it.id)); } catch (_) {}
+      var locStr = [it.snt, it.oblast].filter(Boolean).join(' • ');
+      return '<div class="pod-feed-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+          '<span class="pod-cat-pill">' + catLabel(it.category) + '</span>' +
+          '<span class="pod-score-pill">🏆 ' + it.score + '/100</span>' +
+        '</div>' +
+        '<img class="pod-feed-img" src="' + it.photoUrl + '" alt="" onclick="openPhoto(\'' + it.photoUrl + '\', \'' + String(it.title || '').replace(/'/g, '') + '\')">' +
+        '<div style="font-weight:800;font-size:1.05rem;margin-bottom:3px;">' + it.title + '</div>' +
+        (it.verdict ? '<div style="font-size:0.92rem;opacity:0.9;margin-bottom:6px;">' + it.verdict + '</div>' : '') +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;">' +
+          '<div style="font-size:0.84rem;opacity:0.78;">👤 <b>' + it.nick + '</b>' + (locStr ? (' (' + locStr + ')') : '') + '</div>' +
+          '<div style="display:flex;gap:6px;align-items:center;">' +
+            '<button type="button" class="pod-vote-btn' + (isVoted ? ' voted' : '') + '" onclick="votePodiumItem(\'' + it.id + '\', \'vote\')">👏 Поддержать (' + (it.votes || 0) + ')</button>' +
+            ((it.isMine || (function(){ try { var m = JSON.parse(localStorage.getItem('zs_my_pod_ids_v1') || '[]'); var myN = localStorage.getItem('zs_podium_nick_v1') || ''; return m.indexOf(it.id) >= 0 || (myN && it.nick === myN); } catch(_) { return false; } })())
+              ? ('<button type="button" class="pod-del-btn" onclick="deletePodiumItem(\'' + it.id + '\')">\ud83d\uddd1\ufe0f \u0423\u0431\u0440\u0430\u0442\u044c</button>')
+              : ('<button type="button" onclick="votePodiumItem(\'' + it.id + '\', \'report\')" title="\u041f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c\u0441\u044f" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:0.9rem;padding:4px;">\u2691</button>')) +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  window.initPodiumTab = async function() {
+    updateRankBanner(); updatePodiumScopeLabels(); var clPre = document.getElementById('podiumClusterLabel'); if (clPre) { var clName = (typeof getDjRegionName === 'function') ? getDjRegionName() : ''; if (!clName && typeof cfg !== 'undefined' && cfg && cfg.region) { var pArr = String(cfg.region).split(','); clName = pArr[pArr.length - 1].trim(); } clPre.textContent = clName ? ('\ud83c\udf0d ' + clName) : ''; }
+    try {
+      if (!localStorage.getItem('zs_podium_seen_rules_v1')) window.togglePodiumRules(true);
+    } catch (_) {}
+
+    if (podiumState.loading || typeof YANDEX_PROXY_ENDPOINT !== 'string') return;
+    podiumState.loading = true;
+    try {
+      var res = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'podium_feed',
+          deviceId: getDeviceId(),
+          region: (typeof getDjRegionName === 'function' ? getDjRegionName() : ''),
+          lat: (cfg && cfg.lat) || 55.75,
+          lon: (cfg && cfg.lon) || 37.62
+        })
+      }, 12000);
+      if (res && res.ok) {
+        podiumState.data = res; updatePodiumScopeLabels(res.cluster);
+        var clEl = document.getElementById('podiumClusterLabel');
+        if (clEl && res.cluster) clEl.textContent = '🌍 ' + res.cluster;
+        renderPodiumFeed();
+      }
+    } catch (_) {}
+    if (!podiumState.data) { podiumState.data = { cluster: "", champion: null, recordHolder: null, items: [] }; renderPodiumFeed(); } podiumState.loading = false;
+  };
+})();
+</script>
 </body>
 </html>
 
