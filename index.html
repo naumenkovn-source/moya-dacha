@@ -1,4 +1,53 @@
-<!DOCTYPE html>
+<script>
+(function() {
+  try {
+    if (window._zsBackHooked) return;
+    window._zsBackHooked = true;
+    var guardPushed = false;
+    function ensureBackGuard() {
+      if (!guardPushed) {
+        try {
+          history.pushState({ zsApp: 1 }, '', location.href);
+          guardPushed = true;
+        } catch (_) {}
+      }
+    }
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function(evt) {
+      window.addEventListener(evt, ensureBackGuard, { passive: true, capture: true });
+    });
+    window.addEventListener('popstate', function() {
+      guardPushed = false;
+      var modals = document.querySelectorAll('.modal, #photoModal, #placeModal, #alertModal, #layoutModal');
+      for (var i = 0; i < modals.length; i++) {
+        var m = modals[i];
+        var st = window.getComputedStyle(m);
+        if (st && st.display !== 'none' && st.visibility !== 'hidden') {
+          m.style.display = 'none';
+          ensureBackGuard();
+          return;
+        }
+      }
+      var djBox = document.getElementById('djBodyBox');
+      if (djBox && djBox.style.display !== 'none' && typeof toggleDachaJournal === 'function') {
+        toggleDachaJournal();
+        ensureBackGuard();
+        return;
+      }
+      var podRules = document.getElementById('podiumRulesBox');
+      if (podRules && podRules.style.display !== 'none' && typeof togglePodiumRules === 'function') {
+        togglePodiumRules();
+        ensureBackGuard();
+        return;
+      }
+      var curTab = localStorage.getItem('zs_bottom_tab_v1') || 'home';
+      if (curTab !== 'home' && typeof switchBottomTab === 'function') {
+        switchBottomTab('home');
+        ensureBackGuard();
+      }
+    });
+  } catch (_) {}
+})();
+</script><!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
