@@ -1,66 +1,4 @@
-<script>
-(function() {
-  try {
-    if (window._zsBackHooked) return;
-    window._zsBackHooked = true;
-    var guardArmed = false;
-
-    window._zsArmBack = function() {
-      if (guardArmed) return;
-      try {
-        history.pushState({ zsApp: 1 }, '');
-        guardArmed = true;
-      } catch (_) {}
-    };
-
-    ['pointerdown', 'touchstart', 'click'].forEach(function(evt) {
-      window.addEventListener(evt, window._zsArmBack, { passive: true, capture: true });
-    });
-
-    window.addEventListener('popstate', function() {
-      guardArmed = false;
-
-      // 1. Ищем любое видимое модальное окно (настройки, фото, справочник, графики)
-      var allOverlays = document.querySelectorAll('.modal, .modal-backdrop, .overlay, [id*="Modal"], [id*="modal"]');
-      for (var i = allOverlays.length - 1; i >= 0; i--) {
-        var el = allOverlays[i];
-        var st = window.getComputedStyle(el);
-        if (st && st.display !== 'none' && st.visibility !== 'hidden' && el.offsetHeight > 50) {
-          var closeBtn = el.querySelector('[onclick*="close"], [onclick*="Close"], [onclick*="hide"], .close-btn, .modal-close');
-          if (closeBtn) {
-            closeBtn.click();
-          } else {
-            el.classList.remove('open', 'show', 'active');
-            el.style.display = 'none';
-          }
-          setTimeout(window._zsArmBack, 40);
-          return;
-        }
-      }
-
-      // 2. Закрываем раскрытый Дачный журнал или правила Пьедестала
-      var djBox = document.getElementById('djBodyBox');
-      if (djBox && djBox.style.display !== 'none' && typeof toggleDachaJournal === 'function') {
-        toggleDachaJournal();
-        setTimeout(window._zsArmBack, 40);
-        return;
-      }
-      var podRules = document.getElementById('podiumRulesBox');
-      if (podRules && podRules.style.display !== 'none' && typeof togglePodiumRules === 'function') {
-        togglePodiumRules();
-        setTimeout(window._zsArmBack, 40);
-        return;
-      }
-
-      // 3. Возвращаем с любой нижней вкладки на главный экран "Участок"
-      var curTab = localStorage.getItem('zs_bottom_tab_v1') || 'home';
-      if (curTab !== 'home' && typeof window.switchBottomTab === 'function') {
-        window.switchBottomTab('home');
-      }
-    });
-  } catch (_) {}
-})();
-</script><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -1828,8 +1766,87 @@
     .metric-card .m-lbl, .mini-metric .m-lbl, .m-lbl { font-size: 0.8rem !important; white-space: nowrap !important; }
     .metric-card .m-val, .mini-metric .m-val, .m-val { font-size: 1.08rem !important; }
   }
+  #bottomNavBar .bottom-nav-inner { gap: 2px !important; }
+  #bottomNavBar .bottom-nav-btn { padding: 6px 1px !important; min-width: 0 !important; }
+  #bottomNavBar .nav-lbl { font-size: 0.64rem !important; letter-spacing: -0.02em !important; text-overflow: clip !important; overflow: visible !important; }
+
+  @media (max-width: 440px) {
+    .metrics-grid {
+      grid-template-columns: 1fr !important;
+      gap: 7px !important;
+    }
+    .m-tile {
+      display: grid !important;
+      grid-template-columns: 1fr auto !important;
+      grid-template-areas:
+        "title val"
+        "sub   val" !important;
+      align-items: center !important;
+      text-align: left !important;
+      padding: 10px 14px !important;
+      gap: 2px 10px !important;
+    }
+    .m-title {
+      grid-area: title !important;
+      font-size: 0.95rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+    }
+    .m-sub {
+      grid-area: sub !important;
+      font-size: 0.85rem !important;
+      margin: 0 !important;
+    }
+    .m-val {
+      grid-area: val !important;
+      font-size: 1.35rem !important;
+      font-weight: 800 !important;
+      text-align: right !important;
+      margin: 0 !important;
+    }
+  }
+
+  html[data-theme="light"] button.res-item,
+  html[data-theme="light"] .res-item {
+    background: #f4f8f5 !important;
+    border: 1px solid #bfd2c6 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .res-item b,
+  html[data-theme="light"] .res-item span { color: #0f172a !important; }
+  html[data-theme="light"] .res-item div { color: #475569 !important; }
+  html[data-theme="light"] #searchResults > div[style*="rgba(56,189,248"] {
+    background: #e0f2fe !important;
+    border-color: #7dd3fc !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .pm-chip.active,
+  html[data-theme="light"] button.pm-chip.active {
+    background: #16a34a !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(22, 163, 74, 0.28) !important;
+  }
+  .font-scale-row, .font-size-row { flex-wrap: wrap !important; gap: 8px !important; }
+  .font-scale-btns, .font-size-btns { flex-wrap: wrap !important; }
+  .places-bar.show {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x !important;
+    scrollbar-width: none !important;
+    gap: 8px !important;
+    padding-bottom: 4px !important;
+  }
+  .places-bar.show::-webkit-scrollbar { display: none; }
+  .places-bar .place-tab,
+  .places-bar .place-tab-add {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
 </style>
-<link rel="stylesheet" href="https://unpkg.com" crossorigin="" />
 <style>
   .map-picker-box {
     display: none; margin-top: 10px; border-radius: 12px; overflow: hidden;
@@ -2557,7 +2574,7 @@
     <div class="pod-profile-card" onclick="togglePodiumRules()" title="Нажмите, чтобы изменить имя или посмотреть правила">
       <div style="min-width:0;">
         <div class="pod-prof-name"><span id="podiumProfNick">Дачник</span> <span style="font-size:0.85rem;opacity:0.75;">✏️</span></div>
-        <div class="pod-prof-rank" id="podiumProfRank">🌱 Новичок</div>
+        <div class="pod-prof-rank" id="podiumProfRank" title="Нажмите, чтобы отфильтровать только ваши фото" style="text-decoration:underline dotted;" onclick="event.stopPropagation(); var sel = document.getElementById('podiumScopeSelect'); if (sel && typeof setPodiumScope === 'function') setPodiumScope(sel.value === 'mine' ? 'cluster' : 'mine');">🌱 Новичок</div>
       </div>
       <div class="pod-prof-best">
         <div style="font-size:0.72rem;opacity:0.75;font-weight:700;">ВАШ РЕКОРД</div>
@@ -2583,6 +2600,7 @@
         <option value="cluster">🌍 Весь регион</option>
         <option value="oblast">📍 Моя область</option>
         <option value="snt">🏘️ Моё СНТ</option>
+        <option value="mine">👤 Мои фото</option>
       </select>
       <select id="podiumCatFilterSelect" class="pod-select" onchange="setPodiumCat(this.value)">
         <option value="all">🏆 Все номинации</option>
@@ -2608,7 +2626,7 @@
 <div style="text-align:center;margin:18px 0 6px;font-size: 0.875rem;color:#64748b;">
   <a href="./privacy.html" target="_blank" style="color:#94a3b8;text-decoration:underline;">Политика конфиденциальности и условия использования</a>
 </div>
-<div class="photo-modal" id="photoModal" onclick="this.classList.remove('open')">
+<div class="photo-modal" id="photoModal" onclick="this.classList.remove('open'); if (window._zsRestoreScroll) window._zsRestoreScroll();">
   <img id="photoModalImg" src="" alt="" referrerpolicy="no-referrer">
   <div class="photo-modal-title" id="photoModalTitle"></div>
   <div class="photo-modal-sub">Нажмите в любом месте, чтобы закрыть</div>
@@ -2640,8 +2658,8 @@
         <button type="button" class="theme-seg-btn" id="themeBtnLight" onclick="setAppThemeMode('light')">☀️ Светлая</button>
         <button type="button" class="theme-seg-btn" id="themeBtnDark" onclick="setAppThemeMode('dark')">🌙 Тёмная</button>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--card-border);gap:8px;">
-        <span style="font-size: 1rem;font-weight:700;">🔤 Размер шрифта</span>
+      <div style="flex-wrap:wrap;gap:8px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--card-border);gap:8px;">
+        <span style="flex-wrap:wrap;gap:8px;font-size: 1rem;font-weight:700;">🔤 Размер шрифта</span>
         <div style="display:flex;gap:6px;">
           <button type="button" class="theme-seg-btn" style="padding:6px 11px;" id="fontBtnLarge" onclick="setAppFontMode('large')">Крупный</button>
           <button type="button" class="theme-seg-btn" style="padding:6px 11px;" id="fontBtnNormal" onclick="setAppFontMode('normal')">Обычный</button>
@@ -2737,16 +2755,16 @@
         </div>
       </div>
                         <div style="margin-top:12px;">
-        <div style="font-size: 1rem;font-weight:700;">🔍 Поисковик для советов</div>
+        <details style="margin-top:8px;opacity:0.85;"><summary style="font-size:0.82rem;color:#94a3b8;cursor:pointer;user-select:none;">Дополнительные параметры</summary><div style="font-size: 1rem;font-weight:700;">🔍 Поисковик для советов</div>
         <select class="select-input" id="adviceEngineSelect" onchange="saveAdviceEngine()">
           <option value="google">Google (по умолчанию)</option>
           <option value="yandex">Яндекс / Алиса</option>
         </select>
-      </div>
+      </div></details>
 
 
       <div style="margin-top:12px;">
-        <button type="button" class="sh-invite-btn-sec" style="width:100%;padding:10px;" onclick="closeSettings(); openLayoutModal();">🎛 Порядок и видимость блоков на экране</button>
+        
       </div>
       <div id="pwaInstallBox" style="display:none;margin-top:10px;">
         <button type="button" class="sh-invite-btn-main" style="width:100%;padding:11px;" onclick="installPwaApp()">📲 Установить приложение на экран телефона</button>
@@ -2819,6 +2837,7 @@
         placesState = rawPlaces;
         var found = placesState.items.find(function(p) { return p.id === placesState.activeId; }) || placesState.items[0];
         placesState.activeId = found.id;
+    try { if (typeof podiumState !== 'undefined') { podiumState.data = null; podiumState.cluster = ''; } if (typeof initPodiumTab === 'function' && sessionStorage.getItem('moya_dacha_active_tab_v1') === 'podium') { setTimeout(function(){ initPodiumTab(true); }, 60); } } catch (_) {}
         if (found.powerMode && String(found.powerMode).startsWith('demo_')) {
           found.powerMode = (found._prevPowerMode && !String(found._prevPowerMode).startsWith('demo_')) ? found._prevPowerMode : 'none';
         }
@@ -2866,6 +2885,7 @@
     var found = placesState.items.find(function(p) { return p.id === id; });
     if (!found) return;
     placesState.activeId = found.id;
+    try { if (typeof podiumState !== 'undefined') { podiumState.data = null; podiumState.cluster = ''; } if (typeof initPodiumTab === 'function' && sessionStorage.getItem('moya_dacha_active_tab_v1') === 'podium') { setTimeout(function(){ initPodiumTab(true); }, 60); } } catch (_) {}
     cfg = found;
     archiveCache = {};
     persistPlaces();
@@ -2961,6 +2981,11 @@
   }
 
   function openPhoto(url, title) {
+    try {
+      var wm = document.getElementById('wikiReaderModal');
+      var wb = wm ? (wm.querySelector('.modal-body, .wiki-body, .modal-box') || wm) : null;
+      window._zsSavedScroll = { winY: window.scrollY || 0, wikiY: wb ? wb.scrollTop : 0 };
+    } catch (_) {}
     if (!url) return;
     document.getElementById('photoModalImg').src = url;
     document.getElementById('photoModalTitle').textContent = title;
@@ -4703,6 +4728,19 @@
       return '<button type="button" class="' + cls + '" onclick="switchPlace(\'' + p.id + '\')">' + title + '</button>';
     }).join('');
     tabsHtml += '<button type="button" class="place-tab-add" onclick="openAddPlaceModal()">+ Добавить</button>';
+    if (!bar._zsWheelBound) {
+      bar._zsWheelBound = true;
+      bar.addEventListener('wheel', function(e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          bar.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+    }
+    setTimeout(function() {
+      var act = bar.querySelector('.place-tab.active');
+      if (act && act.scrollIntoView) act.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }, 30);
     bar.innerHTML = tabsHtml;
   }
   function applyConfig() {
@@ -4740,6 +4778,7 @@
         return;
       }
       weatherCache = json;
+      try { localStorage.setItem('zs_offline_weather_' + cfg.id, JSON.stringify({ ts: Date.now(), data: json })); } catch (_) {}
       const steps = [
         function() { renderCurrent(weatherCache); },
         function() { loadClimateRecords(); },
@@ -4759,7 +4798,19 @@
         try { fn(); } catch (err) { console.error(err); }
       });
     } catch (e) {
-      document.getElementById('tempMMM').textContent = 'Ошибка сети: ' + e.message;
+      var offRaw = null;
+      try { offRaw = JSON.parse(localStorage.getItem('zs_offline_weather_' + cfg.id) || 'null'); } catch (_) {}
+      if (offRaw && offRaw.data) {
+        weatherCache = offRaw.data;
+        try { renderCurrent(weatherCache); } catch (_) {}
+        try { renderForecast(weatherCache); } catch (_) {}
+        try { renderAstro(weatherCache); } catch (_) {}
+        var dOff = new Date(offRaw.ts);
+        var hmOff = String(dOff.getHours()).padStart(2, '0') + ':' + String(dOff.getMinutes()).padStart(2, '0');
+        document.getElementById('tempMMM').textContent = '📡 Офлайн-режим: сохранённый прогноз от ' + hmOff;
+      } else {
+        document.getElementById('tempMMM').textContent = 'Нет сети — включите интернет для загрузки прогноза';
+      }
     }
   }
   function windDirWords(deg) {
@@ -4972,9 +5023,13 @@
     const radNow = Math.round((d.hourly.shortwave_radiation && d.hourly.shortwave_radiation[hIdx]) || 0);
     const srTime = (d.daily.sunrise[14] || '').slice(11, 16);
     const ssTime = (d.daily.sunset[14] || '').slice(11, 16);
-    const isDaytime = (srTime && ssTime) ? (nowHm >= srTime && nowHm <= ssTime) : (radNow > 0);
+    let realNowHm = nowHm;
+    try {
+      realNowHm = new Date().toLocaleTimeString('ru-RU', { timeZone: (d && d.timezone) ? d.timezone : 'Europe/Moscow', hour: '2-digit', minute: '2-digit' });
+    } catch (_) {}
+    const isDaytime = (srTime && ssTime) ? (realNowHm >= srTime && realNowHm <= ssTime) : (radNow > 0);
 
-    if (isDaytime && radNow > 10) {
+    if (isDaytime) {
       const mLight = new Date().getMonth() + 1;
       const warmLight = mLight >= 4 && mLight <= 9;
       if (radNow < 150) {
@@ -4993,15 +5048,21 @@
       const radMjToday = (d.daily && d.daily.shortwave_radiation_sum && d.daily.shortwave_radiation_sum[14]) || 0;
       const daySecToday = (d.daily && d.daily.daylight_duration && d.daily.daylight_duration[14]) || 43200;
       const avgDayRad = Math.round((radMjToday * 277.78) / Math.max(4, daySecToday / 3600));
-      const isBeforeSunrise = srTime && nowHm < srTime;
-      document.getElementById('lightVal').textContent = isBeforeSunrise ? 'До восхода' : 'Солнце село';
+      const isBeforeSunrise = srTime && realNowHm < srTime;
+      let srLeftTxt = 'до восхода';
+      if (isBeforeSunrise && realNowHm) {
+        const pN = realNowHm.split(':'), pS = srTime.split(':');
+        const dM = (parseInt(pS[0], 10) * 60 + parseInt(pS[1], 10)) - (parseInt(pN[0], 10) * 60 + parseInt(pN[1], 10));
+        if (dM > 0) srLeftTxt = 'восход через ' + (dM >= 60 ? (Math.floor(dM / 60) + ' ч ' + (dM % 60) + ' мин') : (dM + ' мин'));
+      }
+      document.getElementById('lightVal').textContent = isBeforeSunrise ? (srTime || 'До восхода') : 'Солнце село';
 
-      const dayWord = avgDayRad >= 180 ? 'днём было солнечно' : 'днём было пасмурно';
+      const dayWord = isBeforeSunrise ? (avgDayRad >= 180 ? srLeftTxt + ' • солнечно' : srLeftTxt + ' • пасмурно') : (avgDayRad >= 180 ? 'днём было солнечно' : 'днём было пасмурно');
       let nextSr = srTime || '';
       if (!isBeforeSunrise && d.daily && d.daily.sunrise && d.daily.sunrise[15]) {
         nextSr = d.daily.sunrise[15].slice(11, 16);
       }
-      const srPart = nextSr ? (' • восход в ' + nextSr) : '';
+      const srPart = (!isBeforeSunrise && nextSr) ? (' • восход ' + nextSr) : '';
       document.getElementById('lightSub').innerHTML = '<span style="color:#94a3b8;">' + dayWord + srPart + '</span>';
     }
 
@@ -7746,6 +7807,7 @@ function renderForecast(d) {
       });
     }
 
+    items = items.filter(ev => ev.diffDays <= 14);
     items.sort((a, b) => a.diffDays - b.diffDays);
     return items.slice(0, 3).map(ev => {
       const isLightAstro = document.documentElement.getAttribute('data-theme') === 'light';
@@ -7817,9 +7879,9 @@ function renderForecast(d) {
       else if (phase >= 0.72 && phase < 0.78) { moonIcon = '🌗'; moonName = 'Последняя четверть'; }
       else if (phase >= 0.78 && phase < 0.97) { moonIcon = '🌘'; moonName = 'Стареющий серп'; }
 
-      const moonSubLine = nextFullMoon.isFullToday
-        ? 'Освещённость: ' + illum + '%'
-        : 'Освещённость: ' + illum + '% • ' + nextFullMoon.dateLabel + ': ' + nextFullMoon.moonTitle;
+      const moonSubLine = (!nextFullMoon.isFullToday && nextFullMoon.isWaxing)
+        ? 'Освещённость: ' + illum + '% • ' + nextFullMoon.dateLabel + ': ' + nextFullMoon.moonTitle
+        : 'Освещённость: ' + illum + '%';
 
       // Облачность вечером/ночью (ближайшие вечерние часы)
       const hTimes = (data && data.hourly && Array.isArray(data.hourly.time)) ? data.hourly.time : [];
@@ -8786,7 +8848,7 @@ function renderForecast(d) {
           var subjLow = (cleanSubject + ' ' + titleLine).toLowerCase();
           var isFishCatHit = isFishResult || /\u0449\u0443\u043a|\u043e\u043a\u0443\u043d|\u0441\u0443\u0434\u0430\u043a|\u043b\u0435\u0449|\u043a\u0430\u0440\u0430\u0441|\u043a\u0430\u0440\u043f|\u0444\u043e\u0440\u0435\u043b|\u0445\u0430\u0440\u0438\u0443\u0441|\u0440\u044b\u0431|esox|perca|sander/i.test(subjLow);
           var isForageCatHit = !isFishCatHit && (isForagingResult || /\u0431\u043e\u0440\u043e\u0432\u0438\u043a|\u0431\u0435\u043b\u044b\u0439 \u0433\u0440\u0438\u0431|\u043f\u043e\u0434\u043e\u0441\u0438\u043d\u043e\u0432|\u043f\u043e\u0434\u0431\u0435\u0440[\u0435\u0451]\u0437\u043e\u0432|\u043c\u0430\u0441\u043b[\u0435\u0451]\u043d|\u043b\u0438\u0441\u0438\u0447\u043a|\u043e\u043f[\u0435\u0451]\u043d|\u0433\u0440\u0443\u0437\u0434|\u0440\u044b\u0436\u0438\u043a|\u0433\u0440\u0438\u0431|\u044f\u0433\u043e\u0434|\u043c\u043e\u0440\u043e\u0448\u043a|\u0431\u0440\u0443\u0441\u043d\u0438\u043a|\u0447\u0435\u0440\u043d\u0438\u043a|\u0433\u043e\u043b\u0443\u0431\u0438\u043a|boletus|leccinum|suillus/i.test(subjLow));
-          var isWindowHit = /\u043e\u0440\u0445\u0438\u0434\u0435|\u0444\u0430\u043b\u0435\u043d\u043e\u043f\u0441\u0438\u0441|\u0444\u0438\u0430\u043b\u043a|\u0441\u0435\u043d\u043f\u043e\u043b|\u0433\u0435\u0440\u0430\u043d|\u043f\u0435\u043b\u0430\u0440\u0433\u043e\u043d|\u0444\u0438\u043a\u0443\u0441|\u043c\u043e\u043d\u0441\u0442\u0435\u0440|\u0433\u043e\u0440\u0448\u043e\u043a|\u043a\u043e\u043c\u043d\u0430\u0442\u043d/i.test(subjLow);
+          var isWindowHit = /\u0430\u0433\u043b\u0430\u043e\u043d\u0435\u043c|\u0441\u043f\u0430\u0442\u0438\u0444\u0438\u043b\u043b|\u0437\u0430\u043c\u0438\u043e\u043a\u0443\u043b\u044c\u043a|\u0434\u0438\u0444\u0444\u0435\u043d\u0431\u0430\u0445|\u0434\u0440\u0430\u0446\u0435\u043d|\u043a\u0430\u043a\u0442\u0443\u0441|\u0441\u0443\u043a\u043a\u0443\u043b\u0435\u043d\u0442|\u0431\u0435\u0433\u043e\u043d\u0438|\u043a\u0430\u043b\u0430\u0442\u0435|\u043e\u0440\u0445\u0438\u0434\u0435|\u0444\u0430\u043b\u0435\u043d\u043e\u043f\u0441\u0438\u0441|\u0444\u0438\u0430\u043b\u043a|\u0441\u0435\u043d\u043f\u043e\u043b|\u0433\u0435\u0440\u0430\u043d|\u043f\u0435\u043b\u0430\u0440\u0433\u043e\u043d|\u0444\u0438\u043a\u0443\u0441|\u043c\u043e\u043d\u0441\u0442\u0435\u0440|\u0433\u043e\u0440\u0448\u043e\u043a|\u043a\u043e\u043c\u043d\u0430\u0442\u043d/i.test(subjLow);
           var isFlowerHit = !isWindowHit && /\u0440\u043e\u0437\u0430|\u043f\u0438\u043e\u043d|\u0433\u043e\u0440\u0442\u0435\u043d\u0437|\u0442\u044e\u043b\u044c\u043f\u0430\u043d|\u043b\u0438\u043b\u0438|\u0445\u0440\u0438\u0437\u0430\u043d\u0442\u0435\u043c|\u0433\u0435\u043e\u0440\u0433\u0438\u043d|\u043a\u043b\u0435\u043c\u0430\u0442\u0438\u0441|\u0444\u043b\u043e\u043a\u0441|\u0430\u0441\u0442\u0440/i.test(subjLow);
           var detectedCat = isFishCatHit ? 'fishing' : (isForageCatHit ? 'foraging' : (isWindowHit ? 'window' : (isFlowerHit ? 'flowers' : 'garden')));
 
@@ -8804,14 +8866,14 @@ function renderForecast(d) {
                 (isRedBookGrowing ? '<div style="font-size:0.84rem;color:#86efac;font-weight:700;">\ud83d\udcd5 \u041a\u0440\u0430\u0441\u043d\u0430\u044f \u043a\u043d\u0438\u0433\u0430 (\u0441\u043d\u044f\u0442\u043e \u0432 \u043f\u0440\u0438\u0440\u043e\u0434\u0435 \u0431\u0435\u0437 \u0441\u0440\u044b\u0432\u0430) \u2014 \u0434\u043e\u043f\u0443\u0441\u043a\u0430\u0435\u0442\u0441\u044f \u043d\u0430 \u041f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b!</div>' : '') +
                 (isRbFishNeedConfirm ? '<label style="display:flex;align-items:flex-start;gap:7px;font-size:0.84rem;color:#fde047;background:rgba(127,29,29,0.45);padding:7px 9px;border-radius:9px;cursor:pointer;"><input type="checkbox" id="rbFishReleasedChk" onchange="var b=document.getElementById(\'btnPublishPodium\');if(b)b.disabled=!this.checked;" style="margin-top:2px;"><span>\ud83d\udc1f <b>\u041a\u0440\u0430\u0441\u043d\u0430\u044f \u043a\u043d\u0438\u0433\u0430:</b> \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0430\u044e, \u0447\u0442\u043e \u0440\u044b\u0431\u0430 \u0430\u043a\u043a\u0443\u0440\u0430\u0442\u043d\u043e \u0441\u043d\u044f\u0442\u0430 \u0441 \u043a\u0440\u044e\u0447\u043a\u0430 \u0438 \u043e\u0442\u043f\u0443\u0449\u0435\u043d\u0430 \u043e\u0431\u0440\u0430\u0442\u043d\u043e \u0432 \u0432\u043e\u0434\u043e\u0451\u043c</span></label>' : '') +
                 '<div style="display:flex;gap:6px;align-items:center;">' +
-                  '<select id="podiumCatSelect" style="flex:1;padding:7px 8px;border-radius:9px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;font-size:0.88rem;font-weight:600;">' +
+                  '<select id="podiumCatSelect" style="width:100%;padding:8px 10px;border-radius:9px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;font-size:0.88rem;font-weight:600;">' +
                     '<option value="garden"' + (detectedCat === 'garden' ? ' selected' : '') + '>\ud83c\udf45 \u041e\u0433\u043e\u0440\u043e\u0434 \u0438 \u0442\u0435\u043f\u043b\u0438\u0446\u0430</option>' +
                     '<option value="flowers"' + (detectedCat === 'flowers' ? ' selected' : '') + '>\ud83c\udf38 \u0426\u0432\u0435\u0442\u043d\u0438\u043a \u0438 \u0441\u0430\u0434</option>' +
                     '<option value="foraging"' + (detectedCat === 'foraging' ? ' selected' : '') + '>\ud83c\udf44 \u0413\u0440\u0438\u0431\u044b \u0438 \u044f\u0433\u043e\u0434\u044b</option>' +
                     '<option value="fishing"' + (detectedCat === 'fishing' ? ' selected' : '') + '>\ud83d\udc1f \u0420\u044b\u0431\u0430\u043b\u043a\u0430</option>' +
                     '<option value="window"' + (detectedCat === 'window' ? ' selected' : '') + '>\ud83e\udeb4 \u041c\u043e\u0439 \u043f\u043e\u0434\u043e\u043a\u043e\u043d\u043d\u0438\u043a</option>' +
                   '</select>' +
-                  '<button type="button" id="btnPublishPodium"' + (isRbFishNeedConfirm ? ' disabled' : '') + ' onclick="publishLastPhotoToPodium()" style="padding:7px 12px;border-radius:9px;border:none;background:#f59e0b;color:#fff;font-weight:800;font-size:0.88rem;cursor:pointer;white-space:nowrap;">\ud83c\udfc6 \u041d\u0430 \u043f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b</button>' +
+                  '<button type="button" id="btnPublishPodium"' + (isRbFishNeedConfirm ? ' disabled' : '') + ' onclick="publishLastPhotoToPodium()" style="width:100%;padding:9px 12px;border-radius:9px;border:none;background:#f59e0b;color:#fff;font-weight:800;font-size:0.94rem;cursor:pointer;">\ud83c\udfc6 \u041d\u0430 \u043f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b</button>' +
                 '</div>' +
                 '<button type="button" onclick="shareHarvestToSntChat()" style="width:100%;padding:7px 10px;border-radius:9px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;font-weight:700;font-size:0.88rem;cursor:pointer;">\ud83d\udcf2 \u041f\u043e\u0445\u0432\u0430\u0441\u0442\u0430\u0442\u044c\u0441\u044f \u0432 \u0447\u0430\u0442 \u0421\u041d\u0422</button>' +
               '</div>';
@@ -9943,7 +10005,7 @@ function renderForecast(d) {
     }
     updateNavBadges(a);
   };
-  window.switchBottomTab=function(t){try{sessionStorage.setItem('moya_dacha_active_tab_v1',t);}catch(_){}window.applyNavLayout(t);window.scrollTo({top:0,behavior:'smooth'});};
+  window.switchBottomTab=function(t){try{sessionStorage.setItem('moya_dacha_active_tab_v1',t);}catch(_){}if(t&&t!=='home'&&typeof window._zsArmBack==='function')window._zsArmBack();window.applyNavLayout(t);window.scrollTo({top:0,behavior:'smooth'});};
   window.setAppNavMode=function(m){try{localStorage.setItem('moya_dacha_nav_mode_v1',m);}catch(_){}window.applyNavLayout(m==='tabs'?'home':null);};
   setInterval(function(){updateNavBadges(sessionStorage.getItem('moya_dacha_active_tab_v1')||'home');},3000);
   window.applyNavLayout('home');
@@ -10072,12 +10134,32 @@ function renderForecast(d) {
       best = Number(localStorage.getItem('zs_podium_best_score_v1') || 0);
       posts = Number(localStorage.getItem('zs_podium_posts_cnt_v1') || 0);
     } catch (_) {}
-    var rank = posts === 0 ? '🌱 Новичок' : (best >= 90 ? '🍎 Мастер урожая' : '🌿 Садовод');
+    var tiers = [
+      { minPosts: 0,   minBest: 0,  title: '🌱 Новичок' },
+      { minPosts: 1,   minBest: 0,  title: '🌿 Дачник-любитель' },
+      { minPosts: 3,   minBest: 0,  title: '🧺 Опытный собиратель' },
+      { minPosts: 7,   minBest: 0,  title: '🌻 Знаток природы и сада' },
+      { minPosts: 15,  minBest: 88, title: '🏅 Мастер урожая' },
+      { minPosts: 30,  minBest: 92, title: '🎖️ Заслуженный селекционер' },
+      { minPosts: 60,  minBest: 95, title: '💎 Хранитель традиций СНТ' },
+      { minPosts: 100, minBest: 97, title: '👑 Легенда региона' }
+    ];
+    var curIdx = 0;
+    for (var ti = 0; ti < tiers.length; ti++) {
+      if (posts >= tiers[ti].minPosts && best >= tiers[ti].minBest) curIdx = ti;
+    }
+    var rank = tiers[curIdx].title;
+    var nextHint = '';
+    if (curIdx + 1 < tiers.length) {
+      var needP = Math.max(0, tiers[curIdx + 1].minPosts - posts);
+      if (needP > 0) nextHint = ' • ещё ' + needP + ' до нового звания';
+      else if (best < tiers[curIdx + 1].minBest) nextHint = ' • нужен рекорд ' + tiers[curIdx + 1].minBest + '+';
+    }
     var nEl = document.getElementById('podiumProfNick');
     var rEl = document.getElementById('podiumProfRank');
     var bEl = document.getElementById('podiumProfBest');
     if (nEl) nEl.textContent = nick;
-    if (rEl) rEl.textContent = rank + (posts > 0 ? (' • ' + posts + ' фото') : '');
+    if (rEl) rEl.textContent = rank + (posts > 0 ? (' • ' + posts + ' фото' + nextHint) : '');
     if (bEl) bEl.textContent = best > 0 ? (best + '/100') : '—';
   }
 
@@ -10313,8 +10395,14 @@ function renderForecast(d) {
     }
 
     var bind = getPlaceBinding();
+    var myIdsList = [];
+    try { myIdsList = JSON.parse(localStorage.getItem('zs_my_pod_ids_v1') || '[]'); } catch (_) {}
+    var myDevId = (typeof getDeviceId === 'function') ? getDeviceId() : '';
     var filtered = (podiumState.data.items || []).filter(function(it) {
       if (podiumState.cat !== 'all' && it.category !== podiumState.cat) return false;
+      if (podiumState.scope === 'mine') {
+        return Boolean(it.isMine || (myDevId && it.deviceId === myDevId) || myIdsList.indexOf(it.id) !== -1);
+      }
       if (podiumState.scope === 'oblast' && bind.oblast && it.oblast !== bind.oblast) return false;
       if (podiumState.scope === 'snt' && bind.snt && it.snt !== bind.snt) return false;
       return true;
@@ -10379,6 +10467,101 @@ function renderForecast(d) {
     } catch (_) {}
     if (!podiumState.data) { podiumState.data = { cluster: "", champion: null, recordHolder: null, items: [] }; renderPodiumFeed(); } podiumState.loading = false;
   };
+})();
+</script>
+<script>
+(function() {
+  if (window._zsBackReady) return;
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (_) {}
+  window._zsBackReady = true;
+  var armed = false;
+  window._zsRestoreScroll = function() {
+    setTimeout(function() {
+      try {
+        if (!window._zsSavedScroll) return;
+        var s = window._zsSavedScroll;
+        var wm = document.getElementById('wikiReaderModal');
+        var wb = wm ? (wm.querySelector('.modal-body, .wiki-body, .modal-box') || wm) : null;
+        if (wb) wb.scrollTop = s.wikiY || 0;
+        window.scrollTo(0, s.winY || 0);
+      } catch (_) {}
+    }, 20);
+  };
+
+  window._zsArmBack = function() {
+    if (armed) return;
+    try {
+      history.pushState({ zsGuard: 1 }, '');
+      armed = true;
+    } catch (_) {}
+  };
+
+  ['pointerdown', 'touchstart', 'click'].forEach(function(ev) {
+    window.addEventListener(ev, window._zsArmBack, { passive: true, capture: true });
+  });
+
+  window.addEventListener('popstate', function() {
+    armed = false;
+
+    // 1. Закрываем открытое фото (только через класс .open, без поломки display)
+    var pm = document.getElementById('photoModal');
+    if (pm && pm.classList.contains('open')) {
+      pm.classList.remove('open');
+      if (typeof window._zsRestoreScroll === 'function') window._zsRestoreScroll();
+      setTimeout(window._zsArmBack, 30);
+      return;
+    }
+
+    // 2. Закрываем окно настроек (#settingsModal)
+    var sm = document.getElementById('settingsModal');
+    if (sm && sm.classList.contains('open')) {
+      if (typeof closeSettings === 'function') closeSettings();
+      else sm.classList.remove('open');
+      setTimeout(window._zsArmBack, 30);
+      return;
+    }
+
+    // 3. Закрываем любые другие модальные окна (справочник, подбор датчиков, порядок блоков)
+    var otherModals = ['wikiReaderModal', 'sensorsGuideModal', 'layoutModal'];
+    for (var i = 0; i < otherModals.length; i++) {
+      var m = document.getElementById(otherModals[i]);
+      if (m && m.classList.contains('open')) {
+        if (otherModals[i] === 'wikiReaderModal' && typeof closeWikiModalSmart === 'function') {
+          closeWikiModalSmart(true);
+        } else {
+          m.classList.remove('open');
+          m.style.display = 'none';
+        }
+        setTimeout(window._zsArmBack, 30);
+        return;
+      }
+    }
+
+    // 4. Возвращаем с любой нижней вкладки на главный экран "Участок" (без сброса позиции ленты)
+    var curTab = 'home';
+    try { curTab = sessionStorage.getItem('moya_dacha_active_tab_v1') || 'home'; } catch (_) {}
+    if (curTab !== 'home' && typeof window.switchBottomTab === 'function') {
+      window.switchBottomTab('home');
+      setTimeout(window._zsArmBack, 30);
+      return;
+    }
+    var nowTs = Date.now();
+    if (!window._zsLastExitAttempt || (nowTs - window._zsLastExitAttempt) > 1600) {
+      window._zsLastExitAttempt = nowTs;
+      setTimeout(window._zsArmBack, 30);
+      var toast = document.getElementById('zsBackToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'zsBackToast';
+        toast.style.cssText = 'position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:rgba(15,23,42,0.92);color:#fff;padding:8px 16px;border-radius:999px;font-size:0.88rem;font-weight:600;z-index:11000;box-shadow:0 4px 14px rgba(0,0,0,0.3);pointer-events:none;transition:opacity 0.2s;';
+        toast.textContent = 'Нажмите «Назад» ещё раз для выхода';
+        document.body.appendChild(toast);
+      }
+      toast.style.opacity = '1';
+      clearTimeout(window._zsBackToastTimer);
+      window._zsBackToastTimer = setTimeout(function() { if (toast) toast.style.opacity = '0'; }, 1500);
+    }
+  });
 })();
 </script>
 </body>
