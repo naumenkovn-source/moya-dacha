@@ -3,13 +3,13 @@
   try {
     if (window._zsBackHooked) return;
     window._zsBackHooked = true;
-    var guardActive = false;
+    var guardArmed = false;
 
     function armBackGuard() {
-      if (guardActive && location.hash === '#zs') return;
+      if (guardArmed) return;
       try {
-        history.pushState({ zsApp: 1 }, '', '#zs');
-        guardActive = true;
+        history.pushState({ zsApp: 1 }, '');
+        guardArmed = true;
       } catch (_) {}
     }
 
@@ -17,42 +17,50 @@
       window.addEventListener(evt, armBackGuard, { passive: true, capture: true });
     });
 
-    if (typeof window.switchBottomTab === 'function') {
-      var origSwitch = window.switchBottomTab;
-      window.switchBottomTab = function(tabName) {
-        var r = origSwitch.apply(this, arguments);
-        if (tabName && tabName !== 'home') armBackGuard();
-        return r;
-      };
+    function hookTabs() {
+      if (typeof window.switchBottomTab === 'function' && !window.switchBottomTab._zsWrapped) {
+        var origSwitch = window.switchBottomTab;
+        var wrapped = function(tabName) {
+          var r = origSwitch.apply(this, arguments);
+          if (tabName && tabName !== 'home') armBackGuard();
+          return r;
+        };
+        wrapped._zsWrapped = true;
+        window.switchBottomTab = wrapped;
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', hookTabs);
+    } else {
+      hookTabs();
     }
 
     window.addEventListener('popstate', function() {
-      guardActive = false;
-      var modals = document.querySelectorAll('.modal, #photoModal, #placeModal, #alertModal, #layoutModal');
-      for (var i = 0; i < modals.length; i++) {
-        var m = modals[i];
-        var st = window.getComputedStyle(m);
-        if (st && st.display !== 'none' && st.visibility !== 'hidden') {
-          m.style.display = 'none';
-          setTimeout(armBackGuard, 30);
-          return;
+      guardArmed = false;
+      var openModals = document.querySelectorAll('.modal.open, #photoModal.open, #placeModal.open, #alertModal.open, #layoutModal.open');
+      if (openModals.length > 0) {
+        for (var i = 0; i < openModals.length; i++) {
+          openModals[i].classList.remove('open');
+          openModals[i].style.removeProperty('display');
         }
+        armBackGuard();
+        return;
       }
       var djBox = document.getElementById('djBodyBox');
       if (djBox && djBox.style.display !== 'none' && typeof toggleDachaJournal === 'function') {
         toggleDachaJournal();
-        setTimeout(armBackGuard, 30);
+        armBackGuard();
         return;
       }
       var podRules = document.getElementById('podiumRulesBox');
       if (podRules && podRules.style.display !== 'none' && typeof togglePodiumRules === 'function') {
         togglePodiumRules();
-        setTimeout(armBackGuard, 30);
+        armBackGuard();
         return;
       }
       var curTab = localStorage.getItem('zs_bottom_tab_v1') || 'home';
-      if (curTab !== 'home' && typeof switchBottomTab === 'function') {
-        switchBottomTab('home');
+      if (curTab !== 'home' && typeof window.switchBottomTab === 'function') {
+        window.switchBottomTab('home');
       }
     });
   } catch (_) {}
