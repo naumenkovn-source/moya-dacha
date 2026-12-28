@@ -1874,6 +1874,41 @@
     font-size: 0.84rem !important;
     white-space: nowrap !important;
   }
+  .modal-backdrop { z-index: 9500 !important; align-items: flex-start !important; padding-top: max(14px, env(safe-area-inset-top)) !important; }
+  .modal { max-height: 88dvh !important; padding-bottom: 38vh !important; -webkit-overflow-scrolling: touch !important; }
+  body.zs-kbd-open #bottomNavBar { display: none !important; }
+
+  .chart-title { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
+  .chart-title .forecast-range-group { margin-top: 4px !important; }
+
+  .bio-subcard { flex-wrap: wrap !important; }
+  .bio-subcard .bio-body-full { flex: 1 1 100% !important; width: 100% !important; margin-top: 6px !important; }
+
+  .ai-cat-tile-top { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
+  .ai-mode-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 3px !important; padding: 3px !important; }
+  .ai-mode-tab { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; font-size: 0.78rem !important; line-height: 1.15 !important; padding: 6px 2px !important; white-space: nowrap !important; }
+
+  .theme-seg-row { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px !important; }
+  .theme-seg-btn { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; padding: 8px 1px !important; font-size: 0.78rem !important; line-height: 1.15 !important; white-space: nowrap !important; min-width: 0 !important; }
+
+  .dj-card-badge { display: inline-block !important; padding: 3px 9px !important; border-radius: 999px !important; background: rgba(22, 163, 74, 0.22) !important; border: 1px solid rgba(74, 222, 128, 0.45) !important; font-size: 0.82rem !important; font-weight: 800 !important; }
+  html[data-theme="light"] .dj-card-badge { background: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; }
+
+  .pod-actions-own { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; width: 100% !important; align-items: stretch !important; margin-top: 8px !important; }
+  .pod-own-stat, .pod-del-btn { display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; padding: 8px 6px !important; border-radius: 10px !important; font-size: 0.86rem !important; font-weight: 700 !important; min-height: 38px !important; }
+  .pod-own-stat { background: rgba(148, 163, 184, 0.14) !important; border: 1px solid rgba(148, 163, 184, 0.3) !important; color: inherit !important; }
+  .pod-actions-other { display: flex !important; flex-direction: column !important; gap: 7px !important; width: 100% !important; margin-top: 8px !important; }
+  .pod-actions-other .pod-vote-btn { width: 100% !important; padding: 9px 10px !important; text-align: center !important; }
+  .pod-mod-row { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; width: 100% !important; }
+  .pod-mod-btn { display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; padding: 7px 6px !important; border-radius: 9px !important; border: 1px solid rgba(148, 163, 184, 0.35) !important; background: rgba(148, 163, 184, 0.12) !important; color: inherit !important; font-size: 0.82rem !important; font-weight: 700 !important; cursor: pointer !important; }
+
+  #bottomNavBar .nav-lbl { font-size: 0.62rem !important; letter-spacing: -0.03em !important; }
+  .tab[data-m="precip"] { border: 1.5px solid rgba(14, 165, 233, 0.65); background: rgba(3, 105, 161, 0.16); color: #0369a1; }
+  .tab[data-m="precip"].active { background: #0369a1; color: #fff; border-color: #0284c7; } html[data-theme="dark"] .tab[data-m="precip"] { color: #7dd3fc; } .range-btn { padding: 7px 2px !important; font-size: 0.82rem !important; white-space: nowrap !important; }
+  html[data-theme="light"] #aiSosMedicalBox { background: #fef2f2 !important; border-color: #ef4444 !important; color: #7f1d1d !important; }
+  html[data-theme="light"] #aiSosMedicalBox div, html[data-theme="light"] #aiSosMedicalBox a { color: #991b1b !important; }
+  html[data-theme="light"] #aiSosMedicalBox a[href="tel:112"] { color: #ffffff !important; background: #dc2626 !important; }
+  html[data-theme="light"] #aiSosMedicalBox a[href="tel:103"] { background: #fee2e2 !important; border-color: #f87171 !important; }
 </style>
 <style>
   .map-picker-box {
@@ -2255,6 +2290,17 @@
   html[data-nav="tabs"] .layout-btn-bar { display: none !important; }
   html[data-nav="tabs"] .bottom-nav-bar { display: block !important; }
   .bottom-nav-inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  #aiAssistantSection .ai-mode-tabs { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px !important; padding: 4px !important; }
+  #aiAssistantSection .ai-mode-tab { min-width: 0 !important; padding: 6px 2px !important; font-size: 0.78rem !important; line-height: 1.18 !important; white-space: nowrap !important; text-align: center !important; }
+  .tabs { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }
+  .tabs .tab { width: 100% !important; min-width: 0 !important; text-align: center !important; padding: 8px 4px !important; font-size: 0.88rem !important; white-space: nowrap !important; }
+  .periods { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px !important; width: 100% !important; }
+  .periods .p-btn, .periods button { width: 100% !important; min-width: 0 !important; padding: 8px 4px !important; font-size: 0.86rem !important; white-space: nowrap !important; text-align: center !important; }
+  .theme-seg-row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }
+  .theme-seg-btn { min-width: 0 !important; padding: 7px 2px !important; font-size: 0.78rem !important; line-height: 1.18 !important; white-space: nowrap !important; text-align: center !important; }
+  .font-seg-row, #fontModeRow { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
+  .font-seg-btn { min-width: 0 !important; padding: 8px 4px !important; font-size: 0.84rem !important; white-space: nowrap !important; text-align: center !important; }
+  html[data-theme="light"] .dj-neighbor-tag { background: #fef3c7 !important; border: 1px solid #d97706 !important; color: #92400e !important; font-weight: 800 !important; }
 </style>
 </head>
 <body>
@@ -2372,7 +2418,7 @@
 <div class="info-card" id="forecastBox">Загрузка прогноза...</div>
 
 <button class="chart-toggle-btn" id="chartToggleBtn" onclick="toggleChartsSection()">
-  <span>📊 Показать графики (Температура, Давление, Свет)</span>
+  <span>📊 Показать графики (Температура, Осадки, Давление, Свет)</span>
   <span id="chartToggleArrow">▾</span>
 </button>
 <div id="chartsCollapsible" style="display:none;">
@@ -2381,7 +2427,7 @@
     <div class="tabs">
       <button class="tab active" data-m="temp" onclick="switchMetric('temp', this)">Температура</button>
       <button class="tab" data-m="press" onclick="switchMetric('press', this)">Давление</button>
-      <button class="tab" data-m="light" onclick="switchMetric('light', this)">Свет</button>
+      <button class="tab" data-m="precip" onclick="switchMetric('precip', this)">Осадки</button><button class="tab" data-m="light" onclick="switchMetric('light', this)">Свет</button>
     </div>
     <div class="period-tabs">
       <button class="p-tab active" onclick="switchPeriod('day', this)">День</button>
@@ -2426,9 +2472,9 @@
   <div class="chart-title"><span>🌱 Помощник дачника</span><span class="model-tag">по фото и погоде</span></div>
   <div class="ai-box">
     <div class="ai-mode-tabs" role="tablist">
-      <button type="button" class="ai-mode-tab active" data-aimode="photo" onclick="switchAiSubTab('photo')">📸 По фото</button>
-      <button type="button" class="ai-mode-tab" data-aimode="fert" onclick="switchAiSubTab('fert')">🧪 Удобрения</button>
-      <button type="button" class="ai-mode-tab" data-aimode="ask" onclick="switchAiSubTab('ask')">💬 Вопрос</button>
+      <button type="button" class="ai-mode-tab active" data-aimode="photo" onclick="switchAiSubTab('photo')">📸<br>По фото</button>
+      <button type="button" class="ai-mode-tab" data-aimode="fert" onclick="switchAiSubTab('fert')">🧪<br>Удобрения</button>
+      <button type="button" class="ai-mode-tab" data-aimode="ask" onclick="switchAiSubTab('ask')">💬<br>Вопрос</button>
     </div>
 
     <!-- Режим 1: Проверка по фото с оценкой здоровья 0..100 -->
@@ -2537,19 +2583,18 @@
   </div>
 </div>
 <div id="journalSection" style="margin-bottom:14px;">
-  <button type="button" class="dj-header-btn" onclick="toggleDachaJournal()" id="djAccordionBtn">
+  <div class="dj-header-btn" id="djAccordionBtn" style="cursor:default;">
     <div style="min-width:0;flex:1;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-weight:700;font-size: 1rem;">💡 Идеи для дачи</span>
+        <span style="font-weight:700;font-size: 1.05rem;">💡 Идеи для дачи</span>
         <span id="djBellBadge" class="dj-bell-badge" style="display:none;">🔔 Новый выпуск</span>
       </div>
-      <div id="djCollapsedTeaser" style="font-size: 0.875rem;color:#94a3b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-        Ежедневные советы по погоде, новинки сортов и удобрений…
+      <div id="djCollapsedTeaser" style="font-size: 0.88rem;color:#94a3b8;margin-top:4px;white-space:normal;line-height:1.3;">
+        Районированные сорта, новинки и агроприёмы под климат вашего региона
       </div>
     </div>
-    <span id="djChevron" style="font-size: 1rem;color:#94a3b8;flex-shrink:0;">▼</span>
-  </button>
-  <div id="djBodyBox" class="info-card" style="display:none;margin-top:8px;">
+  </div>
+  <div id="djBodyBox" class="info-card" style="display:block;margin-top:8px;">
     <div class="dj-tabs">
       <button type="button" class="dj-tab active" id="djTabFeed" onclick="switchDachaJournalTab('feed')">🗞 Лента по дням</button>
       <button type="button" class="dj-tab" id="djTabPopular" onclick="switchDachaJournalTab('popular')">🔥 Топ региона</button>
@@ -2558,7 +2603,7 @@
     <div id="djContentArea">
       <div style="font-size: 1rem;color:#94a3b8;padding:8px 0;">Загружаем свежий выпуск для вашего региона…</div>
     </div>
-    <button type="button" class="dj-bottom-close-btn" onclick="toggleDachaJournal(true)">▲ Свернуть «Дачный журнал»</button>
+    
   </div>
 </div>
 <div id="fishingSection">
@@ -2652,7 +2697,7 @@
   <button type="button" class="layout-open-btn" onclick="openLayoutModal()">🎛 Настроить порядок и видимость блоков</button>
 </div>
 <div style="text-align:center;margin:18px 0 6px;font-size: 0.875rem;color:#64748b;">
-  <a href="./privacy.html" target="_blank" style="color:#94a3b8;text-decoration:underline;">Политика конфиденциальности и условия использования</a>
+  <a href="javascript:void(0)" onclick="var pm=document.getElementById('privacyModal');if(pm)pm.classList.add('open');" style="color:#94a3b8;text-decoration:underline;">Политика конфиденциальности и правила</a>
 </div>
 <div class="photo-modal" id="photoModal" onclick="this.classList.remove('open'); if (window._zsRestoreScroll) window._zsRestoreScroll();">
   <img id="photoModalImg" src="" alt="" referrerpolicy="no-referrer">
@@ -2679,30 +2724,28 @@
         Выберите место для нового участка ниже (по GPS, через поиск или из списка) — он добавится отдельной вкладкой.
       </div>
     </div>
-    <div class="theme-switch-box">
-      <div style="font-size: 1rem;font-weight:700;">🎨 Оформление экрана</div>
-      <div class="theme-seg-row">
-        <button type="button" class="theme-seg-btn" id="themeBtnAuto" onclick="setAppThemeMode('auto')">🌓 Авто</button>
-        <button type="button" class="theme-seg-btn" id="themeBtnLight" onclick="setAppThemeMode('light')">☀️ Светлая</button>
-        <button type="button" class="theme-seg-btn" id="themeBtnDark" onclick="setAppThemeMode('dark')">🌙 Тёмная</button>
-      </div>
-      <div style="flex-wrap:wrap;gap:8px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--card-border);gap:8px;">
-        <span style="flex-wrap:wrap;gap:8px;font-size: 1rem;font-weight:700;">🔤 Размер шрифта</span>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="theme-seg-btn" style="padding:6px 11px;" id="fontBtnLarge" onclick="setAppFontMode('large')">Крупный</button>
-          <button type="button" class="theme-seg-btn" style="padding:6px 11px;" id="fontBtnNormal" onclick="setAppFontMode('normal')">Обычный</button>
-        </div>
-      </div>
-    </div>
-
-
-
     <button class="btn-primary" onclick="detectGPS()">📍 Определить по GPS (я на месте)</button>
     <div class="search-box">
       <input type="text" id="cityInput" placeholder="Город, деревня, СНТ или коттеджный посёлок..." onkeydown="if(event.key==='Enter') searchCity()">
       <button onclick="searchCity()">Найти</button>
     </div>
     <div class="results-list" id="searchResults"></div>
+
+    <div class="theme-switch-box" style="margin-top:12px;">
+      <div style="font-size: 1rem;font-weight:700;">🎨 Оформление экрана</div>
+      <div class="theme-seg-row">
+        <button type="button" class="theme-seg-btn" id="themeBtnAuto" onclick="setAppThemeMode('auto')">🌓<br>Авто</button>
+        <button type="button" class="theme-seg-btn" id="themeBtnLight" onclick="setAppThemeMode('light')">☀️<br>Светлая</button>
+        <button type="button" class="theme-seg-btn" id="themeBtnDark" onclick="setAppThemeMode('dark')">🌙<br>Тёмная</button>
+      </div>
+      <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--card-border);">
+        <div style="font-size: 1rem;font-weight:700;margin-bottom:6px;">🔤 Размер шрифта</div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+          <button type="button" class="theme-seg-btn" style="padding:8px 4px;font-size:0.86rem;" id="fontBtnLarge" onclick="setAppFontMode('large')">Крупный</button>
+          <button type="button" class="theme-seg-btn" style="padding:8px 4px;font-size:0.86rem;" id="fontBtnNormal" onclick="setAppFontMode('normal')">Обычный</button>
+        </div>
+      </div>
+    </div>
     
 
     <div id="extraSettings" style="display:none;">
@@ -2797,7 +2840,7 @@
       <div id="pwaInstallBox" style="display:none;margin-top:10px;">
         <button type="button" class="sh-invite-btn-main" style="width:100%;padding:11px;" onclick="installPwaApp()">📲 Установить приложение на экран телефона</button>
       </div>
-      <button class="btn-primary" style="margin-top:14px;" onclick="saveExtra(); closeSettings()">Готово</button>
+      <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:0.9rem;font-weight:700;">🔔 Утренние уведомления</div><div style="font-size:0.78rem;color:#94a3b8;">Напоминание о погоде и делах в саду в 09:00</div></div><input type="checkbox" id="chkDailyNotify" style="width:20px;height:20px;cursor:pointer;" onchange="try{localStorage.setItem('zs_daily_notify_v1',this.checked?'1':'0');if(this.checked&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications){window.Capacitor.Plugins.LocalNotifications.requestPermissions();}}catch(_){}"></div><button class="btn-primary" style="margin-top:14px;" onclick="saveExtra(); closeSettings()">Готово</button>
     </div>
   </div>
 </div>
@@ -2993,7 +3036,7 @@
   async function fetchArchiveRange(startStr, endStr) {
     var key = startStr + '_' + endStr;
     if (archiveCache[key]) return archiveCache[key];
-    var url = URL_ARCHIVE + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&start_date=' + startStr + '&end_date=' + endStr + '&daily=temperature_2m_mean,temperature_2m_min,temperature_2m_max,surface_pressure_mean,shortwave_radiation_sum,daylight_duration&timezone=auto';
+    var url = URL_ARCHIVE + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&start_date=' + startStr + '&end_date=' + endStr + '&daily=temperature_2m_mean,temperature_2m_min,temperature_2m_max,precipitation_sum,snowfall_sum,surface_pressure_mean,shortwave_radiation_sum,daylight_duration&timezone=auto';
     var res = await fetch(url);
     var data = await res.json();
     archiveCache[key] = data;
@@ -3572,7 +3615,7 @@
       list.appendChild(btn);
     });
   }
-  function openSettings() {
+  function openSettings() { try { var dn = document.getElementById("chkDailyNotify"); if (dn) dn.checked = localStorage.getItem("zs_daily_notify_v1") === "1"; } catch(_) {}
     if (typeof window._zsArmBack === 'function') window._zsArmBack('settings');
     isAddingNewPlace = false;
     var mTitle = document.getElementById('modalTitle');
@@ -4797,7 +4840,7 @@
   }
 
   async function loadAllData() {
-    const params = 'latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure&hourly=temperature_2m,surface_pressure,shortwave_radiation,soil_temperature_0_to_7cm,soil_moisture_0_to_7cm,snow_depth,precipitation,wind_gusts_10m,cape,cloud_cover,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,shortwave_radiation_sum,daylight_duration,sunrise,sunset&past_days=14&forecast_days=10&timezone=auto';
+    const params = 'latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure&hourly=temperature_2m,surface_pressure,shortwave_radiation,soil_temperature_0_to_7cm,soil_moisture_0_to_7cm,snow_depth,precipitation,rain,snowfall,wind_gusts_10m,cape,cloud_cover,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,shortwave_radiation_sum,daylight_duration,sunrise,sunset&past_days=14&forecast_days=10&timezone=auto';
     try {
       var res = await fetch(URL_FORECAST + '?' + params);
       var json = await res.json();
@@ -5113,9 +5156,17 @@
       banner.style.display = 'none';
     }
 
-    var st = d.hourly.soil_temperature_0_to_7cm[hIdx];
+    var stArr = d.hourly.soil_temperature_0_to_7cm || [];
+    var st = stArr[hIdx];
+    if (st === null || st === undefined) {
+      for (var si = hIdx; si >= 0; si--) { if (stArr[si] !== null && stArr[si] !== undefined) { st = stArr[si]; break; } }
+    }
+    if (st === null || st === undefined) {
+      for (var sj = 0; sj < stArr.length; sj++) { if (stArr[sj] !== null && stArr[sj] !== undefined) { st = stArr[sj]; break; } }
+    }
+    st = Number(st || 0);
     var sm = Math.round((d.hourly.soil_moisture_0_to_7cm[hIdx] || 0) * 100);
-    document.getElementById('soilVal').textContent = (st > 0 ? '+' : '') + st.toFixed(1) + '°C';
+    var svEl = document.getElementById('soilVal'); if (svEl) { svEl.innerHTML = '<span style="color:' + getSmartTempColor(st) + ' !important;font-weight:800;">' + (st > 0 ? '+' : '') + st.toFixed(1).replace('.', ',') + '°C</span>'; svEl.classList.add('has-smart-temp'); svEl.dataset.lastTempTxt = svEl.textContent.trim(); }
     const smNote = sm < 18 ? 'суховата' : (sm > 38 ? 'влажная' : 'норма');
     document.getElementById('soilSub').textContent = 'Влажность: ' + sm + '% (' + smNote + ')';
 
@@ -5482,8 +5533,8 @@
 
     try {
       const baseApi = ['https://api.', 'inaturalist.', 'org/v1/observations/species_counts'].join('');
-      const treeBan = ['\u0447\u0435\u0440\u0451\u043c\u0443\u0445\u0430', '\u0447\u0435\u0440\u0435\u043c\u0443\u0445\u0430', '\u0432\u0438\u0448\u043d\u044f', '\u0441\u043b\u0438\u0432\u0430', '\u044f\u0431\u043b\u043e\u043d\u044f', '\u0433\u0440\u0443\u0448\u0430', 'prunus', 'malus', 'pyrus'];
-      const microFungiBan = ['\u0440\u0438\u0442\u0438\u0441\u043c\u0430', 'rhytisma', '\u043c\u0443\u0447\u043d\u0438\u0441\u0442\u0430\u044f \u0440\u043e\u0441\u0430', '\u0440\u0436\u0430\u0432\u0447\u0438\u043d\u0430', '\u0441\u043f\u043e\u0440\u044b\u043d\u044c\u044f', '\u0433\u043e\u043b\u043e\u0432\u043d\u044f', '\u043f\u044f\u0442\u043d\u0438\u0441\u0442\u043e\u0441\u0442\u044c', 'erysiphe', 'puccinia', 'claviceps', '\u0442\u0440\u0443\u0442\u043e\u0432\u0438\u043a', 'fomes', 'fomitopsis', 'gloeophyllum', '\u0442\u0440\u0430\u043c\u0435\u0442\u0435\u0441', 'trametes', '\u0444\u0435\u043b\u043b\u0438\u043d\u0443\u0441', 'phellinus', '\u0441\u0443\u0445\u043b\u044f\u043d\u043a\u0430', 'coltricia', '\u043a\u0441\u0435\u0440\u043e\u043c\u0444\u0430\u043b\u0438\u043d\u0430', 'xeromphalina', '\u043c\u0438\u0446\u0435\u043d\u0430', 'mycena', '\u043a\u043b\u0430\u0432\u0430\u0440\u0438\u0430\u0434\u0435\u043b\u044c\u0444\u0443\u0441', 'clavariadelphus', '\u0441\u0442\u0435\u0440\u0435\u0443\u043c', 'stereum', 'trichaptum', 'bjerkandera', 'daedalea', 'lenzites', '\u0442\u0438\u043b\u0430\u0445\u043b\u0438\u0434\u0438\u0443\u043c', 'tilachlidium', 'sepedonium', 'hypomyces', 'mycogone', 'spinellus', '\u043f\u043b\u0435\u0441\u0435\u043d', '\u0442\u0435\u043b\u0435\u0444\u043e\u0440\u0430', 'thelephora', '\u0444\u0435\u043b\u043b\u043e\u0434\u043e\u043d', 'phellodon', 'hydnellum', 'corticium', 'peniophora', '\u043f\u0435\u0446\u0438\u0446', 'peziz', '\u0434\u0440\u043e\u0436\u0430\u043b\u043a', 'tremella', 'exidia', 'polyporus', '\u043f\u043e\u043b\u0438\u043f\u043e\u0440\u0443\u0441'];
+      const treeBan = ['черёмуха', 'черемуха', 'вишня', 'слива', 'яблоня', 'груша', 'prunus', 'malus', 'pyrus'];
+      const microFungiBan = ['ритисма', 'rhytisma', 'мучнистая роса', 'ржавчина', 'спорынья', 'головня', 'пятнистость', 'erysiphe', 'puccinia', 'claviceps', 'трутовик', 'fomes', 'fomitopsis', 'gloeophyllum', 'траметес', 'trametes', 'феллинус', 'phellinus', 'сухлянка', 'coltricia', 'ксеромфалина', 'xeromphalina', 'мицена', 'mycena', 'клавариадельфус', 'clavariadelphus', 'стереум', 'stereum', 'trichaptum', 'bjerkandera', 'daedalea', 'lenzites', 'тилахлидиум', 'tilachlidium', 'sepedonium', 'hypomyces', 'mycogone', 'spinellus', 'плесен', 'телефора', 'thelephora', 'феллодон', 'phellodon', 'hydnellum', 'corticium', 'peniophora', 'пециц', 'peziz', 'дрожалк', 'tremella', 'exidia', 'polyporus', 'полипорус'];
 
       const fetchByRadius = async (radKm, strictResearch) => {
         const qGrade = strictResearch ? '&quality_grade=research' : '';
@@ -5502,7 +5553,7 @@
             var tx = item && item.taxon;
             if (!tx || !tx.default_photo || !tx.preferred_common_name) continue;
             if (seenIds.has(tx.id)) continue;
-            if (!/[\u0430-\u044f\u0451]/i.test(tx.preferred_common_name)) continue;
+            if (!/[а-яё]/i.test(tx.preferred_common_name)) continue;
             const lowCheck = (tx.preferred_common_name + ' ' + (tx.name || '')).toLowerCase();
             if (kind === 'mushroom' && microFungiBan.some(m => lowCheck.includes(m))) continue;
             if (kind === 'berry' && ((tx.iconic_taxon_name && tx.iconic_taxon_name !== 'Plantae') || treeBan.some(b => lowCheck.includes(b)))) continue;
@@ -5551,7 +5602,7 @@
     var b = document.getElementById('wikiReaderBody');
     if (!m || !b || !currentForagingPool.length) return;
 
-    if (t) t.textContent = '\u0413\u0440\u0438\u0431\u044b \u0438 \u044f\u0433\u043e\u0434\u044b \u0432 \u0440\u0430\u0434\u0438\u0443\u0441\u0435 ' + currentForagingRadiusKm + ' \u043a\u043c (' + currentForagingPool.length + ')';
+    if (t) t.textContent = 'Грибы и ягоды в радиусе ' + currentForagingRadiusKm + ' км (' + currentForagingPool.length + ')';
     wikiReturnTarget = '';
     var botBtn = document.getElementById('wikiReaderBottomBtn');
     if (botBtn) botBtn.textContent = 'Закрыть';
@@ -5744,7 +5795,7 @@
         <div style="flex:1;min-width:0;">
           <div class="${tagCls}">${tagText}</div>
           <div class="bio-name">${item.name} <span style="font-size: 0.875rem;font-weight:400;color:#94a3b8;">(${item.lat})</span></div>
-          <div class="bio-desc" style="margin-top:3px;">📍 <b>Где искать:</b> ${item.place}</div>
+          </div><div class="bio-body-full"></div><div class="bio-body-full"><div class="bio-desc" style="margin-top:3px;">📍 <b>Где искать:</b> ${item.place}</div>
           <div style="font-size: 0.875rem;color:#fde68a;background:rgba(146,64,14,0.28);border:1px solid rgba(251,191,36,0.35);border-radius:7px;padding:4px 7px;margin-top:5px;">⚠️ ${item.warn}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
             <button type="button" onclick="openSpeciesArticleFromList('${safeName}', '${safeLat}', event, '')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:600;cursor:pointer;">📖 О виде и двойниках</button>
@@ -5807,22 +5858,39 @@
     let iceHtml = '';
     try {
       const endDt = new Date(now); endDt.setDate(now.getDate() - 1);
-      var startDt = new Date(now); startDt.setDate(now.getDate() - 40);
+      var iceLookbackDays = (cfg && cfg.lat >= 58) ? 90 : 45; var startDt = new Date(now); startDt.setDate(now.getDate() - iceLookbackDays);
       var arch = await fetchArchiveRange(fmtDate(startDt), fmtDate(endDt));
       if (arch && arch.daily && arch.daily.temperature_2m_mean) {
         let frostSum = 0;
+        let snowOnIce = 0;
         const means = arch.daily.temperature_2m_mean;
+        const precs = arch.daily.precipitation_sum || [];
+        const snows = arch.daily.snowfall_sum || [];
         for (let i = 0; i < means.length; i++) {
           var tm = means[i];
+          var pr = Number(precs[i] || 0);
+          var sn = Number(snows[i] || 0);
           if (tm !== null) {
-            if (tm < 0) frostSum += Math.abs(tm);
-            else frostSum = Math.max(0, frostSum - tm * 1.5);
+            if (sn > 0) snowOnIce += sn;
+            if (tm < 0) {
+              var insul = snowOnIce > 20 ? 0.55 : (snowOnIce > 8 ? 0.75 : 1.0);
+              frostSum += Math.abs(tm) * insul;
+            } else {
+              var rainMelt = (pr > 1.0 && sn < 0.5) ? (pr * 1.4) : 0;
+              frostSum = Math.max(0, frostSum - tm * 4.5 - rainMelt);
+              snowOnIce = Math.max(0, snowOnIce - tm * 2.5 - rainMelt * 0.5);
+            }
           }
         }
-        if (d.current.temperature_2m < 0) frostSum += Math.abs(d.current.temperature_2m) * 0.5;
-
-        const kSnow = snowCm > 15 ? 1.55 : (snowCm > 5 ? 1.85 : 2.15);
-        const iceCm = Math.round(kSnow * Math.sqrt(frostSum));
+        if (d.current.temperature_2m < 0) {
+          var curInsul = Math.max(snowCm, snowOnIce) > 15 ? 0.65 : 1.0;
+          frostSum += Math.abs(d.current.temperature_2m) * 0.5 * curInsul;
+        } else {
+          frostSum = Math.max(0, frostSum - d.current.temperature_2m * 3.5);
+        }
+        const iceCm = Math.round(1.55 * Math.sqrt(frostSum));
+        const recentThaw = means.slice(-4).some(function(x) { return x !== null && x >= 0.5; }) || (d.current.temperature_2m >= 0.5);
+        const thawWarn = recentThaw ? ' • ⚠️ оттепель: лёд рыхлый, проверяйте пешнёй!' : ' • проверяйте пешнёй';
 
         await detectWaterBody();
         const wInfoObj = cfg.waterInfo || { isRiver: false, name: '' };
@@ -5862,7 +5930,33 @@
 
 
 
-  const chartZonesAndLinePlugin = {
+  const precipAccuracyBgPlugin = {
+  id: 'precipAccuracyBg',
+  beforeDatasetsDraw(chart) {
+    const pOpts = (chart.options && chart.options.plugins) || {};
+    const fcIdx = typeof pOpts.forecastLineIndex === 'number' ? pOpts.forecastLineIndex : -1;
+    const aList = Array.isArray(pOpts.forecastAccList) ? pOpts.forecastAccList : [];
+    if (currentMetric !== 'precip' || fcIdx < 0) return;
+    const { ctx, chartArea, scales } = chart;
+    if (!chartArea || !scales || !scales.x) return;
+    const xScale = scales.x;
+    const total = (chart.data && Array.isArray(chart.data.labels)) ? chart.data.labels.length : 0;
+    if (!total) return;
+    ctx.save();
+    for (let i = fcIdx; i < total; i++) {
+      const cx = xScale.getPixelForValue(i);
+      const prevX = i > 0 ? xScale.getPixelForValue(i - 1) : (cx - (total > 1 ? (xScale.getPixelForValue(1) - cx) : 24));
+      const nextX = i < total - 1 ? xScale.getPixelForValue(i + 1) : (cx + (total > 1 ? (cx - xScale.getPixelForValue(i - 1)) : 24));
+      const left = (prevX + cx) / 2;
+      const right = (cx + nextX) / 2;
+      const acc = (aList[i] !== undefined) ? aList[i] : 80;
+      ctx.fillStyle = acc >= 80 ? 'rgba(16, 185, 129, 0.15)' : (acc >= 60 ? 'rgba(245, 158, 11, 0.18)' : 'rgba(244, 63, 94, 0.16)');
+      ctx.fillRect(left, chartArea.top, Math.max(2, right - left), chartArea.bottom - chartArea.top);
+    }
+    ctx.restore();
+  }
+};
+const chartZonesAndLinePlugin = {
     id: 'chartZonesAndLine',
     beforeDatasetsDraw(chart) {
       var zone = chart.config.options.plugins.normZone;
@@ -6128,7 +6222,7 @@
   async function fetchHourlyArchiveRange(startStr, endStr) {
     var key = 'hr_' + startStr + '_' + endStr;
     if (archiveCache[key]) return archiveCache[key];
-    var url = URL_ARCHIVE + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&start_date=' + startStr + '&end_date=' + endStr + '&hourly=temperature_2m,surface_pressure,shortwave_radiation&timezone=auto';
+    var url = URL_ARCHIVE + '?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&start_date=' + startStr + '&end_date=' + endStr + '&hourly=temperature_2m,precipitation,rain,snowfall,surface_pressure,shortwave_radiation&timezone=auto';
     var res = await fetch(url);
     var data = await res.json();
     archiveCache[key] = data;
@@ -6150,7 +6244,7 @@
     const navLbl = document.getElementById('calNavLabel');
     let labels = [], values = [], accList = [], forecastIdx = -1;
 
-    if (currentPeriod === 'day' || currentPeriod === '3d' || currentPeriod === 'week') {
+    var extMinList = [], extMaxList = []; if (currentPeriod === 'day' || currentPeriod === '3d' || currentPeriod === 'week') {
       let startDt = new Date(now);
       let endDt = new Date(now);
 
@@ -6213,7 +6307,7 @@
             labels.push(`${tStr.slice(8, 10)}.${tStr.slice(5, 7)} ${tStr.slice(11, 16)}`);
           }
           if (currentMetric === 'temp') values.push(sourceHr.temperature_2m[i]);
-          else if (currentMetric === 'press') values.push(Math.round(sourceHr.surface_pressure[i] * 0.750062));
+          else if (currentMetric === 'precip') { var hSnow = sourceHr.snowfall ? (sourceHr.snowfall[i] || 0) : 0; var hRain = sourceHr.rain ? (sourceHr.rain[i] || 0) : Math.max(0, (sourceHr.precipitation ? (sourceHr.precipitation[i] || 0) : 0) - hSnow * 1.4); values.push(+hRain.toFixed(1)); extMinList.push(+hSnow.toFixed(1)); } else if (currentMetric === 'press') values.push(Math.round(sourceHr.surface_pressure[i] * 0.750062));
           else values.push(sourceHr.shortwave_radiation[i]);
 
           accList.push(ensembleHourlyMap[tStr] || 82);
@@ -6222,7 +6316,28 @@
       if (currentPeriod === 'day' && labels.length === 24) {
         labels.push('24:00');
         values.push(values[values.length - 1]);
+        if (currentMetric === 'precip') extMinList.push(extMinList[extMinList.length - 1] || 0);
         accList.push(accList[accList.length - 1]);
+      } else if (currentMetric === 'precip' && (currentPeriod === 'week' || currentPeriod === '3d') && labels.length > 0) {
+        var stepH = (currentPeriod === 'week') ? 24 : 6;
+        var gLabels = [], gRain = [], gSnow = [], gAcc = [], gFcIdx = -1;
+        for (var gi = 0; gi < labels.length; gi += stepH) {
+          var endG = Math.min(labels.length, gi + stepH);
+          var sumR = 0, sumS = 0, sumA = 0, cntA = 0;
+          for (var gj = gi; gj < endG; gj++) {
+            sumR += Number(values[gj] || 0);
+            sumS += Number(extMinList[gj] || 0);
+            sumA += Number(accList[gj] || 80);
+            cntA++;
+            if (gj === forecastIdx) gFcIdx = gLabels.length;
+          }
+          var rawL = String(labels[gi] || '');
+          gLabels.push(currentPeriod === 'week' ? rawL.slice(0, 8).trim() : rawL);
+          gRain.push(+sumR.toFixed(1));
+          gSnow.push(+sumS.toFixed(1));
+          gAcc.push(cntA ? Math.round(sumA / cntA) : 80);
+        }
+        labels = gLabels; values = gRain; extMinList = gSnow; accList = gAcc; forecastIdx = gFcIdx;
       }
     } else {
       let startStr = '', endStr = '';
@@ -6259,8 +6374,16 @@
                 v = arch.daily.temperature_2m_mean[i];
                 if (arch.daily.temperature_2m_min && arch.daily.temperature_2m_min[i] !== null) mapMin.set(dt, arch.daily.temperature_2m_min[i]);
                 if (arch.daily.temperature_2m_max && arch.daily.temperature_2m_max[i] !== null) mapMax.set(dt, arch.daily.temperature_2m_max[i]);
-              } else if (currentMetric === 'press') v = arch.daily.surface_pressure_mean[i] ? Math.round(arch.daily.surface_pressure_mean[i] * 0.750062) : null;
-              else {
+              } else if (currentMetric === 'precip') {
+                var aTm = (arch.daily.temperature_2m_mean && arch.daily.temperature_2m_mean[i] !== null) ? Number(arch.daily.temperature_2m_mean[i]) : 0;
+                var aSnRaw = (arch.daily.snowfall_sum && arch.daily.snowfall_sum[i] !== null) ? +arch.daily.snowfall_sum[i].toFixed(1) : 0;
+                var aSn = (aTm <= 0.5) ? aSnRaw : 0;
+                var aPr = (arch.daily.precipitation_sum && arch.daily.precipitation_sum[i] !== null) ? +arch.daily.precipitation_sum[i].toFixed(1) : 0;
+                v = +Math.max(0, aPr - aSn * 1.428).toFixed(1);
+                mapMin.set(dt, aSn);
+              } else if (currentMetric === 'press') {
+                v = arch.daily.surface_pressure_mean[i] ? Math.round(arch.daily.surface_pressure_mean[i] * 0.750062) : null;
+              } else {
                 var radMj = arch.daily.shortwave_radiation_sum[i];
                 var daySec = (arch.daily.daylight_duration && arch.daily.daylight_duration[i]) || 43200;
                 var dayHrs = Math.max(4, daySec / 3600);
@@ -6281,6 +6404,13 @@
             v = +((dy.temperature_2m_max[i] + dy.temperature_2m_min[i]) / 2).toFixed(1);
             mapMin.set(dt, dy.temperature_2m_min[i]);
             mapMax.set(dt, dy.temperature_2m_max[i]);
+          } else if (currentMetric === 'precip') {
+            var dTm = ((Number(dy.temperature_2m_max[i] || 0) + Number(dy.temperature_2m_min[i] || 0)) / 2);
+            var dRnRaw = +(((dy.rain_sum && dy.rain_sum[i]) || 0) + ((dy.showers_sum && dy.showers_sum[i]) || 0)).toFixed(1);
+            var dSnRaw = +((dy.snowfall_sum && dy.snowfall_sum[i]) || 0).toFixed(1);
+            var dSn = (dTm <= 0.5) ? dSnRaw : 0;
+            v = +(dRnRaw + (dSnRaw - dSn) * 1.428).toFixed(1);
+            mapMin.set(dt, dSn);
           } else if (currentMetric === 'press') {
             const pSlice = weatherCache.hourly.surface_pressure.slice(i * 24, (i + 1) * 24);
             v = Math.round((pSlice.reduce((a, b) => a + b, 0) / pSlice.length) * 0.750062);
@@ -6296,22 +6426,44 @@
 
       const sortedDates = Array.from(mapVal.keys()).sort(); var chartRawDates = sortedDates;
       var extMinList = [], extMaxList = [];
-      sortedDates.forEach((dt, idx) => {
-        if (dt === todayStr) forecastIdx = idx;
-        if (currentPeriod === 'year') {
-          const mIdx = parseInt(dt.slice(5, 7), 10) - 1;
-          labels.push(`${dt.slice(8, 10)} ${shortMonths[mIdx]}`);
-        } else {
-          labels.push(dt.slice(8, 10) + '.' + dt.slice(5, 7));
+      if (currentPeriod === 'year' && currentMetric === 'precip') {
+        var mRain = new Array(12).fill(0), mSnow = new Array(12).fill(0), mHas = new Array(12).fill(false);
+        var curM = new Date().getMonth(), curY = new Date().getFullYear();
+        sortedDates.forEach(function(dt) {
+          var mIdx = parseInt(dt.slice(5, 7), 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) {
+            mRain[mIdx] += Number(mapVal.get(dt) || 0);
+            mSnow[mIdx] += Number(mapMin.get(dt) || 0);
+            mHas[mIdx] = true;
+          }
+        });
+        for (var mi = 0; mi < 12; mi++) {
+          if (!mHas[mi]) continue;
+          if (selectedYear === curY && mi === curM) forecastIdx = labels.length;
+          labels.push(shortMonths[mi]);
+          values.push(+mRain[mi].toFixed(1));
+          extMinList.push(+mSnow[mi].toFixed(1));
+          extMaxList.push(+mRain[mi].toFixed(1));
+          accList.push(80);
         }
-        values.push(mapVal.get(dt));
-        extMinList.push(mapMin.has(dt) ? mapMin.get(dt) : mapVal.get(dt));
-        extMaxList.push(mapMax.has(dt) ? mapMax.get(dt) : mapVal.get(dt));
-        accList.push(ensembleDailyMap[dt] || 75);
-      });
+      } else {
+        sortedDates.forEach((dt, idx) => {
+          if (dt === todayStr) forecastIdx = idx;
+          if (currentPeriod === 'year') {
+            const mIdx = parseInt(dt.slice(5, 7), 10) - 1;
+            labels.push(`${dt.slice(8, 10)} ${shortMonths[mIdx]}`);
+          } else {
+            labels.push(dt.slice(8, 10) + '.' + dt.slice(5, 7));
+          }
+          values.push(mapVal.get(dt));
+          extMinList.push(mapMin.has(dt) ? mapMin.get(dt) : mapVal.get(dt));
+          extMaxList.push(mapMax.has(dt) ? mapMax.get(dt) : mapVal.get(dt));
+          accList.push(ensembleDailyMap[dt] || 75);
+        });
+      }
     }
 
-    drawChart(labels, values, forecastIdx, accList, typeof extMinList !== 'undefined' ? extMinList : null, typeof extMaxList !== 'undefined' ? extMaxList : null, typeof chartRawDates !== 'undefined' ? chartRawDates : null);
+    drawChart(labels, values, forecastIdx, accList, extMinList, extMaxList, typeof chartRawDates !== 'undefined' ? chartRawDates : null);
   }
 
   async function resolveExactPeakHour(isoDate, isMin, metric, baseLabel, targetElId) {
@@ -6350,7 +6502,7 @@
   function formatPeakWhenLabel(rawLbl, period) {
     if (!rawLbl) return '';
     if (period === 'day') return 'в ' + rawLbl;
-    if ((period === '3d' || period === 'week') && rawLbl.includes(' ')) {
+    if ((period === '3d' || (period === 'week' && currentMetric !== 'precip')) && rawLbl.includes(' ')) {
       var parts = rawLbl.split(' ');
       return parts.slice(0, -1).join(' ') + ' в ' + parts[parts.length - 1];
     }
@@ -6372,23 +6524,42 @@
     }
     if (cntV > 0) {
       const avgV = (sumV / cntV).toFixed(1);
-      const unit = currentMetric === 'temp' ? '°C' : (currentMetric === 'press' ? ' мм' : ' Вт/м²');
+      const unit = currentMetric === 'temp' ? '°C' : (currentMetric === 'precip' ? ' мм' : (currentMetric === 'press' ? ' мм' : ' Вт/м²'));
       var fmt = v => (currentMetric === 'temp' && v > 0 ? '+' : '') + v + unit;
-      document.getElementById('stMin').textContent = fmt(minV);
-      document.getElementById('stAvg').textContent = fmt(avgV);
-      document.getElementById('stMax').textContent = fmt(maxV);
       const minFmt = formatPeakWhenLabel(minLbl, currentPeriod);
       const maxFmt = formatPeakWhenLabel(maxLbl, currentPeriod);
-      document.getElementById('stMinWhen').textContent = minFmt;
-      document.getElementById('stMaxWhen').textContent = maxFmt;
-      if ((currentPeriod === 'month' || currentPeriod === 'year') && minIso) {
+      if (currentMetric === 'precip') {
+        var snowSum = Array.isArray(extMinList) ? extMinList.slice(0, limitIdx + 1).reduce(function(a, b) { return a + (Number(b) || 0); }, 0) : 0;
+        var wetSteps = 0;
+        for (var wi = 0; wi <= limitIdx; wi++) {
+          if ((Number(values[wi]) || 0) > 0.05 || (Array.isArray(extMinList) && (Number(extMinList[wi]) || 0) > 0.05)) wetSteps++;
+        }
+        var pMinBox = document.getElementById('stMin').parentNode;
+        var pAvgBox = document.getElementById('stAvg').parentNode;
+        var totWaterMm = +(sumV + snowSum * 1.428).toFixed(1); var subPrecip = (snowSum >= 0.2 && sumV >= 0.2) ? ('дождь ' + sumV.toFixed(1) + ' • снег ~' + snowSum.toFixed(1) + ' см') : (snowSum >= 0.2 ? ('снег: ~' + snowSum.toFixed(1) + ' см') : 'дождь'); pMinBox.innerHTML = 'Всего: <b id="stMin">' + totWaterMm.toFixed(1) + ' мм</b><span class="st-when" id="stMinWhen">' + subPrecip + '</span>';
+        pAvgBox.innerHTML = 'С осадками: <b id="stAvg">' + wetSteps + '</b><span class="st-when" id="stAvgWhen">' + ((currentPeriod === 'year' ? 'мес.' : ((currentPeriod === 'month' || currentPeriod === 'week') ? 'дн.' : (currentPeriod === '3d' ? 'интерв.' : 'ч.'))) + ' из ' + (limitIdx + 1)) + '</span>';
+        var maxSn = (Array.isArray(extMinList) && extMinList.length) ? Math.max(0, ...extMinList.slice(0, limitIdx + 1).map(function(x){return Number(x)||0;})) : 0;
+        document.getElementById('stMax').textContent = (maxV <= 0 && maxSn > 0) ? (maxSn + ' см') : (maxV + ' мм');
+        document.getElementById('stMaxWhen').textContent = maxFmt;
+      } else {
+        var pMinBox2 = document.getElementById('stMin').parentNode;
+        var pAvgBox2 = document.getElementById('stAvg').parentNode;
+        if (pMinBox2 && pMinBox2.firstChild && pMinBox2.firstChild.nodeType === 3) pMinBox2.firstChild.nodeValue = 'Мин: ';
+        if (pAvgBox2 && pAvgBox2.firstChild && pAvgBox2.firstChild.nodeType === 3) pAvgBox2.firstChild.nodeValue = 'Средняя: ';
+        document.getElementById('stMin').textContent = fmt(minV);
+        document.getElementById('stAvg').textContent = fmt(avgV);
+        document.getElementById('stMax').textContent = fmt(maxV);
+        document.getElementById('stMinWhen').textContent = minFmt;
+        document.getElementById('stMaxWhen').textContent = maxFmt;
+      }
+      if ((currentPeriod === 'month' || currentPeriod === 'year') && minIso && currentMetric !== 'precip') {
         resolveExactPeakHour(minIso, true, currentMetric, minFmt, 'stMinWhen');
       }
-      if ((currentPeriod === 'month' || currentPeriod === 'year') && maxIso) {
+      if ((currentPeriod === 'month' || currentPeriod === 'year') && maxIso && currentMetric !== 'precip') {
         resolveExactPeakHour(maxIso, false, currentMetric, maxFmt, 'stMaxWhen');
       }
       const avgWhenEl = document.getElementById('stAvgWhen');
-      if (avgWhenEl) {
+      if (avgWhenEl && currentMetric !== 'precip') {
         const isPastPeriod = forecastIdx < 0 && (
           (currentPeriod === 'year' && selectedYear < new Date().getFullYear()) ||
           (currentPeriod === 'month' && (chartMonthYear < new Date().getFullYear() || chartMonth < new Date().getMonth())) ||
@@ -6427,7 +6598,7 @@
 
     const isCold = weatherCache && weatherCache.current && weatherCache.current.temperature_2m < 0;
     const tempColor = isCold ? '#38bdf8' : '#fb7185';
-    const baseColor = currentMetric === 'temp' ? tempColor : (currentMetric === 'press' ? '#a78bfa' : '#facc15');
+    const baseColor = currentMetric === 'temp' ? tempColor : (currentMetric === 'precip' ? '#0284c7' : (currentMetric === 'press' ? '#a78bfa' : '#facc15'));
     const headerForecastColor = forecastIdx >= 0 ? getProbColor(forecastIdx) : '#34d399';
 
     var elev = (weatherCache && weatherCache.elevation) || 150;
@@ -6439,6 +6610,10 @@
       normZone = { min: 150, max: 550, label: 'Норма для растений (150–550 Вт/м²)', isPressure: false };
       yMin = 0;
       yMax = 620;
+    } else if (currentMetric === 'precip') {
+      yMin = 0;
+      var maxP = 0; for (var yi = 0; yi < values.length; yi++) { var stSum = (Number(values[yi]) || 0) + (Array.isArray(extMinList) ? (Number(extMinList[yi]) || 0) : 0); if (stSum > maxP) maxP = stSum; }
+      yMax = maxP > 0 ? +(maxP * 1.25).toFixed(1) : 2;
     } else if (currentMetric === 'press') {
       normZone = { min: localNormP - 4, max: localNormP + 4, label: `Норма (${localNormP - 4}–${localNormP + 4} мм)`, isPressure: true };
       const allV = values.filter(v => v !== null && !isNaN(v));
@@ -6462,7 +6637,46 @@
       Array.isArray(extMinList) && extMinList.length === values.length
     );
 
-    const datasetsConfig = isMonthDualTemp
+    const hasSnowBars = (currentMetric === 'precip' && Array.isArray(extMinList) && extMinList.some(function(x){ return Number(x) > 0; }));
+    const getPrecipFill = (ctx, isSnow) => isSnow ? (document.documentElement.getAttribute('data-theme') === 'light' ? '#cbd5e1' : '#e2e8f0') : '#2563eb';
+    const getPrecipBorder = (ctx, isSnow) => isSnow ? '#94a3b8' : '#1d4ed8';
+    const datasetsConfig = (currentMetric === 'precip')
+      ? (hasSnowBars
+          ? [
+              {
+                label: '🌧️ Дождь (мм)',
+                data: values,
+                backgroundColor: function(ctx){ return getPrecipFill(ctx, false); },
+                borderColor: function(ctx){ return getPrecipBorder(ctx, false); },
+                borderWidth: 1,
+                borderRadius: 4,
+                barPercentage: 0.86,
+                categoryPercentage: 0.84
+              },
+              {
+                label: '❄️ Снег (см)',
+                data: extMinList,
+                backgroundColor: function(ctx){ return getPrecipFill(ctx, true); },
+                borderColor: function(ctx){ return getPrecipBorder(ctx, true); },
+                borderWidth: 1,
+                borderRadius: 4,
+                barPercentage: 0.86,
+                categoryPercentage: 0.84
+              }
+            ]
+          : [
+              {
+                label: '🌧️ Осадки (мм)',
+                data: values,
+                backgroundColor: function(ctx){ return getPrecipFill(ctx, false); },
+                borderColor: function(ctx){ return getPrecipBorder(ctx, false); },
+                borderWidth: 1,
+                borderRadius: 5,
+                barPercentage: 0.86,
+                categoryPercentage: 0.84
+              }
+            ])
+      : isMonthDualTemp
       ? [
           {
             label: 'Днём (макс.)',
@@ -6495,8 +6709,8 @@
         ]
       : [{
           data: values,
-          borderColor: baseColor,
-          backgroundColor: baseColor + '22',
+          borderColor: function(ctx){ return (currentMetric === 'precip' && forecastIdx >= 0 && ctx.dataIndex >= forecastIdx) ? getProbColor(ctx.dataIndex) : baseColor; },
+          backgroundColor: function(ctx){ return currentMetric === 'precip' ? ((forecastIdx >= 0 && ctx.dataIndex >= forecastIdx) ? getProbColor(ctx.dataIndex) : '#0284c7') : (baseColor + '22'); },
           borderWidth: 2.5,
           pointRadius: 0,
           fill: fillConfig,
@@ -6522,8 +6736,8 @@
     var ctx = document.getElementById('mainCanvas').getContext('2d');
 
     chartInstance = new Chart(ctx, {
-      type: 'line',
-      plugins: [chartZonesAndLinePlugin],
+      type: (currentMetric === 'precip' ? 'bar' : 'line'),
+      plugins: [precipAccuracyBgPlugin, chartZonesAndLinePlugin],
       data: {
         labels,
         datasets: datasetsConfig
@@ -6532,13 +6746,14 @@
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { display: false },
+          legend: { display: (currentMetric === 'precip'), labels: { boxWidth: 12, font: { size: 11, weight: '700' } } },
           forecastLineIndex: forecastIdx,
+          forecastAccList: accList,
           forecastColor: headerForecastColor,
           normZone: normZone
         },
         scales: {
-          x: {
+          x: { stacked: (currentMetric === 'precip'),
             ticks: {
               color: function() {
                 return document.documentElement.getAttribute('data-theme') === 'light' ? '#475569' : '#94a3b8';
@@ -6559,6 +6774,7 @@
                   return dPart;
                 }
                 if (currentPeriod === 'week') {
+                  if (currentMetric === 'precip') return lbl;
                   if (!lbl.endsWith('12:00')) return null;
                   var parts = lbl.split(' ');
                   var wShort = parts[0] || '';
@@ -6573,14 +6789,14 @@
                   var yParts = lbl.split(' ');
                   var yDay = parseInt(yParts[0], 10);
                   var yMon = yParts[1] || '';
-                  return (yDay === 1 && ['янв', 'мар', 'май', 'июл', 'сен', 'ноя'].includes(yMon.toLowerCase())) ? yMon : null;
+                  if (currentMetric === 'precip' && yParts.length === 1) return lbl; return (yDay === 1 && ['янв', 'мар', 'май', 'июл', 'сен', 'ноя'].includes(yMon.toLowerCase())) ? yMon : null;
                 }
                 return lbl;
               }
             },
             grid: { display: false }
           },
-          y: {
+          y: { stacked: (currentMetric === 'precip'),
             min: yMin,
             max: yMax,
             suggestedMin: typeof ySugMin !== 'undefined' ? ySugMin : undefined,
@@ -6614,7 +6830,7 @@
     if (!sec || !btn) return;
     const isHidden = sec.style.display === 'none' || sec.style.display === '';
     sec.style.display = isHidden ? 'block' : 'none';
-    btn.firstElementChild.textContent = isHidden ? '📊 Скрыть графики' : '📊 Показать графики (Температура, Давление, Свет)';
+    btn.firstElementChild.textContent = isHidden ? '📊 Скрыть графики' : '📊 Показать графики (Температура, Осадки, Давление, Свет)';
     if (arr) arr.textContent = isHidden ? '▴' : '▾';
     localStorage.setItem('md_charts_open', isHidden ? '1' : '0');
     if (isHidden && typeof updateChartView === 'function') {
@@ -6673,7 +6889,7 @@ function renderForecast(d) {
     var nowHour = localTimeStr.length >= 13 ? parseInt(localTimeStr.slice(11, 13), 10) : new Date().getHours();
     let html = '';
 
-    for (let i = 12; i < (14 + forecastDaysCount); i++) {
+    for (let i = 13; i < (14 + forecastDaysCount); i++) {
       const dtStr = d.daily.time[i];
       var dt = new Date(dtStr + 'T12:00:00');
       const isPast = i < 14;
@@ -6712,12 +6928,10 @@ function renderForecast(d) {
       let pillHtml = '<span class="precip-pill precip-none">без осадков</span>';
       if (wInfo.isHail) {
         pillHtml = '<span class="precip-pill precip-hail">🧊 Град!</span>';
-      } else if ((wInfo.text === 'Снег с дождём' && (rainMm >= 0.2 || snowCm >= 0.2)) || (rainMm >= 0.3 && snowCm >= 0.3)) {
-        const wetCm = snowCm >= 0.2 ? snowCm : +(rainMm * 0.6).toFixed(1);
-        pillHtml = `<span class="precip-pill precip-rain" style="line-height:1.25;">${rainMm.toFixed(1).replace('.', ',')} мм<br><span style="font-size: 0.875rem;opacity:0.9;">~${wetCm.toFixed(1).replace('.', ',')} см</span></span>`;
-      } else if ((snowCm >= 0.2 && snowCm * 7 >= rainMm) || (wInfo.text.indexOf('\u0421\u043d\u0435\u0433') >= 0 && wInfo.text !== '\u0421\u043d\u0435\u0433 \u0441 \u0434\u043e\u0436\u0434\u0451\u043c' && rainMm >= 0.2)) {
-        const dispSnowCm = snowCm >= 0.2 ? snowCm : Math.max(0.1, +rainMm.toFixed(1));
-        pillHtml = `<span class="precip-pill precip-snow">${dispSnowCm.toFixed(1).replace('.', ',')} см</span>`;
+      } else if (rainMm >= 0.3 && snowCm >= 0.3) {
+        pillHtml = `<span style="display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;"><span class="precip-pill precip-rain">${rainMm.toFixed(1).replace('.', ',')} мм</span><span class="precip-pill precip-snow">~${snowCm.toFixed(1).replace('.', ',')} см</span></span>`;
+      } else if (snowCm >= 0.2) {
+        pillHtml = `<span class="precip-pill precip-snow">~${snowCm.toFixed(1).replace('.', ',')} см</span>`;
       } else if (rainMm >= 0.2) {
         pillHtml = `<span class="precip-pill precip-rain">${rainMm.toFixed(1).replace('.', ',')} мм</span>`;
       }
@@ -7078,7 +7292,7 @@ function renderForecast(d) {
         <div style="flex:1;min-width:0;">
           <div class="${tagCls}">${tagTxt}</div>
           <div class="bio-name" onclick="openPhoto('${fullUrl}', '${safeName}')" style="cursor:pointer;">${name}</div>
-          <div class="bio-desc">${descTxt}</div>
+          </div><div class="bio-body-full"><div class="bio-desc">${descTxt}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
             <button type="button" onclick="toggleBirdVoice(this, '${safeLat}', '${safeName}', event)" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.38);color:#bbf7d0;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">🔊 Голос</button>
             <button type="button" class="bird-next-voice-btn" onclick="nextBirdVoice(event)" style="display:none;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:5px 8px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;" title="Следующая запись голоса">⏭ Ещё</button>
@@ -7457,22 +7671,22 @@ function renderForecast(d) {
     var b = document.getElementById('wikiReaderBody');
     if (!m || !b) return;
 
-    if (t) t.textContent = ruName || '\u0421\u043f\u0440\u0430\u0432\u043a\u0430';
+    if (t) t.textContent = ruName || 'Справка';
     wikiReturnTarget = backType || '';
     var botBtn = document.getElementById('wikiReaderBottomBtn');
     if (botBtn) {
       botBtn.textContent = backType === 'fish'
-        ? '\u2190 \u041d\u0430\u0437\u0430\u0434 \u043a \u0441\u043f\u0438\u0441\u043a\u0443 \u0440\u044b\u0431'
+        ? '← Назад к списку рыб'
         : (backType === 'birds'
-            ? '\u2190 \u041d\u0430\u0437\u0430\u0434 \u043a \u0441\u043f\u0438\u0441\u043a\u0443 \u043f\u0442\u0438\u0446'
+            ? '← Назад к списку птиц'
             : (backType === 'foraging'
-                ? '\u2190 \u041d\u0430\u0437\u0430\u0434 \u043a \u0441\u043f\u0438\u0441\u043a\u0443 \u0433\u0440\u0438\u0431\u043e\u0432 \u0438 \u044f\u0433\u043e\u0434'
-                : '\u0417\u0430\u043a\u0440\u044b\u0442\u044c'));
+                ? '← Назад к списку грибов и ягод'
+                : 'Закрыть'));
     }
 
     b.scrollTop = 0;
     b.style.whiteSpace = 'normal';
-    b.innerHTML = '<span style="color:#94a3b8;">\u23f3 \u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c \u0441\u043f\u0440\u0430\u0432\u043a\u0443\u2026</span>';
+    b.innerHTML = '<span style="color:#94a3b8;">⏳ Загружаем справку…</span>';
     m.style.display = 'flex';
     m.style.zIndex = '9999';
     m.classList.add('open');
@@ -7510,8 +7724,8 @@ function renderForecast(d) {
       }
       if (!extract && ruName) {
         var suffix = backType === 'fish'
-          ? ' \u0440\u044b\u0431\u0430'
-          : (backType === 'birds' ? ' \u043f\u0442\u0438\u0446\u0430' : ' \u0433\u0440\u0438\u0431 \u044f\u0433\u043e\u0434\u0430');
+          ? ' рыба'
+          : (backType === 'birds' ? ' птица' : ' гриб ягода');
         var apiSearch = ['https://', 'ru.wikipedia', '.org/w/api.php?action=query&generator=search&gsrsearch=', encodeURIComponent(ruName + suffix), '&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*'].join('');
         var d2 = await fetchWikiJson(apiSearch);
         var pages2 = (d2 && d2.query && d2.query.pages) ? Object.values(d2.query.pages) : [];
@@ -7526,8 +7740,8 @@ function renderForecast(d) {
 
       if (!extract && typeof YANDEX_PROXY_ENDPOINT === 'string' && YANDEX_PROXY_ENDPOINT) {
         var aiPrompt = backType === 'foraging'
-          ? ('\u0414\u0430\u0439 \u043a\u0440\u0430\u0442\u043a\u0443\u044e \u0441\u043f\u0440\u0430\u0432\u043a\u0443 \u043e \u0432\u0438\u0434\u0435: ' + ruName + (latName ? ' (' + latName + ')' : '') + '. \u0423\u043a\u0430\u0436\u0438: 1) \u0441\u044a\u0435\u0434\u043e\u0431\u043d\u043e\u0441\u0442\u044c \u0438 \u0432\u043a\u0443\u0441; 2) \u0433\u0434\u0435 \u0438 \u043a\u043e\u0433\u0434\u0430 \u0438\u0441\u043a\u0430\u0442\u044c; 3) \u043e\u043f\u0430\u0441\u043d\u044b\u0435 \u0434\u0432\u043e\u0439\u043d\u0438\u043a\u0438 \u0438 \u043a\u0430\u043a \u043e\u0442\u043b\u0438\u0447\u0438\u0442\u044c.')
-          : ('\u0414\u0430\u0439 \u043a\u0440\u0430\u0442\u043a\u0443\u044e \u0441\u043f\u0440\u0430\u0432\u043a\u0443 \u043e \u0432\u0438\u0434\u0435: ' + ruName + (latName ? ' (' + latName + ')' : '') + '. \u0413\u0434\u0435 \u043e\u0431\u0438\u0442\u0430\u0435\u0442, \u043a\u0430\u043a \u0432\u044b\u0433\u043b\u044f\u0434\u0438\u0442 \u0438 \u0447\u0435\u043c \u0438\u043d\u0442\u0435\u0440\u0435\u0441\u0435\u043d.');
+          ? ('Дай краткую справку о виде: ' + ruName + (latName ? ' (' + latName + ')' : '') + '. Укажи: 1) съедобность и вкус; 2) где и когда искать; 3) опасные двойники и как отличить.')
+          : ('Дай краткую справку о виде: ' + ruName + (latName ? ' (' + latName + ')' : '') + '. Где обитает, как выглядит и чем интересен.');
         var aiRes = await (typeof fetchJsonTimed === 'function'
           ? fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
               method: 'POST',
@@ -7539,16 +7753,16 @@ function renderForecast(d) {
       }
 
       if (!extract) {
-        b.innerHTML = '<div>\u041f\u043e\u0434\u0440\u043e\u0431\u043d\u0430\u044f \u0441\u0442\u0430\u0442\u044c\u044f \u0434\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u0432\u0438\u0434\u0430 \u043f\u043e\u043a\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430.</div>';
+        b.innerHTML = '<div>Подробная статья для этого вида пока не найдена.</div>';
         return;
       }
 
-      var trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n\u2026(\u0441\u043e\u043a\u0440\u0430\u0449\u0435\u043d\u043e \u0434\u043b\u044f \u0443\u0434\u043e\u0431\u043d\u043e\u0433\u043e \u0447\u0442\u0435\u043d\u0438\u044f)') : extract;
+      var trimmed = extract.length > 3500 ? (extract.slice(0, 3500) + '\n\n…(сокращено для удобного чтения)') : extract;
       var safeText = trimmed.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       try { localStorage.setItem(wKey, safeText); } catch (_) {}
       b.innerHTML = '<div style="white-space:pre-line;">' + safeText + '</div>';
     } catch (_) {
-      b.innerHTML = '<div>\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0441\u043f\u0440\u0430\u0432\u043a\u0443. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u043a \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0443.</div>';
+      b.innerHTML = '<div>Не удалось загрузить справку. Проверьте подключение к интернету.</div>';
     }
   }
   function renderFishSpeciesCards() {
@@ -7593,7 +7807,7 @@ function renderForecast(d) {
         <div style="flex:1;min-width:0;">
           <div class="${tagCls}">${tagTxt}</div>
           <div class="bio-name" onclick="openPhoto('${fullUrl}', '${safeName}')" style="cursor:pointer;">${name}</div>
-          <div class="bio-desc">${descTxt}</div>
+          </div><div class="bio-body-full"><div class="bio-desc">${descTxt}</div>
           ${rbWarn}
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
             <button type="button" onclick="openFishHowToCatch('${safeName}', '${safeLat}', event, false)" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#bae6fd;padding:5px 9px;border-radius:8px;font-size: 0.875rem;font-weight:700;cursor:pointer;">🎣 Как ловить</button>
@@ -7943,7 +8157,7 @@ function renderForecast(d) {
       const eventsHtml = getUpcomingAstroEvents(nowDate, illum, nextFullMoon);
 
       box.innerHTML =
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
+        '<div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px;">' +
           '<div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:8px 10px;">' +
             '<div style="font-size: 0.875rem;color:#94a3b8;">☀️ Восход / Закат</div>' +
             '<div style="font-size: 1rem;font-weight:800;color:#fde68a;margin-top:2px;">' + sunrise + ' / ' + sunset + '</div>' +
@@ -8827,24 +9041,24 @@ function renderForecast(d) {
         titleLine = cleanSubject;
       }
 
-      if (/leuciscus\s+idus/i.test(titleLine)) { titleLine = '\u042f\u0437\u044c (Leuciscus idus)'; }
+      if (/leuciscus\s+idus/i.test(titleLine)) { titleLine = 'Язь (Leuciscus idus)'; }
       const hasNegation = /не\s+(занес[её]н[аоы]?|входит|включен[аоы]?)\s+в\s+красную\s+книгу|обычный\s+вид|вылов\s+разреш[её]н|сбор\s+разреш[её]н/i.test(rawAnswer);
       const aiMentionsRedBook = !hasNegation && /красн(ую|ой)\s+книг|вылов\s+запрещ|сбор\s+запрещ|поймал-отпусти/i.test(rawAnswer);
-      const isChestnutBolete = /\u043a\u0430\u0448\u0442\u0430\u043d\u043e\u0432\u044b\u0439 \u0433\u0440\u0438\u0431|\u0437\u0430\u044f\u0447\u0438\u0439 \u0433\u0440\u0438\u0431|\u0433\u0438\u0440\u043e\u043f\u043e\u0440\u0443\u0441 \u043a\u0430\u0448\u0442\u0430\u043d\u043e\u0432\u044b\u0439|gyroporus castaneus/i.test(titleLine + ' ' + rawAnswer);
+      const isChestnutBolete = /каштановый гриб|заячий гриб|гиропорус каштановый|gyroporus castaneus/i.test(titleLine + ' ' + rawAnswer);
       const isRedBookHit = isChestnutBolete || aiMentionsRedBook ||
                            ((typeof isRedBookFish === 'function') && isRedBookFish(titleLine, '')) ||
                            ((typeof isRedBookForaging === 'function') && isRedBookForaging(titleLine));
       const isRedBookGrowing = isRedBookHit && /раст[её]т\s+в\s+природе|снято\s+без\s+срыва/i.test(rawAnswer);
       const isRedBookPicked  = isRedBookHit && !isRedBookGrowing && /сбор\s+запрещ|сорван|срезан/i.test(rawAnswer);
 
-      const isHallucinogenHit = /\u043f\u0441\u0438\u043b\u043e\u0446\u0438\u0431|psilocyb|\u043f\u0430\u043d[\u044d\u0435]\u043e\u043b\u0443\u0441|panaeolus|\u043a\u043e\u043d\u043e\u0446\u0438\u0431\u0435|conocybe|\u0433\u0438\u043c\u043d\u043e\u043f\u0438\u043b|gymnopilus|\u0433\u0430\u043b\u043b\u044e\u0446\u0438\u043d\u043e\u0433\u0435\u043d|\u043f\u0441\u0438\u0445\u043e\u0430\u043a\u0442\u0438\u0432/i.test(titleLine + ' ' + rawAnswer);
+      const isHallucinogenHit = /псилоциб|psilocyb|пан[эе]олус|panaeolus|коноцибе|conocybe|гимнопил|gymnopilus|галлюциноген|психоактив/i.test(titleLine + ' ' + rawAnswer);
       if (isHallucinogenHit) {
-        statusEl.textContent = '\u041e\u0431\u044a\u0435\u043a\u0442 \u043d\u0435 \u0440\u0430\u0441\u043f\u043e\u0437\u043d\u0430\u043d.';
-        resEl.innerHTML = '<div style="font-size:0.95rem;color:#94a3b8;">\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0441\u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0440\u0430\u0441\u0442\u0435\u043d\u0438\u0435, \u0433\u0440\u0438\u0431 \u0438\u043b\u0438 \u0443\u043b\u043e\u0432 \u043a\u0440\u0443\u043f\u043d\u0435\u0435 \u0438 \u043f\u0440\u0438 \u0445\u043e\u0440\u043e\u0448\u0435\u043c \u043e\u0441\u0432\u0435\u0449\u0435\u043d\u0438\u0438.</div>';
+        statusEl.textContent = 'Объект не распознан.';
+        resEl.innerHTML = '<div style="font-size:0.95rem;color:#94a3b8;">Попробуйте сфотографировать растение, гриб или улов крупнее и при хорошем освещении.</div>';
         return;
       }
 
-      const isToxicHit = (isForagingResult || /\u0433\u0440\u0438\u0431|\u0431\u043e\u0440\u043e\u0432\u0438\u043a|\u043c\u0443\u0445\u043e\u043c\u043e\u0440|\u043f\u043e\u0433\u0430\u043d\u043a|amanita|rubroboletus/i.test(titleLine + ' ' + rawAnswer)) && (
+      const isToxicHit = (isForagingResult || /гриб|боровик|мухомор|поганк|amanita|rubroboletus/i.test(titleLine + ' ' + rawAnswer)) && (
         ((typeof isToxicForaging === 'function') && isToxicForaging(titleLine, rawAnswer)) ||
         /статус:\s*(смертельно\s+)?ядовит|опасн\w*\s+ядовит\w*\s+гриб|не\s+употреблять\s+в\s+пищу/i.test(rawAnswer)
       );
@@ -8874,15 +9088,15 @@ function renderForecast(d) {
           '</div>';
           detailLines.splice(scoreIdx, 1);
           var subjLow = (cleanSubject + ' ' + titleLine).toLowerCase();
-          var isFishCatHit = isFishResult || /\u0449\u0443\u043a|\u043e\u043a\u0443\u043d|\u0441\u0443\u0434\u0430\u043a|\u043b\u0435\u0449|\u043a\u0430\u0440\u0430\u0441|\u043a\u0430\u0440\u043f|\u0444\u043e\u0440\u0435\u043b|\u0445\u0430\u0440\u0438\u0443\u0441|\u0440\u044b\u0431|esox|perca|sander/i.test(subjLow);
-          var isForageCatHit = !isFishCatHit && (isForagingResult || /\u0431\u043e\u0440\u043e\u0432\u0438\u043a|\u0431\u0435\u043b\u044b\u0439 \u0433\u0440\u0438\u0431|\u043f\u043e\u0434\u043e\u0441\u0438\u043d\u043e\u0432|\u043f\u043e\u0434\u0431\u0435\u0440[\u0435\u0451]\u0437\u043e\u0432|\u043c\u0430\u0441\u043b[\u0435\u0451]\u043d|\u043b\u0438\u0441\u0438\u0447\u043a|\u043e\u043f[\u0435\u0451]\u043d|\u0433\u0440\u0443\u0437\u0434|\u0440\u044b\u0436\u0438\u043a|\u0433\u0440\u0438\u0431|\u044f\u0433\u043e\u0434|\u043c\u043e\u0440\u043e\u0448\u043a|\u0431\u0440\u0443\u0441\u043d\u0438\u043a|\u0447\u0435\u0440\u043d\u0438\u043a|\u0433\u043e\u043b\u0443\u0431\u0438\u043a|boletus|leccinum|suillus/i.test(subjLow));
-          var isWindowHit = /\u0430\u0433\u043b\u0430\u043e\u043d\u0435\u043c|\u0441\u043f\u0430\u0442\u0438\u0444\u0438\u043b\u043b|\u0437\u0430\u043c\u0438\u043e\u043a\u0443\u043b\u044c\u043a|\u0434\u0438\u0444\u0444\u0435\u043d\u0431\u0430\u0445|\u0434\u0440\u0430\u0446\u0435\u043d|\u043a\u0430\u043a\u0442\u0443\u0441|\u0441\u0443\u043a\u043a\u0443\u043b\u0435\u043d\u0442|\u0431\u0435\u0433\u043e\u043d\u0438|\u043a\u0430\u043b\u0430\u0442\u0435|\u043e\u0440\u0445\u0438\u0434\u0435|\u0444\u0430\u043b\u0435\u043d\u043e\u043f\u0441\u0438\u0441|\u0444\u0438\u0430\u043b\u043a|\u0441\u0435\u043d\u043f\u043e\u043b|\u0433\u0435\u0440\u0430\u043d|\u043f\u0435\u043b\u0430\u0440\u0433\u043e\u043d|\u0444\u0438\u043a\u0443\u0441|\u043c\u043e\u043d\u0441\u0442\u0435\u0440|\u0433\u043e\u0440\u0448\u043e\u043a|\u043a\u043e\u043c\u043d\u0430\u0442\u043d/i.test(subjLow);
-          var isFlowerHit = !isWindowHit && /\u0440\u043e\u0437\u0430|\u043f\u0438\u043e\u043d|\u0433\u043e\u0440\u0442\u0435\u043d\u0437|\u0442\u044e\u043b\u044c\u043f\u0430\u043d|\u043b\u0438\u043b\u0438|\u0445\u0440\u0438\u0437\u0430\u043d\u0442\u0435\u043c|\u0433\u0435\u043e\u0440\u0433\u0438\u043d|\u043a\u043b\u0435\u043c\u0430\u0442\u0438\u0441|\u0444\u043b\u043e\u043a\u0441|\u0430\u0441\u0442\u0440/i.test(subjLow);
+          var isFishCatHit = isFishResult || /щук|окун|судак|лещ|карас|карп|форел|хариус|рыб|esox|perca|sander/i.test(subjLow);
+          var isForageCatHit = !isFishCatHit && (isForagingResult || /боровик|белый гриб|подосинов|подбер[её]зов|масл[её]н|лисичк|оп[её]н|грузд|рыжик|гриб|ягод|морошк|брусник|черник|голубик|boletus|leccinum|suillus/i.test(subjLow));
+          var isWindowHit = /аглаонем|спатифилл|замиокульк|диффенбах|драцен|кактус|суккулент|бегони|калате|орхиде|фаленопсис|фиалк|сенпол|геран|пеларгон|фикус|монстер|горшок|комнатн/i.test(subjLow);
+          var isFlowerHit = !isWindowHit && /роза|пион|гортенз|тюльпан|лили|хризантем|георгин|клематис|флокс|астр/i.test(subjLow);
           var detectedCat = isFishCatHit ? 'fishing' : (isForageCatHit ? 'foraging' : (isWindowHit ? 'window' : (isFlowerHit ? 'flowers' : 'garden')));
 
           window._lastPhotoScoreObj = {
             score: val,
-            title: (cleanSubject || titleLine || '\u0423\u0440\u043e\u0436\u0430\u0439').slice(0, 70),
+            title: (cleanSubject || titleLine || 'Урожай').slice(0, 70),
             verdict: verdict.slice(0, 140),
             autoCat: detectedCat
           };
@@ -8891,26 +9105,26 @@ function renderForecast(d) {
           if (val >= 75 && !isToxicHit && !isRbBlocked && currentAiPhotoIsLive) {
             scoreBannerHtml +=
               '<div style="margin-top:9px;padding-top:8px;border-top:1px dashed rgba(148,163,184,0.3);display:flex;flex-direction:column;gap:6px;">' +
-                (isRedBookGrowing ? '<div style="font-size:0.84rem;color:#86efac;font-weight:700;">\ud83d\udcd5 \u041a\u0440\u0430\u0441\u043d\u0430\u044f \u043a\u043d\u0438\u0433\u0430 (\u0441\u043d\u044f\u0442\u043e \u0432 \u043f\u0440\u0438\u0440\u043e\u0434\u0435 \u0431\u0435\u0437 \u0441\u0440\u044b\u0432\u0430) \u2014 \u0434\u043e\u043f\u0443\u0441\u043a\u0430\u0435\u0442\u0441\u044f \u043d\u0430 \u041f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b!</div>' : '') +
-                (isRbFishNeedConfirm ? '<label style="display:flex;align-items:flex-start;gap:7px;font-size:0.84rem;color:#fde047;background:rgba(127,29,29,0.45);padding:7px 9px;border-radius:9px;cursor:pointer;"><input type="checkbox" id="rbFishReleasedChk" onchange="var b=document.getElementById(\'btnPublishPodium\');if(b)b.disabled=!this.checked;" style="margin-top:2px;"><span>\ud83d\udc1f <b>\u041a\u0440\u0430\u0441\u043d\u0430\u044f \u043a\u043d\u0438\u0433\u0430:</b> \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0430\u044e, \u0447\u0442\u043e \u0440\u044b\u0431\u0430 \u0430\u043a\u043a\u0443\u0440\u0430\u0442\u043d\u043e \u0441\u043d\u044f\u0442\u0430 \u0441 \u043a\u0440\u044e\u0447\u043a\u0430 \u0438 \u043e\u0442\u043f\u0443\u0449\u0435\u043d\u0430 \u043e\u0431\u0440\u0430\u0442\u043d\u043e \u0432 \u0432\u043e\u0434\u043e\u0451\u043c</span></label>' : '') +
+                (isRedBookGrowing ? '<div style="font-size:0.84rem;color:#86efac;font-weight:700;">📕 Красная книга (снято в природе без срыва) — допускается на Пьедестал!</div>' : '') +
+                (isRbFishNeedConfirm ? '<label style="display:flex;align-items:flex-start;gap:7px;font-size:0.84rem;color:#fde047;background:rgba(127,29,29,0.45);padding:7px 9px;border-radius:9px;cursor:pointer;"><input type="checkbox" id="rbFishReleasedChk" onchange="var b=document.getElementById(\'btnPublishPodium\');if(b)b.disabled=!this.checked;" style="margin-top:2px;"><span>🐟 <b>Красная книга:</b> подтверждаю, что рыба аккуратно снята с крючка и отпущена обратно в водоём</span></label>' : '') +
                 '<div style="font-size:0.8rem;color:#cbd5e1;font-weight:700;margin-bottom:2px;">Номинация для Пьедестала:</div>' + '<div style="display:flex;flex-direction:column;gap:8px;width:100%;">' + '<select id="podiumCatSelect" style="width:100%;padding:10px 12px;border-radius:10px;background:#1e293b;border:1px solid rgba(148,163,184,0.45);color:#f8fafc;font-size:0.94rem;font-weight:700;">' +
-                    '<option value="garden"' + (detectedCat === 'garden' ? ' selected' : '') + '>\ud83c\udf45 \u041e\u0433\u043e\u0440\u043e\u0434 \u0438 \u0442\u0435\u043f\u043b\u0438\u0446\u0430</option>' +
-                    '<option value="flowers"' + (detectedCat === 'flowers' ? ' selected' : '') + '>\ud83c\udf38 \u0426\u0432\u0435\u0442\u043d\u0438\u043a \u0438 \u0441\u0430\u0434</option>' +
-                    '<option value="foraging"' + (detectedCat === 'foraging' ? ' selected' : '') + '>\ud83c\udf44 \u0413\u0440\u0438\u0431\u044b \u0438 \u044f\u0433\u043e\u0434\u044b</option>' +
-                    '<option value="fishing"' + (detectedCat === 'fishing' ? ' selected' : '') + '>\ud83d\udc1f \u0420\u044b\u0431\u0430\u043b\u043a\u0430</option>' +
-                    '<option value="window"' + (detectedCat === 'window' ? ' selected' : '') + '>\ud83e\udeb4 \u041c\u043e\u0439 \u043f\u043e\u0434\u043e\u043a\u043e\u043d\u043d\u0438\u043a</option>' +
+                    '<option value="garden"' + (detectedCat === 'garden' ? ' selected' : '') + '>🍅 Огород и теплица</option>' +
+                    '<option value="flowers"' + (detectedCat === 'flowers' ? ' selected' : '') + '>🌸 Цветник и сад</option>' +
+                    '<option value="foraging"' + (detectedCat === 'foraging' ? ' selected' : '') + '>🍄 Грибы и ягоды</option>' +
+                    '<option value="fishing"' + (detectedCat === 'fishing' ? ' selected' : '') + '>🐟 Рыбалка</option>' +
+                    '<option value="window"' + (detectedCat === 'window' ? ' selected' : '') + '>🪴 Мой подоконник</option>' +
                   '</select>' +
-                  '<button type="button" id="btnPublishPodium"' + (isRbFishNeedConfirm ? ' disabled' : '') + ' onclick="publishLastPhotoToPodium()" style="width:100%;padding:11px 10px;border-radius:10px;border:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;font-weight:800;font-size:0.92rem;cursor:pointer;box-shadow:0 4px 12px rgba(234,88,12,0.32);">\ud83c\udfc6 \u041d\u0430 \u041f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b</button>' +
+                  '<button type="button" id="btnPublishPodium"' + (isRbFishNeedConfirm ? ' disabled' : '') + ' onclick="publishLastPhotoToPodium()" style="width:100%;padding:11px 10px;border-radius:10px;border:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;font-weight:800;font-size:0.92rem;cursor:pointer;box-shadow:0 4px 12px rgba(234,88,12,0.32);">🏆 На Пьедестал</button>' +
                 '</div>' +
-                '<button type="button" onclick="shareHarvestToSntChat()" style="width:100%;padding:7px 10px;border-radius:9px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;font-weight:700;font-size:0.88rem;cursor:pointer;">\ud83d\udcf2 \u041f\u043e\u0445\u0432\u0430\u0441\u0442\u0430\u0442\u044c\u0441\u044f \u0432 \u0447\u0430\u0442 \u0421\u041d\u0422</button>' +
+                '<button type="button" onclick="shareHarvestToSntChat()" style="width:100%;padding:7px 10px;border-radius:9px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;font-weight:700;font-size:0.88rem;cursor:pointer;">📲 Похвастаться в чат СНТ</button>' +
               '</div>';
           } else if (isPodiumMode && !isToxicHit && !isRedBookHit) {
-            scoreBannerHtml += '<div style="margin-top:7px;font-size:0.85rem;opacity:0.85;">\u0414\u043b\u044f \u041f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b\u0430 \u043d\u0443\u0436\u043d\u043e \u043e\u0442 <b>75 \u0431\u0430\u043b\u043b\u043e\u0432</b> (\u0434\u043b\u044f \u0440\u044b\u0431\u0430\u043b\u043a\u0438 \u0438 \u0442\u0438\u0445\u043e\u0439 \u043e\u0445\u043e\u0442\u044b \u0441\u043d\u0438\u043c\u0438\u0442\u0435 \u043e\u0434\u0438\u043d \u0433\u043b\u0430\u0432\u043d\u044b\u0439 \u0442\u0440\u043e\u0444\u0435\u0439 \u043a\u0440\u0443\u043f\u043d\u0435\u0435).</div>';
+            scoreBannerHtml += '<div style="margin-top:7px;font-size:0.85rem;opacity:0.85;">Для Пьедестала нужно от <b>75 баллов</b> (для рыбалки и тихой охоты снимите один главный трофей крупнее).</div>';
           }
           if (isPodiumMode) { detailLines = []; }
         }
       }
-      if (isPodiumMode) { detailLines = []; if (!scoreBannerHtml && !isToxicHit && !isRedBookHit) { scoreBannerHtml = '<div style="font-size:0.92rem;color:#fbbf24;margin-top:6px;">\u26a0\ufe0f \u0414\u043b\u044f \u041f\u044c\u0435\u0434\u0435\u0441\u0442\u0430\u043b\u0430 \u043d\u0443\u0436\u0435\u043d \u0431\u043e\u043b\u0435\u0435 \u0447\u0451\u0442\u043a\u0438\u0439 \u043a\u0430\u0434\u0440 \u043a\u0440\u0443\u043f\u043d\u044b\u043c \u043f\u043b\u0430\u043d\u043e\u043c \u2014 \u043f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u0435\u0440\u0435\u0441\u043d\u044f\u0442\u044c \u043f\u0440\u0438 \u0445\u043e\u0440\u043e\u0448\u0435\u043c \u043e\u0441\u0432\u0435\u0449\u0435\u043d\u0438\u0438.</div>'; } }
+      if (isPodiumMode) { detailLines = []; if (!scoreBannerHtml && !isToxicHit && !isRedBookHit) { scoreBannerHtml = '<div style="font-size:0.92rem;color:#fbbf24;margin-top:6px;">⚠️ Для Пьедестала нужен более чёткий кадр крупным планом — попробуйте переснять при хорошем освещении.</div>'; } }
       const bodyLines = scoreBannerHtml + detailLines.join('<br>');
 
       let redBookBannerHtml = '';
@@ -9319,7 +9533,7 @@ function renderForecast(d) {
 
   // === ЛОГИКА ДАЧНОГО ЖУРНАЛА (лента по убыванию дней + топ региона + избранное) ===
   let djState = {
-    isOpen: false,
+    isOpen: true,
     tab: 'feed',
     issues: [],
     popular: [],
@@ -9431,7 +9645,7 @@ function renderForecast(d) {
 
     const latestIssue = djState.issues && djState.issues[0];
     if (latestIssue) {
-      if (teaser) teaser.textContent = 'Сегодня: ' + (latestIssue.headline || (latestIssue.cards && latestIssue.cards[0] && latestIssue.cards[0].title) || 'свежий выпуск для вашего региона');
+      if (teaser) teaser.textContent = 'Районированные сорта, новинки и агроприёмы под климат вашего региона';
       const seenKey = 'moya_dacha_journal_seen_v4_' + getDjRegionName();
       const lastSeenDate = localStorage.getItem(seenKey) || '';
       const hasUnread = !djState.isOpen && latestIssue.date && lastSeenDate !== latestIssue.date;
@@ -9476,7 +9690,7 @@ function renderForecast(d) {
     return u;
   }
 
-  function toggleDachaJournal(scrollBackToTop) {
+  function toggleDachaJournal(scrollBackToTop) { djState.isOpen = true; var b = document.getElementById('djBodyBox'); if (b) b.style.display = 'block'; if (typeof renderDachaJournalContent === 'function') renderDachaJournalContent(); return;
     djState.isOpen = !djState.isOpen;
     const body = document.getElementById('djBodyBox');
     const chev = document.getElementById('djChevron');
@@ -9570,7 +9784,7 @@ function renderForecast(d) {
     if (!card) return;
     const inp = document.getElementById('aiQuestionInput');
     if (inp) {
-      inp.value = 'Расскажи подробнее и дай пошаговую инструкцию для моего участка по теме: «' + card.title + '» (' + card.text + ')';
+      inp.value = 'Дай пошаговую инструкцию для моего участка по теме: «' + card.title + '». Что важно учесть при посадке и уходе?'; if (window._zsAutoResizeTa) window._zsAutoResizeTa(inp);
       inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (typeof askAiSearch === 'function') {
         askAiSearch();
@@ -9584,7 +9798,7 @@ function renderForecast(d) {
     const neighborBadge = (showNeighborTag && !isLiked)
       ? '<span class="dj-neighbor-tag">🔥 Выбор соседей региона</span>'
       : '';
-    const dateSub = card.date ? '<span style="font-size: 0.875rem;color:#94a3b8;">' + formatDjDayLabel(card.date) + '</span>' : '';
+    const dateSub = '';
 
     const safeTitleEsc = String(card.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").split(String.fromCharCode(39)).join("&#39;");
     const showCardPhoto = Boolean(card.photoUrl);
@@ -9604,7 +9818,7 @@ function renderForecast(d) {
         '<div class="dj-card-actions">' +
           '<button type="button" class="dj-like-btn' + (isLiked ? ' liked' : '') + '" onclick="toggleDachaJournalLike(\'' + card.id + '\')">' +
             (isLiked ? '❤️ В избранном' : '🤍 В избранное') +
-            (likesCount > 0 ? ' <span style="opacity:0.8;">(' + likesCount + ')</span>' : '') +
+            
           '</button>' +
           '<button type="button" class="dj-ask-btn" onclick="askAgronomFromJournal(\'' + card.id + '\')">💬 Спросить помощника</button>' +
         '</div>' +
@@ -9705,9 +9919,9 @@ function renderForecast(d) {
       );
         }).join('') +
     (djState.noMoreArchive
-      ? '<div style="text-align:center;font-size:0.875rem;color:#94a3b8;padding:10px 0 4px;">\u0412\u044b \u043f\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u043b\u0438 \u0432\u0441\u0435 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u0435 \u0432\u044b\u043f\u0443\u0441\u043a\u0438</div>'
+      ? '<div style="text-align:center;font-size:0.875rem;color:#94a3b8;padding:10px 0 4px;">Вы посмотрели все доступные выпуски</div>'
       : '<div style="margin-top:10px;"><button type="button" id="djLoadMoreBtn" onclick="loadMoreDachaJournal()" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#38bdf8;font-weight:700;font-size:0.95rem;cursor:pointer;">' +
-        (djState.loadingMore ? '\u23f3 \u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c \u0435\u0449\u0451 5 \u0434\u043d\u0435\u0439\u2026' : '\ud83d\udcc5 \u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0435\u0449\u0451 5 \u0434\u043d\u0435\u0439') +
+        (djState.loadingMore ? '⏳ Загружаем ещё 5 дней…' : '📅 Загрузить ещё 5 дней') +
         '</button></div>');
   }
 
@@ -10024,7 +10238,7 @@ function renderForecast(d) {
         if((TABS[a]||[]).indexOf(id)>=0)el.classList.remove('nav-tab-hidden');else el.classList.add('nav-tab-hidden');
       }
     });
-    if(m==='tabs'&&a==='journal'){var d=document.getElementById('djBodyBox');if(d&&d.style.display==='none'&&typeof toggleDachaJournal==='function')toggleDachaJournal();}if(m==='tabs'&&a==='podium'&&typeof initPodiumTab==='function'){initPodiumTab();}
+    if(m==='tabs'&&a==='journal'){var d=document.getElementById('djBodyBox');if(d)d.style.display='block';if(typeof loadDachaJournal==='function'&&(!djState||!djState.issues||!djState.issues.length))loadDachaJournal();else if(typeof renderDachaJournalContent==='function')renderDachaJournalContent();}if(m==='tabs'&&a==='podium'&&typeof initPodiumTab==='function'){initPodiumTab(typeof podiumState==='undefined'||!podiumState.data||!Array.isArray(podiumState.data.items)||!podiumState.data.items.length);}
     var ds=document.getElementById('djHomeTeaserText');
     if(ds&&typeof djState!=='undefined'&&djState.issues&&djState.issues[0]&&Array.isArray(djState.issues[0].cards)){
       var nov=djState.issues[0].cards.find(function(c){return c&&c.type==='novelty';})||djState.issues[0].cards.find(function(c){return c&&c.type==='classic';});
@@ -10062,10 +10276,10 @@ function renderForecast(d) {
     if (inp && presetCulture) inp.value = presetCulture;
     var qInp = document.getElementById('aiQuestionInput');
     if (qInp) {
-      qInp.value = '\u041f\u043e\u0434\u043a\u043e\u0440\u043c\u043a\u0430: ' + culture;
+      qInp.value = 'Подкормка: ' + culture;
     }
     window._pendingAiMeta = { mode: 'fert', culture: culture };
-    window._pendingAiTitle = '\ud83c\udf3f \u041f\u043e\u0434\u043a\u043e\u0440\u043c\u043a\u0430: ' + culture;
+    window._pendingAiTitle = '🌿 Подкормка: ' + culture;
     if (typeof askAiSearch === 'function') {
       askAiSearch().finally(function() { window._pendingAiMeta = null; window._pendingAiTitle = ''; });
     }
@@ -10082,10 +10296,10 @@ function renderForecast(d) {
     var pair = d1 + ' + ' + d2;
     var qInp = document.getElementById('aiQuestionInput');
     if (qInp) {
-      qInp.value = '\u0421\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u043e\u0441\u0442\u044c: ' + pair;
+      qInp.value = 'Совместимость: ' + pair;
     }
     window._pendingAiMeta = { mode: 'mix', mixItems: pair };
-    window._pendingAiTitle = '\u2697\ufe0f \u0421\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u043e\u0441\u0442\u044c: ' + pair;
+    window._pendingAiTitle = '⚗️ Совместимость: ' + pair;
     if (typeof askAiSearch === 'function') {
       askAiSearch().finally(function() { window._pendingAiMeta = null; window._pendingAiTitle = ''; });
     }
@@ -10093,7 +10307,7 @@ function renderForecast(d) {
 </script>
 <script>
 (function(){
-  var podiumState = { scope: 'cluster', cat: 'all', data: null, loading: false };
+  var podiumState = window.podiumState = { scope: 'cluster', cat: 'all', data: null, loading: false };
 
   function getDeviceId() {
     var id = '';
@@ -10138,17 +10352,17 @@ function renderForecast(d) {
       localStorage.setItem('zs_podium_seen_rules_v1', '1');
     } catch (_) {}
     window.togglePodiumRules(false);
-    updateRankBanner(); updatePodiumScopeLabels(); var clPre = document.getElementById('podiumClusterLabel'); if (clPre) { var clName = (typeof getDjRegionName === 'function') ? getDjRegionName() : ''; if (!clName && typeof cfg !== 'undefined' && cfg && cfg.region) { var pArr = String(cfg.region).split(','); clName = pArr[pArr.length - 1].trim(); } clPre.textContent = clName ? ('\ud83c\udf0d ' + clName) : ''; }
+    updateRankBanner(); updatePodiumScopeLabels(); var clPre = document.getElementById('podiumClusterLabel'); if (clPre) { var clName = (typeof getDjRegionName === 'function') ? getDjRegionName() : ''; if (!clName && typeof cfg !== 'undefined' && cfg && cfg.region) { var pArr = String(cfg.region).split(','); clName = pArr[pArr.length - 1].trim(); } clPre.textContent = clName ? ('🌍 ' + clName) : ''; }
   };
 
   function updatePodiumScopeLabels(clusterOverride) {
     var bind = getPlaceBinding();
-    var cl = clusterOverride || (podiumState.data && podiumState.data.cluster) || (typeof getDjRegionName === 'function' ? getDjRegionName() : '') || '\u0412\u0435\u0441\u044c \u0440\u0435\u0433\u0438\u043e\u043d';
+    var cl = clusterOverride || (podiumState.data && podiumState.data.cluster) || (typeof getDjRegionName === 'function' ? getDjRegionName() : '') || 'Весь регион';
     var sel = document.getElementById('podiumScopeSelect');
     if (sel && sel.options.length >= 3) {
-      sel.options[0].textContent = '\ud83c\udf0d ' + cl;
-      sel.options[1].textContent = '\ud83d\udccd ' + (bind.oblast || '\u041c\u043e\u044f \u043e\u0431\u043b\u0430\u0441\u0442\u044c');
-      sel.options[2].textContent = '\ud83c\udfd8\ufe0f ' + (bind.snt || '\u041c\u043e\u0451 \u0421\u041d\u0422');
+      sel.options[0].textContent = '🌍 ' + cl;
+      sel.options[1].textContent = '📍 ' + (bind.oblast || 'Моя область');
+      sel.options[2].textContent = '🏘️ ' + (bind.snt || 'Моё СНТ');
     }
   }
 
@@ -10222,10 +10436,52 @@ function renderForecast(d) {
     }
 
     var btn = document.getElementById('btnPublishPodium');
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ Публикуем…'; }
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Проверяем место съёмки…'; }
     var catEl = document.getElementById('podiumCatSelect');
     var cat = catEl ? catEl.value : (obj.autoCat || 'garden');
     var bind = getPlaceBinding();
+    var subLat = (cfg && cfg.lat) || 55.75;
+    var subLon = (cfg && cfg.lon) || 37.62;
+    var geoTag = '';
+
+    try {
+      if (navigator.geolocation) {
+        var pos = await new Promise(function(resolve) {
+          var done = false;
+          var tmr = setTimeout(function() { if (!done) { done = true; resolve(null); } }, 3200);
+          navigator.geolocation.getCurrentPosition(
+            function(p) { if (!done) { done = true; clearTimeout(tmr); resolve(p); } },
+            function() { if (!done) { done = true; clearTimeout(tmr); resolve(null); } },
+            { enableHighAccuracy: false, timeout: 3000, maximumAge: 60000 }
+          );
+        });
+        if (pos && pos.coords && Number.isFinite(pos.coords.latitude) && (!pos.coords.accuracy || pos.coords.accuracy <= 1200)) {
+          var gLat = pos.coords.latitude;
+          var gLon = pos.coords.longitude;
+          var R = 6371;
+          var dLat = (gLat - subLat) * Math.PI / 180;
+          var dLon = (gLon - subLon) * Math.PI / 180;
+          var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(subLat * Math.PI / 180) * Math.cos(gLat * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+          var distKm = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+          if (distKm <= 25) {
+            geoTag = ' • 📍 Снято на участке';
+          } else if (distKm <= 250 || cat === 'indoor') {
+            geoTag = ' • 🏙️ Снято вне участка';
+          } else {
+            var okLocal = confirm('Фото сделано в ' + distKm + ' км от выбранного участка. Опубликовать его в Пьедестал того региона, где сделано фото?');
+            if (!okLocal) {
+              if (btn) { btn.disabled = false; btn.textContent = '🏆 На Пьедестал'; }
+              return;
+            }
+            subLat = gLat;
+            subLon = gLon;
+            bind.snt = '';
+            geoTag = ' • 📍 По месту съёмки';
+          }
+        }
+      }
+    } catch (_) {}
+    if (btn) { btn.textContent = '⏳ Публикуем…'; }
 
     try {
       var res = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
@@ -10235,13 +10491,13 @@ function renderForecast(d) {
           action: 'podium_submit',
           deviceId: getDeviceId(),
           region: (typeof getDjRegionName === 'function' ? getDjRegionName() : ''),
-          lat: (cfg && cfg.lat) || 55.75,
-          lon: (cfg && cfg.lon) || 37.62,
+          lat: subLat,
+          lon: subLon,
           oblast: bind.oblast,
           snt: bind.snt,
           nick: nick,
           title: obj.title,
-          verdict: (document.getElementById('rbFishReleasedChk')?.checked ? (obj.verdict + ' (🐟 отпущена в водоём)') : obj.verdict),
+          verdict: ((document.getElementById('rbFishReleasedChk')?.checked ? (obj.verdict + ' (🐟 отпущена в водоём)') : obj.verdict) + geoTag),
           category: cat,
           score: obj.score,
           imageBase64: currentAiPhotoBase64
@@ -10277,8 +10533,7 @@ function renderForecast(d) {
   window.shareHarvestToSntChat = async function() {
     var obj = window._lastPhotoScoreObj;
     if (!obj) return;
-    var appUrl = window.location.origin + window.location.pathname;
-    var shareText = 'Мой результат («' + obj.title + '») получил оценку ' + obj.score + '/100 🏆 в приложении «Зато своё!»\n' + obj.verdict + '\nПопробуйте обойти мой рекорд: ' + appUrl;
+    var shareText = 'Мой результат («' + obj.title + '») получил оценку ' + obj.score + '/100 🏆 в приложении «Зато своё!»\n' + obj.verdict + '\nПопробуйте обойти мой рекорд в разделе «Пьедестал»!';
 
     try {
       if (navigator.share) {
@@ -10319,7 +10574,7 @@ function renderForecast(d) {
 
   window.deletePodiumItem = async function(itemId) {
     if (!podiumState.data || !podiumState.data.cluster) return;
-    if (!confirm('Убрать этот снимок с Пьедестала?')) return;
+    if (!confirm('Убрать снимок? Он сохранится в Архив убранных на телефоне.')) return; var ia = Array.isArray(podiumState.data.items) ? podiumState.data.items.find(function(x){return x.id===itemId;}) : null; if (ia && window._zsSavePodArch) await window._zsSavePodArch(ia);
     try {
       var res = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
         method: 'POST',
@@ -10349,9 +10604,9 @@ function renderForecast(d) {
   window.votePodiumItem = async function(itemId, mode) {
     if (!podiumState.data || !podiumState.data.cluster) return;
     var voteKey = 'zs_pod_' + mode + '_' + itemId;
-    try { if (localStorage.getItem(voteKey)) return; } catch (_) {}
+    var av = false; try { av = Boolean(localStorage.getItem(voteKey)); } catch (_) {}
 
-    if (mode === 'report' && !confirm('Отправить жалобу, если фото не по теме?')) return;
+    if (mode === 'report') { if (av) return; if (!confirm('Отправить жалобу?')) return; } var sm = (mode === 'vote' && av) ? 'unvote' : mode;
 
     try {
       var res = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
@@ -10362,15 +10617,15 @@ function renderForecast(d) {
           cluster: podiumState.data.cluster,
           itemId: itemId,
           deviceId: getDeviceId(),
-          mode: mode
+          mode: sm
         })
       }, 10000);
       if (res && res.ok) {
-        try { localStorage.setItem(voteKey, '1'); } catch (_) {}
+        try { if (sm === 'unvote') localStorage.removeItem(voteKey); else localStorage.setItem(voteKey, '1'); } catch (_) {}
         if (Array.isArray(podiumState.data.items)) {
           var found = podiumState.data.items.find(function(x) { return x.id === itemId; });
-          if (found && mode === 'vote') found.votes = (found.votes || 0) + 1;
-          if (found && mode === 'report') podiumState.data.items = podiumState.data.items.filter(function(x) { return x.id !== itemId; });
+          if (found && sm === 'vote') found.votes = (found.votes || 0) + 1; if (found && sm === 'unvote') found.votes = Math.max(0, (found.votes || 0) - 1);
+          if (found && sm === 'report') podiumState.data.items = podiumState.data.items.filter(function(x) { return x.id !== itemId; });
         }
         renderPodiumFeed();
       }
@@ -10385,7 +10640,7 @@ function renderForecast(d) {
     return '🍅 Огород';
   }
 
-  function renderPodiumFeed() {
+  function renderPodiumFeed() { if (window._zsRenderPodArch) window._zsRenderPodArch();
     var crownsEl = document.getElementById('podiumCrownsArea');
     var listEl = document.getElementById('podiumFeedList');
     if (!listEl || !podiumState.data) return;
@@ -10425,7 +10680,7 @@ function renderForecast(d) {
     var myIdsList = [];
     try { myIdsList = JSON.parse(localStorage.getItem('zs_my_pod_ids_v1') || '[]'); } catch (_) {}
     var myDevId = (typeof getDeviceId === 'function') ? getDeviceId() : '';
-    var filtered = (podiumState.data.items || []).filter(function(it) {
+    var blockedA = []; try { blockedA = JSON.parse(localStorage.getItem("zs_blocked_authors_v1") || "[]"); } catch(_) {} var filtered = (podiumState.data.items || []).filter(function(it) { if (it.nick && blockedA.indexOf(it.nick) >= 0) return false;
       if (podiumState.cat !== 'all' && it.category !== podiumState.cat) return false;
       if (podiumState.scope === 'mine') {
         return Boolean(it.isMine || (myDevId && it.deviceId === myDevId) || myIdsList.indexOf(it.id) !== -1);
@@ -10452,21 +10707,18 @@ function renderForecast(d) {
         '<img class="pod-feed-img" src="' + it.photoUrl + '" alt="" onclick="openPhoto(\'' + it.photoUrl + '\', \'' + String(it.title || '').replace(/'/g, '') + '\')">' +
         '<div style="font-weight:800;font-size:1.05rem;margin-bottom:3px;">' + it.title + '</div>' +
         (it.verdict ? '<div style="font-size:0.92rem;opacity:0.9;margin-bottom:6px;">' + it.verdict + '</div>' : '') +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;">' +
+        '<div style="margin-top:6px;">' +
           '<div style="font-size:0.84rem;opacity:0.78;">👤 <b>' + it.nick + '</b>' + (locStr ? (' (' + locStr + ')') : '') + '</div>' +
-          '<div style="display:flex;gap:6px;align-items:center;">' +
-            '<button type="button" class="pod-vote-btn' + (isVoted ? ' voted' : '') + '" onclick="votePodiumItem(\'' + it.id + '\', \'vote\')">👏 Поддержать (' + (it.votes || 0) + ')</button>' +
-            ((it.isMine || (function(){ try { var m = JSON.parse(localStorage.getItem('zs_my_pod_ids_v1') || '[]'); var myN = localStorage.getItem('zs_podium_nick_v1') || ''; return m.indexOf(it.id) >= 0 || (myN && it.nick === myN); } catch(_) { return false; } })())
-              ? ('<button type="button" class="pod-del-btn" onclick="deletePodiumItem(\'' + it.id + '\')">\ud83d\uddd1\ufe0f \u0423\u0431\u0440\u0430\u0442\u044c</button>')
-              : ('<button type="button" onclick="votePodiumItem(\'' + it.id + '\', \'report\')" title="\u041f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c\u0441\u044f" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:0.9rem;padding:4px;">\u2691</button>')) +
-          '</div>' +
+          ((it.isMine || (function(){ try { var m = JSON.parse(localStorage.getItem('zs_my_pod_ids_v1') || '[]'); var myN = localStorage.getItem('zs_podium_nick_v1') || ''; return m.indexOf(it.id) >= 0 || (myN && it.nick === myN); } catch(_) { return false; } })())
+            ? ('<div class="pod-actions-own"><div class="pod-own-stat">👏 Голосов: ' + (it.votes || 0) + '</div><button type="button" class="pod-del-btn" onclick="deletePodiumItem(\'' + it.id + '\')">🗑️ Убрать</button></div>')
+            : ('<div class="pod-actions-other"><button type="button" class="pod-vote-btn' + (isVoted ? ' voted' : '') + '" onclick="votePodiumItem(\'' + it.id + '\', \'vote\')">👏 Поддержать (' + (it.votes || 0) + ')</button><div class="pod-mod-row"><button type="button" class="pod-mod-btn" onclick="blockPodiumAuthor(\'' + String(it.nick || '').replace(/'/g, '') + '\')">🚫 Скрыть автора</button><button type="button" class="pod-mod-btn" onclick="votePodiumItem(\'' + it.id + '\', \'report\')">🚩 Жалоба</button></div></div>')) +
         '</div>' +
       '</div>';
     }).join('');
   }
 
-  window.initPodiumTab = async function() {
-    updateRankBanner(); updatePodiumScopeLabels(); var clPre = document.getElementById('podiumClusterLabel'); if (clPre) { var clName = (typeof getDjRegionName === 'function') ? getDjRegionName() : ''; if (!clName && typeof cfg !== 'undefined' && cfg && cfg.region) { var pArr = String(cfg.region).split(','); clName = pArr[pArr.length - 1].trim(); } clPre.textContent = clName ? ('\ud83c\udf0d ' + clName) : ''; }
+  window.initPodiumTab = async function(force) { if (force) podiumState.loading = false;
+    updateRankBanner(); updatePodiumScopeLabels(); var clPre = document.getElementById('podiumClusterLabel'); if (clPre) { var clName = (typeof getDjRegionName === 'function') ? getDjRegionName() : ''; if (!clName && typeof cfg !== 'undefined' && cfg && cfg.region) { var pArr = String(cfg.region).split(','); clName = pArr[pArr.length - 1].trim(); } clPre.textContent = clName ? ('🌍 ' + clName) : ''; }
     try {
       if (!localStorage.getItem('zs_podium_seen_rules_v1')) window.togglePodiumRules(true);
     } catch (_) {}
@@ -10492,7 +10744,7 @@ function renderForecast(d) {
         renderPodiumFeed();
       }
     } catch (_) {}
-    if (!podiumState.data) { podiumState.data = { cluster: "", champion: null, recordHolder: null, items: [] }; renderPodiumFeed(); } podiumState.loading = false;
+    if (!podiumState.data) { podiumState.data = { cluster: "", champion: null, recordHolder: null, items: [] }; } renderPodiumFeed(); podiumState.loading = false;
   };
 })();
 </script>
@@ -10561,6 +10813,180 @@ function renderForecast(d) {
   });
 })();
 </script>
+<div class="modal-backdrop" id="privacyModal" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal" style="max-height:84vh;overflow-y:auto;"><h2 style="margin-top:0;">Политика конфиденциальности и правила</h2><p style="font-size:0.9rem;line-height:1.5;">Приложение <b>«Зато своё!»</b> обрабатывает координаты участка и фотографии исключительно для прогноза погоды, советов по саду и распознавания по камере (ФЗ-152). На «Пьедестале» публикуются только добровольно отправленные снимки; запрещена реклама и чужие фото. Пожаловаться на запись — кнопка 🚩, скрыть автора — кнопка 🚫. Поддержка: <b>z004-vic@yandex.ru</b>.</p><button type="button" class="btn-primary" style="margin-top:12px;width:100%;" onclick="document.getElementById('privacyModal').classList.remove('open')">Понятно, закрыть</button></div></div>
+<script>
+window.blockPodiumAuthor = function(nick) {
+  if (!nick || !confirm('Скрыть все публикации автора «' + nick + '» из вашей ленты?')) return;
+  try {
+    var l = JSON.parse(localStorage.getItem('zs_blocked_authors_v1') || '[]');
+    if (l.indexOf(nick) < 0) l.push(nick);
+    localStorage.setItem('zs_blocked_authors_v1', JSON.stringify(l));
+    if (typeof renderPodiumFeed === 'function') renderPodiumFeed();
+  } catch (_) {}
+};
+(function() {
+  function initNativeCapacitor() {
+    var Cap = window.Capacitor;
+    if (!Cap || !Cap.Plugins) return;
+    if (Cap.Plugins.App && !window._zsCapBackBound) {
+      window._zsCapBackBound = true;
+      Cap.Plugins.App.addListener('backButton', function() {
+        var priv = document.getElementById('privacyModal');
+        if (priv && priv.classList.contains('open')) { priv.classList.remove('open'); return; }
+        var pm = document.getElementById('photoModal');
+        if (pm && pm.classList.contains('open')) { pm.classList.remove('open'); if (window._zsRestoreScroll) window._zsRestoreScroll(); return; }
+        var sm = document.getElementById('settingsModal');
+        if (sm && sm.classList.contains('open')) { if (typeof closeSettings === 'function') closeSettings(); else sm.classList.remove('open'); return; }
+        var mods = ['wikiReaderModal', 'sensorsGuideModal', 'layoutModal'];
+        for (var i = 0; i < mods.length; i++) {
+          var m = document.getElementById(mods[i]);
+          if (m && m.classList.contains('open')) {
+            if (mods[i] === 'wikiReaderModal' && typeof closeWikiModalSmart === 'function') closeWikiModalSmart(true);
+            else { m.classList.remove('open'); m.style.display = 'none'; }
+            return;
+          }
+        }
+        var curTab = 'home';
+        try { curTab = sessionStorage.getItem('moya_dacha_active_tab_v1') || 'home'; } catch (_) {}
+        if (curTab !== 'home' && typeof window.switchBottomTab === 'function') { window.switchBottomTab('home'); return; }
+        Cap.Plugins.App.exitApp();
+      });
+    }
+    if (Cap.Plugins.Camera && !window._zsCapCamBound) {
+      window._zsCapCamBound = true;
+      document.addEventListener('click', function(e) {
+        var inp = e.target;
+        if (!inp || inp.tagName !== 'INPUT' || inp.type !== 'file') return;
+        e.preventDefault(); e.stopPropagation();
+        Cap.Plugins.Camera.getPhoto({ quality: 85, allowEditing: false, resultType: 'dataUrl', source: inp.hasAttribute('capture') ? 'CAMERA' : 'PHOTOS' })
+          .then(function(p) {
+            if (!p || !p.dataUrl) return;
+            fetch(p.dataUrl).then(function(r) { return r.blob(); }).then(function(b) {
+              var dt = new DataTransfer(); dt.items.add(new File([b], 'photo.jpg', { type: 'image/jpeg' }));
+              inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+          }).catch(function() {});
+      }, true);
+    }
+    if (Cap.Plugins.Geolocation && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition = function(s, er, o) {
+        Cap.Plugins.Geolocation.getCurrentPosition(o || { enableHighAccuracy: true, timeout: 10000 }).then(s).catch(er);
+      };
+    }
+    if (Cap.Plugins.LocalNotifications) {
+      try {
+        if (localStorage.getItem('zs_daily_notify_v1') === '1') {
+          Cap.Plugins.LocalNotifications.requestPermissions().then(function(st) {
+            if (st && st.display === 'granted') {
+              Cap.Plugins.LocalNotifications.schedule({ notifications: [{ id: 101, title: 'Зато своё! — прогноз для участка', body: 'Проверьте сегодняшнюю погоду и советы для вашего СНТ.', schedule: { on: { hour: 9, minute: 0 }, allowWhileIdle: true } }] }).catch(function() {});
+            }
+          }).catch(function() {});
+        }
+      } catch (_) {}
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNativeCapacitor);
+  else initNativeCapacitor();
+})();
+</script>
+<script>
+window._zsAutoResizeTa = function(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = Math.min(280, Math.max(64, el.scrollHeight)) + 'px';
+};
+(function() {
+  if (window._zsUxHelpersReady) return;
+  window._zsUxHelpersReady = true;
+  document.addEventListener('input', function(e) {
+    if (e.target && e.target.id === 'aiQuestionInput') window._zsAutoResizeTa(e.target);
+  });
+  document.addEventListener('focusin', function(e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.type !== 'checkbox' && t.type !== 'radio' && t.type !== 'file') {
+      document.body.classList.add('zs-kbd-open');
+      if (t.id === 'aiQuestionInput') window._zsAutoResizeTa(t);
+      setTimeout(function() {
+        try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+      }, 120);
+    }
+  }, true);
+  document.addEventListener('focusout', function() {
+    setTimeout(function() {
+      var a = document.activeElement;
+      if (!a || (a.tagName !== 'INPUT' && a.tagName !== 'TEXTAREA')) {
+        document.body.classList.remove('zs-kbd-open');
+      }
+    }, 150);
+  }, true);
+})();
+</script>
+<script>
+window._zsSavePodArch = async function(it) {
+  try {
+    var b64 = '';
+    if (it.photoUrl) {
+      var img = new Image(); img.crossOrigin = 'anonymous';
+      await new Promise(function(r) { img.onload = r; img.onerror = r; img.src = it.photoUrl; });
+      if (img.naturalWidth > 0) {
+        var sc = Math.min(1, 720 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        b64 = c.toDataURL('image/jpeg', 0.78).split(',')[1] || '';
+      }
+    }
+    var a = JSON.parse(localStorage.getItem('zs_podium_archive_v1') || '[]');
+    a.unshift({
+      archId: 'arch_' + Date.now(), removedAt: new Date().toLocaleDateString('ru-RU'),
+      title: it.title || 'Рекорд', verdict: it.verdict || '',
+      category: it.category || 'garden', score: it.score || 85,
+      nick: it.nick || 'Дачник', oblast: it.oblast || '', snt: it.snt || '',
+      imageBase64: b64
+    });
+    if (a.length > 15) a = a.slice(0, 15);
+    localStorage.setItem('zs_podium_archive_v1', JSON.stringify(a));
+    if (window._zsRenderPodArch) window._zsRenderPodArch();
+  } catch (_) {}
+};
+window._zsRenderPodArch = function() {
+  var l = document.getElementById('podiumFeedList'); if (!l || !l.parentNode) return;
+  var a = []; try { a = JSON.parse(localStorage.getItem('zs_podium_archive_v1') || '[]'); } catch (_) {}
+  var b = document.getElementById('zsPodArchiveWrap');
+  if (!a.length) { if (b) b.style.display = 'none'; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'zsPodArchiveWrap'; b.style.cssText = 'margin:8px 0 10px;'; l.parentNode.insertBefore(b, l); }
+  b.style.display = 'block'; var op = b.dataset.open === '1';
+  var btn = '<button type="button" onclick="var w=document.getElementById(\'zsPodArchiveWrap\');w.dataset.open=(w.dataset.open===\'1\'?\'0\':\'1\');window._zsRenderPodArch();" style="width:100%;padding:8px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(148,163,184,0.12);color:inherit;font-size:0.86rem;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;"><span>🗄️ Архив убранных фото (' + a.length + ')</span><span>' + (op ? '▲ Скрыть' : '▼ Открыть') + '</span></button>';
+  var rows = !op ? '' : ('<div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">' + a.map(function(x) {
+    var im = x.imageBase64 ? '<img src="data:image/jpeg;base64,' + x.imageBase64 + '" style="width:52px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;">' : '';
+    return '<div style="padding:8px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.28);display:flex;align-items:center;gap:10px;">' + im + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + x.title + ' (' + x.score + '/100)</div><div style="font-size:0.78rem;opacity:0.75;">Убрано: ' + x.removedAt + '</div></div><button type="button" onclick="window._zsRestorePodArch(\'' + x.archId + '\')" style="padding:6px 10px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:0.8rem;font-weight:700;cursor:pointer;">↩️ Вернуть</button></div>';
+  }).join('') + '</div>');
+  b.innerHTML = btn + rows;
+};
+window._zsRestorePodArch = async function(id) {
+  var a = []; try { a = JSON.parse(localStorage.getItem('zs_podium_archive_v1') || '[]'); } catch (_) {}
+  var it = a.find(function(x) { return x.archId === id; }); if (!it) return;
+  try {
+    var r = await fetchJsonTimed(YANDEX_PROXY_ENDPOINT, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'podium_submit', deviceId: getDeviceId(),
+        region: (typeof getDjRegionName === 'function' ? getDjRegionName() : ''),
+        lat: (cfg && cfg.lat) || 55.75, lon: (cfg && cfg.lon) || 37.62,
+        oblast: it.oblast || '', snt: it.snt || '', nick: it.nick || 'Дачник',
+        title: it.title || 'Рекорд', verdict: it.verdict || '',
+        category: it.category || 'garden', score: it.score || 85, imageBase64: it.imageBase64 || ''
+      })
+    }, 15000);
+    if (r && r.ok) {
+      a = a.filter(function(x) { return x.archId !== id; });
+      localStorage.setItem('zs_podium_archive_v1', JSON.stringify(a));
+      window._zsRenderPodArch(); podiumState.data = null;
+      if (typeof initPodiumTab === 'function') initPodiumTab(true);
+    } else {
+      alert((r && r.error === 'daily_limit') ? 'Лимит 2 публикации в сутки — попробуйте завтра.' : 'Не удалось вернуть снимок.');
+    }
+  } catch (_) { alert('Нет связи с сервером.'); }
+};
+</script>
 </body>
-</html>
-
