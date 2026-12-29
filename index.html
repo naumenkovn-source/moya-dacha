@@ -1909,6 +1909,34 @@
   html[data-theme="light"] #aiSosMedicalBox div, html[data-theme="light"] #aiSosMedicalBox a { color: #991b1b !important; }
   html[data-theme="light"] #aiSosMedicalBox a[href="tel:112"] { color: #ffffff !important; background: #dc2626 !important; }
   html[data-theme="light"] #aiSosMedicalBox a[href="tel:103"] { background: #fee2e2 !important; border-color: #f87171 !important; }
+  html[data-theme="light"] .sh-demo-box {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .sh-demo-head,
+  html[data-theme="light"] .sh-demo-head span {
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .sh-cloud-btn {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  html[data-theme="light"] .sh-cloud-btn:hover {
+    background: #f1f5f9 !important;
+  }
+  html[data-theme="light"] #stPaneSensors .toggle-row span {
+    color: #334155 !important;
+  }
+  html[data-theme="light"] .storm-banner.warn {
+    background: #fef3c7 !important;
+    border-color: #f59e0b !important;
+    color: #78350f !important;
+  }
+  html[data-theme="light"] .storm-banner.warn b {
+    color: #451a03 !important;
+  }
 </style>
 <style>
   .map-picker-box {
@@ -2389,6 +2417,13 @@
     </div>
   </div>
   <div class="sh-grid" id="shGrid"></div>
+  <div id="shSntFooter" style="display:none;margin-top:10px;padding-top:9px;border-top:1px dashed var(--card-border);justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span style="font-size:0.84rem;opacity:0.82;">Хотите видеть температуру дома, теплицы или помогать посёлку?</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="sh-demo-btn" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;padding:6px 11px;" onclick="openSensorsSetup()">&#10133; Подключить свои датчики</button>
+      <button type="button" class="sh-demo-btn" style="padding:6px 10px;" onclick="openSensorsGuide()">&#128214; Что подойдёт</button>
+    </div>
+  </div>
 </div>
 
 <div class="health-card">
@@ -2703,6 +2738,36 @@
   <img id="photoModalImg" src="" alt="" referrerpolicy="no-referrer">
   <div class="photo-modal-title" id="photoModalTitle"></div>
   <div class="photo-modal-sub">Нажмите в любом месте, чтобы закрыть</div>
+
+</div>
+
+<div class="modal-backdrop" id="sensorHistoryModal" style="align-items:center;padding:14px;" onclick="if(event.target===this) closeSensorHistoryModal()">
+  <div class="modal" style="max-width:520px;width:100%;min-height:0 !important;height:auto !important;max-height:86vh;overflow-y:auto;flex:none;margin:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <h2 id="shHistTitle" style="margin:0;font-size:1.15rem;">История датчика</h2>
+      <button type="button" class="sh-demo-off-btn" onclick="closeSensorHistoryModal()">&#10005; Закрыть</button>
+    </div>
+    <div id="shHistSub" style="font-size:0.86rem;color:#94a3b8;margin:4px 0 10px;"></div>
+
+    <div id="shHistSubMetricTabs" style="display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px;">
+      <button type="button" class="theme-seg-btn active" id="shHistMetricMain" style="padding:6px 4px;font-size:0.86rem;font-weight:700;" onclick="setSensorHistSubMetric('main')">&#127777; Температура</button>
+      <button type="button" class="theme-seg-btn" id="shHistMetricHum" style="padding:6px 4px;font-size:0.86rem;font-weight:700;" onclick="setSensorHistSubMetric('hum')">&#128167; Влажность</button>
+    </div>
+
+    <div id="shHistTabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px;">
+      <button type="button" class="theme-seg-btn" id="shHistPeriod1" style="padding:7px 4px;font-size:0.88rem;font-weight:700;" onclick="setSensorHistDays(1)">День</button>
+      <button type="button" class="theme-seg-btn" id="shHistPeriod3" style="padding:7px 4px;font-size:0.88rem;font-weight:700;" onclick="setSensorHistDays(3)">3 дня</button>
+      <button type="button" class="theme-seg-btn active" id="shHistPeriod10" style="padding:7px 4px;font-size:0.88rem;font-weight:700;" onclick="setSensorHistDays(10)">10 дней</button>
+    </div>
+
+    <div id="shHistStats" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:9px 8px;border-radius:12px;background:rgba(148,163,184,0.14);border:1px solid var(--card-border);text-align:center;margin-bottom:10px;"></div>
+
+    <div id="shHistChartWrap" style="position:relative;height:220px;width:100%;">
+      <canvas id="sensorHistoryCanvas"></canvas>
+    </div>
+
+    <div id="shHistEventsWrap" style="display:none;flex-direction:column;gap:6px;"></div>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="settingsModal">
@@ -2711,140 +2776,196 @@
     <p id="modalSub"><span style="display:block;color:#a3e635;font-weight:700;margin-bottom:5px;">Хлопот хватает — зато своё: погода на участке, советы по саду, досуг и присмотр за домом.</span>Укажите местоположение — мы сразу настроим прогноз, подсказки для сада и контроль участка.</p>
     <div id="modalCoordsInfo" style="font-size: 0.875rem;color:#94a3b8;margin:-6px 0 10px;"></div>
 
-    <div class="places-manage-box" id="placesManageBox" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-size: 1rem;font-weight:700;color:#fff;">🏡 Ваши участки и дома</span>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="sh-demo-btn" style="border-color:var(--accent);color:var(--accent);" onclick="startAddNewPlace()">➕ Добавить ещё</button>
-          <button type="button" class="sh-demo-btn" id="btnDeletePlace" style="display:none;border-color:#f87171;color:#fca5a5;" onclick="deleteCurrentPlace()">🗑 Удалить</button>
-        </div>
-      </div>
-      <div class="places-manage-list" id="placesManageList"></div>
-      <div id="addingPlaceHint" style="display:none;margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(56,189,248,0.14);color:#7dd3fc;font-size: 0.875rem;">
-        Выберите место для нового участка ниже (по GPS, через поиск или из списка) — он добавится отдельной вкладкой.
-      </div>
+    <div id="settingsTabsBar" style="display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0 14px;border-bottom:2px solid #16a34a;">
+      <button type="button" class="theme-seg-btn active" id="stTabBtnPlace" style="padding:11px 4px 8px;font-size:0.9rem;font-weight:800;border-radius:12px 12px 0 0;border-bottom:none;line-height:1.35;overflow:visible;" onclick="switchSettingsTab('place')">&#127969;<br>Участок</button>
+      <button type="button" class="theme-seg-btn" id="stTabBtnSensors" style="padding:11px 4px 8px;font-size:0.9rem;font-weight:800;border-radius:12px 12px 0 0;border-bottom:none;line-height:1.35;overflow:visible;" onclick="switchSettingsTab('sensors')">&#128225;<br>Датчики</button>
+      <button type="button" class="theme-seg-btn" id="stTabBtnView" style="padding:11px 4px 8px;font-size:0.9rem;font-weight:800;border-radius:12px 12px 0 0;border-bottom:none;line-height:1.35;overflow:visible;" onclick="switchSettingsTab('view')">&#127912;<br>Экран</button>
     </div>
-    <button class="btn-primary" onclick="detectGPS()">📍 Определить по GPS (я на месте)</button>
-    <div class="search-box">
-      <input type="text" id="cityInput" placeholder="Город, деревня, СНТ или коттеджный посёлок..." onkeydown="if(event.key==='Enter') searchCity()">
-      <button onclick="searchCity()">Найти</button>
-    </div>
-    <div class="results-list" id="searchResults"></div>
 
-    <div class="theme-switch-box" style="margin-top:12px;">
-      <div style="font-size: 1rem;font-weight:700;">🎨 Оформление экрана</div>
-      <div class="theme-seg-row">
-        <button type="button" class="theme-seg-btn" id="themeBtnAuto" onclick="setAppThemeMode('auto')">🌓<br>Авто</button>
-        <button type="button" class="theme-seg-btn" id="themeBtnLight" onclick="setAppThemeMode('light')">☀️<br>Светлая</button>
-        <button type="button" class="theme-seg-btn" id="themeBtnDark" onclick="setAppThemeMode('dark')">🌙<br>Тёмная</button>
-      </div>
-      <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--card-border);">
-        <div style="font-size: 1rem;font-weight:700;margin-bottom:6px;">🔤 Размер шрифта</div>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
-          <button type="button" class="theme-seg-btn" style="padding:8px 4px;font-size:0.86rem;" id="fontBtnLarge" onclick="setAppFontMode('large')">Крупный</button>
-          <button type="button" class="theme-seg-btn" style="padding:8px 4px;font-size:0.86rem;" id="fontBtnNormal" onclick="setAppFontMode('normal')">Обычный</button>
-        </div>
-      </div>
-    </div>
-    
-
-    <div id="extraSettings" style="display:none;">
-      <div class="divider"></div>
-      <div style="margin-bottom:10px;">
-        <div style="font-size: 1rem;font-weight:600;margin-bottom:5px;">🏷 Название вашего участка</div>
-        <input type="text" class="txt-input" id="customNameInput" placeholder="Например: Моя дача" onchange="saveExtra()">
-      </div>
-      <div class="toggle-row"><span>🎣 Показывать рыбалку</span><input type="checkbox" id="chkFishing" onchange="saveExtra()"></div>
-      <div class="toggle-row"><span>🍄 Показывать грибы и ягоды</span><input type="checkbox" id="chkForaging" onchange="saveExtra()"></div>
-      <div class="toggle-row"><span>🐦 Показывать птиц рядом</span><input type="checkbox" id="chkBirds" onchange="saveExtra()"></div>
-      <div class="toggle-row"><span>☀️ Показывать Солнце и Луну</span><input type="checkbox" id="chkAstro" onchange="saveExtra()"></div>
-      <div class="toggle-row"><span>🌪 Открытая местность / у большой воды</span><input type="checkbox" id="chkOpenTerrain" onchange="saveExtra()"></div>
-      <div style="margin-top:12px;">
-        <div style="font-size: 1rem;font-weight:700;">🏠 Датчики умного дома</div>
-        <select class="select-input" id="powerMode" onchange="saveExtra()">
-          <option value="none">➕ Подключить датчик</option>
-          <option value="community">Общий канал посёлка / СНТ</option>
-          <option value="json">Личный датчик (по прямой ссылке)</option>
-          <option value="smart_home">Умный дом (Tuya / Smart Life / Яндекс)</option>
-          <option value="disabled">🚫 Отключить все датчики</option>
-        </select>
-        <div id="individualSensorsBox" class="sensor-mgr-box" style="display:none;"></div>
-
-        <div id="smartHomeCloudBox" class="sh-cloud-box" style="display:none;">
-          <div><b>Облако Умного дома:</b> выберите платформу для синхронизации датчиков температуры, 220 В, воды и протечек.</div>
-          <div class="sh-cloud-btns">
-            <button type="button" class="sh-cloud-btn" onclick="alert('Прямая авторизация через облачный шлюз Яндекс Умный Дом находится в режиме тестирования. Сейчас вы можете подключить свой датчик по прямой JSON-ссылке ниже или проверить работу в Демо-режиме.')">🟡 Яндекс Умный Дом</button>
-            <button type="button" class="sh-cloud-btn" onclick="alert('Облачный шлюз Smart Life / Tuya проходит тестирование. Сейчас вы можете подключить датчик по прямой JSON-ссылке ниже или проверить примеры в Демо-режиме.')">🟠 Smart Life / Tuya</button>
+    <div id="stPanePlace">
+      <div class="places-manage-box" id="placesManageBox" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size: 1rem;font-weight:700;color:#fff;">&#127969; Ваши участки и дома</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="sh-demo-btn" style="border-color:var(--accent);color:var(--accent);" onclick="startAddNewPlace()">&#10133; Добавить ещё</button>
+            <button type="button" class="sh-demo-btn" id="btnDeletePlace" style="display:none;border-color:#f87171;color:#fca5a5;" onclick="deleteCurrentPlace()">&#128465; Удалить</button>
           </div>
-          <div style="color:#94a3b8;">Или укажите прямую ссылку на данные вашего датчика ниже:</div>
         </div>
+        <div class="places-manage-list" id="placesManageList"></div>
+        <div id="addingPlaceHint" style="display:none;margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(56,189,248,0.14);color:#7dd3fc;font-size: 0.875rem;">
+          Выберите место для нового участка ниже (по GPS, через поиск или из списка) — он добавится отдельной вкладкой.
+        </div>
+      </div>
 
-        <div id="powerUrlBox" style="display:none; margin-top:8px;">
-          <input type="url" class="txt-input" id="powerUrlInput" placeholder="https://githubusercontent.com" onchange="saveExtra()">
-          <div style="font-size: 0.875rem;color:#94a3b8;margin-top:4px;line-height:1.35;">
-            Укажите ссылку на поток данных вашего датчика или посёлка.
+      <button class="btn-primary" onclick="detectGPS()">&#128205; Определить по GPS (я на месте)</button>
+      <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Город, деревня, СНТ или коттеджный посёлок..." onkeydown="if(event.key==='Enter') searchCity()">
+        <button onclick="searchCity()">Найти</button>
+      </div>
+      <div class="results-list" id="searchResults"></div>
+
+      <div id="extraSettings" style="display:none;">
+        <div class="divider"></div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size: 1rem;font-weight:600;margin-bottom:5px;">&#127991; Название вашего участка</div>
+          <input type="text" class="txt-input" id="customNameInput" placeholder="Например: Моя дача" onchange="saveExtra()">
+        </div>
+        <div class="toggle-row"><span>&#127907; Показывать рыбалку</span><input type="checkbox" id="chkFishing" onchange="saveExtra()"></div>
+        <div class="toggle-row"><span>&#127812; Показывать грибы и ягоды</span><input type="checkbox" id="chkForaging" onchange="saveExtra()"></div>
+        <div class="toggle-row"><span>&#128038; Показывать птиц рядом</span><input type="checkbox" id="chkBirds" onchange="saveExtra()"></div>
+        <div class="toggle-row"><span>&#9728;&#65039; Показывать Солнце и Луну</span><input type="checkbox" id="chkAstro" onchange="saveExtra()"></div>
+        <div class="toggle-row"><span>&#127786; Открытая местность / у большой воды</span><input type="checkbox" id="chkOpenTerrain" onchange="saveExtra()"></div>
+      </div>
+    </div>
+
+    <div id="stPaneSensors" style="display:none;">
+      <div class="sh-cloud-box" style="margin-top:0;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <b style="font-size:0.98rem;">&#127960; Наш посёлок / СНТ</b>
+          <span id="sntChannelNameBadge" style="font-size:0.82rem;opacity:0.8;font-weight:700;"></span>
+        </div>
+        <div class="toggle-row" style="padding:6px 0 2px;">
+          <span>Показывать свет 220 В, воду и интернет в посёлке</span>
+          <input type="checkbox" id="chkSntChannel" onchange="saveExtra()">
+        </div>
+        <div id="sntShareSubBox" style="display:none;margin-top:6px;padding-top:6px;border-top:1px solid var(--card-border);">
+          <div class="toggle-row" style="padding:2px 0;">
+            <span style="font-size:0.88rem;">Делиться статусом 220 В и воды с соседями</span>
+            <input type="checkbox" id="chkShareWithSnt" onchange="saveExtra()">
           </div>
-
-          <div style="margin-top:9px;">
-            <div style="font-size: 0.875rem;color:#cbd5e1;margin-bottom:3px;">🚰 Режим датчика водопровода:</div>
-            <select class="select-input" id="waterModeSelect" style="margin-top:2px;" onchange="saveExtra()">
-              <option value="always">Круглогодичный (постоянное давление)</option>
-              <option value="schedule">Подача по расписанию / для полива</option>
-              <option value="winter_off">Законсервирован на зиму (вода слита)</option>
+          <div id="sntNetWrap" style="display:none;margin-top:6px;">
+            <div style="font-size:0.84rem;opacity:0.85;margin-bottom:3px;">&#127760; Интернет на вашем участке:</div>
+            <select class="select-input" id="sntNetTypeSelect" style="margin-top:0;padding:7px 10px;font-size:0.9rem;" onchange="saveExtra()">
+              <option value="mobile">Мобильный интернет (SIM-карта)</option>
+              <option value="wired">Проводной интернет в посёлке</option>
             </select>
+            <div id="sntIspBox" style="display:none;margin-top:6px;">
+              <input type="text" class="txt-input" id="sntIspInput" placeholder="Провайдер (например: Проксима или Гарантия)" style="padding:7px 10px;font-size:0.9rem;" onchange="saveExtra()">
+            </div>
           </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size: 1rem;">
-            <span style="color:#cbd5e1;">Считать потерей связи через (мин):</span>
-            <input type="number" class="txt-input" id="staleMinutesInput" min="5" max="1440" value="60" style="width:84px;padding:6px 8px;text-align:center;" onchange="saveExtra()">
-          </div>
-
-          <div class="toggle-row" style="padding-top:8px;">
-            <span style="font-size: 0.875rem;color:#cbd5e1;">Считать потерю связи отключением 220 В (если датчик от розетки)</span>
-            <input type="checkbox" id="offlineMeansPowerOff" onchange="saveExtra()">
+          <div id="sntMaintRow" style="display:none;margin-top:6px;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:0.84rem;opacity:0.85;">Если меняете автомат или щиток:</span>
+            <button type="button" id="btnSntMaint" class="sh-demo-btn" style="padding:5px 9px;font-size:0.82rem;" onclick="toggleSntMaintenance()">&#128736; Идут работы (пауза 4 ч)</button>
           </div>
         </div>
+        <details style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--card-border);">
+          <summary style="font-size:0.84rem;font-weight:700;cursor:pointer;user-select:none;opacity:0.88;">&#128274; Как это устроено и почему это безопасно?</summary>
+          <div style="margin-top:6px;font-size:0.82rem;line-height:1.45;opacity:0.92;display:flex;flex-direction:column;gap:5px;">
+            <div><b>1. Передаются только 3 общих сигнала:</b> наличие электричества 220 В, давление в общей трубе водопровода и доступность проводного интернета в посёлке (если вы его указали).</div>
+            <div><b>2. Личные датчики остаются только у вас:</b> температура и влажность в доме или теплице, датчики дверей, форточек, движения, камеры, названия комнат и ключи Яндекс ID <b>никогда не отправляются</b> на сервер и хранятся только в памяти вашего телефона.</div>
+            <div><b>3. Анонимность без номера участка:</b> соседи видят лишь общую сводку по всему посёлку, без привязки к вашему имени, адресу или номеру дома.</div>
+            <div><b>4. Полный контроль:</b> перед ремонтом щитка можно включить паузу на 4 часа, а отключить отправку можно в любой момент одним снятием галочки.</div>
+          </div>
+        </details>
+      </div>
+      <div style="font-size: 1rem;font-weight:700;margin-bottom:4px;">&#127968; Датчики умного дома</div>
+      <select class="select-input" id="powerMode" onchange="saveExtra()">
+        <option value="none">&#10133; Подключить датчик</option>
+        <option value="community">Общий канал посёлка / СНТ</option>
+        <option value="json">Личный датчик (по прямой ссылке)</option>
+        <option value="smart_home">Умный дом (Tuya / Smart Life / Яндекс)</option>
+        <option value="disabled">&#128683; Отключить все датчики</option>
+      </select>
+      <div id="individualSensorsBox" class="sensor-mgr-box" style="display:none;"></div>
 
-        <div class="sh-demo-box">
-          <div class="sh-demo-head">
-            <span>🧪 Проверить работу на примерах (демо)</span>
-            <button type="button" class="sh-demo-off-btn" onclick="quickDemoSensor('none')">✕ Выключить</button>
-          </div>
-          <div class="sh-demo-row">
-            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_on')">🟢 Норма</button>
-            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_off')">🔴 Нет 220 В</button>
-            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_heat')">🥵 Жара + давление</button>
-            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_cold')">🥶 Холод / скачки</button>
-            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_water_sched')">🚿 Полив по графику</button>
-            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_leak')">💧 Протечка</button>
-            <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_safety')">🔥 Дым / CO₂ / Охрана</button>
-          </div>
+      <div id="smartHomeCloudBox" class="sh-cloud-box" style="display:none;">
+        <div><b>Облако Умного дома:</b> подключите датчики температуры, 220 В, воды и протечек из вашего аккаунта.</div>
+        <div class="sh-cloud-btns">
+          <button type="button" class="sh-cloud-btn" id="btnConnectYandexIot" onclick="startYandexIotAuth()">&#128993; Яндекс Умный Дом</button>
+          <button type="button" class="sh-cloud-btn" onclick="alert('Датчики Smart Life / Tuya проще всего пробросить в «Дом с Алисой» (занимает 1 минуту в приложении Яндекса) и нажать кнопку «Яндекс Умный Дом» слева. Прямой вход по ключам Tuya добавим следующим шагом.')">&#128992; Smart Life / Tuya</button>
         </div>
+        <div id="yandexIotStatusBox" style="margin-top:8px;padding:10px;border-radius:10px;background:var(--card-bg, #f8fafc);color:var(--text-main, #0f172a);border:1px solid rgba(148,163,184,0.45);font-size:0.95rem;display:none;"></div>
+      </div>
+
+      <div id="powerUrlBox" style="display:none; margin-top:8px;">
+        <input type="url" class="txt-input" id="powerUrlInput" placeholder="https://githubusercontent.com" onchange="saveExtra()">
+        <div style="font-size: 0.875rem;color:#94a3b8;margin-top:4px;line-height:1.35;">
+          Укажите ссылку на поток данных вашего датчика или посёлка.
+        </div>
+
+        <div style="margin-top:9px;">
+          <div style="font-size: 0.875rem;color:#cbd5e1;margin-bottom:3px;">&#128688; Режим датчика водопровода:</div>
+          <select class="select-input" id="waterModeSelect" style="margin-top:2px;" onchange="saveExtra()">
+            <option value="always">Круглогодичный (постоянное давление)</option>
+            <option value="schedule">Подача по расписанию / для полива</option>
+            <option value="winter_off">Законсервирован на зиму (вода слита)</option>
+          </select>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size: 1rem;">
+          <span style="color:#cbd5e1;">Считать потерей связи через (мин):</span>
+          <input type="number" class="txt-input" id="staleMinutesInput" min="5" max="1440" value="60" style="width:84px;padding:6px 8px;text-align:center;" onchange="saveExtra()">
+        </div>
+
         <div class="toggle-row" style="padding-top:8px;">
-          <span style="font-size: 0.875rem;color:#cbd5e1;">Показывать подсказку про датчики, если они не подключены</span>
-          <input type="checkbox" id="chkShowSensorInvite" checked onchange="saveExtra()">
+          <span style="font-size: 0.875rem;color:#cbd5e1;">Считать потерю связи отключением 220 В (если датчик от розетки)</span>
+          <input type="checkbox" id="offlineMeansPowerOff" onchange="saveExtra()">
         </div>
       </div>
-                        <div style="margin-top:12px;">
-        <details style="margin-top:8px;opacity:0.85;"><summary style="font-size:0.82rem;color:#94a3b8;cursor:pointer;user-select:none;">Дополнительные параметры</summary><div style="font-size: 1rem;font-weight:700;">🔍 Поисковик для советов</div>
-        <select class="select-input" id="adviceEngineSelect" onchange="saveAdviceEngine()">
-          <option value="google">Google (по умолчанию)</option>
-          <option value="yandex">Яндекс / Алиса</option>
-        </select>
-      </div></details>
 
-
-      <div style="margin-top:12px;">
-        
+      <div class="sh-demo-box">
+        <div class="sh-demo-head">
+          <span>&#129514; Проверить работу на примерах (демо)</span>
+          <button type="button" class="sh-demo-off-btn" onclick="quickDemoSensor('none')">&#10005; Выключить</button>
+        </div>
+        <div class="sh-demo-row">
+          <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_on')">&#128994; Норма</button>
+          <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_off')">&#128308; Нет 220 В</button>
+          <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_heat')">&#129397; Жара + давление</button>
+          <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_cold')">&#129398; Холод / скачки</button>
+          <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_water_sched')">&#128703; Полив по графику</button>
+          <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_leak')">&#128167; Протечка</button>
+          <button type="button" class="sh-demo-btn" onclick="quickDemoSensor('demo_safety')">&#128293; Дым / CO&#8322; / Охрана</button>
+        </div>
       </div>
-      <div id="pwaInstallBox" style="display:none;margin-top:10px;">
-        <button type="button" class="sh-invite-btn-main" style="width:100%;padding:11px;" onclick="installPwaApp()">📲 Установить приложение на экран телефона</button>
+      <div class="toggle-row" style="padding-top:8px;">
+        <span style="font-size: 0.875rem;color:#cbd5e1;">Показывать подсказку про датчики, если они не подключены</span>
+        <input type="checkbox" id="chkShowSensorInvite" checked onchange="saveExtra()">
       </div>
-      <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:0.9rem;font-weight:700;">🔔 Утренние уведомления</div><div style="font-size:0.78rem;color:#94a3b8;">Напоминание о погоде и делах в саду в 09:00</div></div><input type="checkbox" id="chkDailyNotify" style="width:20px;height:20px;cursor:pointer;" onchange="try{localStorage.setItem('zs_daily_notify_v1',this.checked?'1':'0');if(this.checked&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications){window.Capacitor.Plugins.LocalNotifications.requestPermissions();}}catch(_){}"></div><button class="btn-primary" style="margin-top:14px;" onclick="saveExtra(); closeSettings()">Готово</button>
     </div>
+
+    <div id="stPaneView" style="display:none;">
+      <div class="theme-switch-box" style="margin-top:0;">
+        <div style="font-size: 1rem;font-weight:700;">&#127912; Оформление экрана</div>
+        <div class="theme-seg-row">
+          <button type="button" class="theme-seg-btn" id="themeBtnAuto" onclick="setAppThemeMode('auto')">&#127763;<br>Авто</button>
+          <button type="button" class="theme-seg-btn" id="themeBtnLight" onclick="setAppThemeMode('light')">&#9728;&#65039;<br>Светлая</button>
+          <button type="button" class="theme-seg-btn" id="themeBtnDark" onclick="setAppThemeMode('dark')">&#127769;<br>Тёмная</button>
+        </div>
+        <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--card-border);">
+          <div style="font-size: 1rem;font-weight:700;margin-bottom:6px;">&#128292; Размер шрифта</div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+            <button type="button" class="theme-seg-btn" style="padding:8px 4px;font-size:0.86rem;" id="fontBtnLarge" onclick="setAppFontMode('large')">Крупный</button>
+            <button type="button" class="theme-seg-btn" style="padding:8px 4px;font-size:0.86rem;" id="fontBtnNormal" onclick="setAppFontMode('normal')">Обычный</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pwaInstallBox" style="display:none;margin-top:10px;">
+        <button type="button" class="sh-invite-btn-main" style="width:100%;padding:11px;" onclick="installPwaApp()">&#128242; Установить приложение на экран телефона</button>
+      </div>
+      <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-size:0.9rem;font-weight:700;">&#128276; Утренние уведомления</div>
+          <div style="font-size:0.78rem;color:#94a3b8;">Напоминание о погоде и делах в саду в 09:00</div>
+        </div>
+        <input type="checkbox" id="chkDailyNotify" style="width:20px;height:20px;cursor:pointer;" onchange="try{localStorage.setItem('zs_daily_notify_v1',this.checked?'1':'0');if(this.checked&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications){window.Capacitor.Plugins.LocalNotifications.requestPermissions();}}catch(_){}">
+      </div>
+      <details style="margin-top:10px;opacity:0.85;">
+        <summary style="font-size:0.85rem;color:#94a3b8;cursor:pointer;user-select:none;">Дополнительные параметры</summary>
+        <div style="margin-top:8px;">
+          <div style="font-size: 0.95rem;font-weight:700;">&#128269; Поисковик для советов</div>
+          <select class="select-input" id="adviceEngineSelect" onchange="saveAdviceEngine()">
+            <option value="google">Google (по умолчанию)</option>
+            <option value="yandex">Яндекс / Алиса</option>
+          </select>
+        </div>
+      </details>
+    </div>
+
+    <button class="btn-primary" style="margin-top:14px;" onclick="saveExtra(); closeSettings()">Готово</button>
   </div>
 </div>
-
 <script src="./chart.umd.min.js"></script>
 <script>
   const URL_ENSEMBLE = 'https://' + 'ensemble-api.' + 'open-meteo.com' + '/v1/ensemble';
@@ -2976,7 +3097,20 @@
     var mSub = document.getElementById('modalSub');
     if (mSub) mSub.textContent = 'Найдите населённый пункт, СНТ или КП для второго объекта — текущий участок сохранится в списке.';
     renderPlacesManageUI();
-    try { if (typeof renderIndividualSensorsManager === 'function') renderIndividualSensorsManager(); } catch (_) {}
+    try {
+      var sntBadge = document.getElementById('sntChannelNameBadge');
+      if (sntBadge && cfg) sntBadge.textContent = (cfg.name || '').trim();
+      var chkSnt = document.getElementById('chkSntChannel');
+      if (chkSnt && cfg) chkSnt.checked = (cfg.sntChannelEnabled !== false);
+      var chkShare = document.getElementById('chkShareWithSnt');
+      if (chkShare && cfg) chkShare.checked = Boolean(cfg.shareWithSnt);
+      var netSel = document.getElementById('sntNetTypeSelect');
+      if (netSel && cfg) netSel.value = cfg.sntNetType || 'mobile';
+      var ispInp = document.getElementById('sntIspInput');
+      if (ispInp && cfg) ispInp.value = cfg.sntIsp || '';
+      if (typeof updateSntShareUI === 'function') updateSntShareUI();
+    } catch (_) {}
+    try { if (typeof renderIndividualSensorsManager === 'function') renderIndividualSensorsManager(); if (typeof renderYandexIotStatus === 'function') renderYandexIotStatus(); } catch (_) {}
     var sr = document.getElementById('searchResults');
     if (sr) sr.innerHTML = '';
     const cInp = document.getElementById('customNameInput');
@@ -3006,7 +3140,7 @@
     persistPlaces();
     applyConfig();
     renderPlacesManageUI();
-    renderIndividualSensorsManager();
+    renderIndividualSensorsManager(); if (typeof renderYandexIotStatus === 'function') renderYandexIotStatus();
     var ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
     var ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     loadAllData();
@@ -3121,7 +3255,7 @@
   function togglePowerBoxes(mode) {
     const urlBox = document.getElementById('powerUrlBox');
     const cloudBox = document.getElementById('smartHomeCloudBox');
-    if (urlBox) urlBox.style.display = ['community', 'json', 'smart_home'].includes(mode) ? 'block' : 'none';
+    const hasYa = Boolean(cfg && cfg.yandexIot && (cfg.yandexIot.accessToken || cfg.yandexIot.refreshToken)); if (urlBox) urlBox.style.display = (['community', 'json'].includes(mode) || (mode === 'smart_home' && !hasYa)) ? 'block' : 'none';
     if (cloudBox) cloudBox.style.display = mode === 'smart_home' ? 'block' : 'none';
   }
 
@@ -3615,7 +3749,21 @@
       list.appendChild(btn);
     });
   }
-  function openSettings() { try { var dn = document.getElementById("chkDailyNotify"); if (dn) dn.checked = localStorage.getItem("zs_daily_notify_v1") === "1"; } catch(_) {}
+  function switchSettingsTab(tabName) {
+    var panes = { place: 'stPanePlace', sensors: 'stPaneSensors', view: 'stPaneView' };
+    var btns = { place: 'stTabBtnPlace', sensors: 'stTabBtnSensors', view: 'stTabBtnView' };
+    Object.keys(panes).forEach(function(k) {
+      var p = document.getElementById(panes[k]);
+      var b = document.getElementById(btns[k]);
+      if (p) p.style.display = (k === tabName) ? 'block' : 'none';
+      if (b) {
+        if (k === tabName) b.classList.add('active');
+        else b.classList.remove('active');
+      }
+    });
+  }
+
+  function openSettings(initialTab) { try { var dn = document.getElementById("chkDailyNotify"); if (dn) dn.checked = localStorage.getItem("zs_daily_notify_v1") === "1"; } catch(_) {}
     if (typeof window._zsArmBack === 'function') window._zsArmBack('settings');
     isAddingNewPlace = false;
     var mTitle = document.getElementById('modalTitle');
@@ -3624,13 +3772,29 @@
     if (mSub) mSub.textContent = 'Смените координаты текущего участка, добавьте ещё один объект кнопкой «+ Добавить» или настройте датчики.';
     const extraBox = document.getElementById('extraSettings');
     if (extraBox) extraBox.style.display = 'block';
+    var tabsBar = document.getElementById('settingsTabsBar');
+    if (tabsBar) tabsBar.style.display = 'grid';
+    switchSettingsTab(initialTab || 'place');
     var sr = document.getElementById('searchResults');
     if (sr) sr.innerHTML = '';
     const cityInp = document.getElementById('cityInput');
     if (cityInp) cityInp.value = '';
 
     renderPlacesManageUI();
-    try { if (typeof renderIndividualSensorsManager === 'function') renderIndividualSensorsManager(); } catch (_) {}
+    try {
+      var sntBadge = document.getElementById('sntChannelNameBadge');
+      if (sntBadge && cfg) sntBadge.textContent = (cfg.name || '').trim();
+      var chkSnt = document.getElementById('chkSntChannel');
+      if (chkSnt && cfg) chkSnt.checked = (cfg.sntChannelEnabled !== false);
+      var chkShare = document.getElementById('chkShareWithSnt');
+      if (chkShare && cfg) chkShare.checked = Boolean(cfg.shareWithSnt);
+      var netSel = document.getElementById('sntNetTypeSelect');
+      if (netSel && cfg) netSel.value = cfg.sntNetType || 'mobile';
+      var ispInp = document.getElementById('sntIspInput');
+      if (ispInp && cfg) ispInp.value = cfg.sntIsp || '';
+      if (typeof updateSntShareUI === 'function') updateSntShareUI();
+    } catch (_) {}
+    try { if (typeof renderIndividualSensorsManager === 'function') renderIndividualSensorsManager(); if (typeof renderYandexIotStatus === 'function') renderYandexIotStatus(); } catch (_) {}
     try {
       var ik = document.getElementById('imgbbApiKeyInput');
       if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
@@ -3766,6 +3930,15 @@
     cfg.astro = document.getElementById('chkAstro').checked;
     cfg.openTerrain = document.getElementById('chkOpenTerrain').checked;
     cfg.powerMode = document.getElementById('powerMode').value;
+    var chkSntS = document.getElementById('chkSntChannel');
+    if (chkSntS) cfg.sntChannelEnabled = chkSntS.checked;
+    var chkShareS = document.getElementById('chkShareWithSnt');
+    if (chkShareS) cfg.shareWithSnt = chkShareS.checked;
+    var netSelS = document.getElementById('sntNetTypeSelect');
+    if (netSelS) cfg.sntNetType = netSelS.value;
+    var ispInpS = document.getElementById('sntIspInput');
+    if (ispInpS) cfg.sntIsp = ispInpS.value.trim();
+    if (typeof updateSntShareUI === 'function') updateSntShareUI();
     if (cfg.powerMode === 'disabled') cfg.hideSensorInvite = true;
     else if (cfg.powerMode === 'none') cfg.hideSensorInvite = false;
     const urlInp = document.getElementById('powerUrlInput');
@@ -4036,9 +4209,13 @@
 
     let forecastPart = '';
     if (window._todayFactNow !== undefined && !isNaN(Number(window._todayFactNow))) {
-      var diff = (tVal - Number(window._todayFactNow)).toFixed(1);
-      const dSign = Number(diff) > 0 ? '+' : '';
-      forecastPart = 'Прогноз: ' + Math.round(window._todayFactNow) + '°C (' + dSign + diff + '°). ';
+      var fcNum = Number(window._todayFactNow);
+      var diffNum = tVal - fcNum;
+      if (Math.abs(diffNum) <= 0.5) forecastPart = 'Как в прогнозе. ';
+      else if (diffNum > 2.0) forecastPart = 'Заметно теплее прогноза. ';
+      else if (diffNum > 0.5) forecastPart = 'Чуть теплее прогноза. ';
+      else if (diffNum < -2.0) forecastPart = 'Заметно холоднее прогноза. ';
+      else forecastPart = 'Чуть холоднее прогноза. ';
     }
 
     if (tVal <= -27) {
@@ -4203,7 +4380,7 @@
     if (prefs.paused[key]) delete prefs.paused[key];
     else prefs.paused[key] = true;
     persistPlaces();
-    renderIndividualSensorsManager();
+    renderIndividualSensorsManager(); if (typeof renderYandexIotStatus === 'function') renderYandexIotStatus();
     var ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
     var ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     applyConfig();
@@ -4214,7 +4391,7 @@
     prefs.deleted[key] = true;
     delete prefs.paused[key];
     persistPlaces();
-    renderIndividualSensorsManager();
+    renderIndividualSensorsManager(); if (typeof renderYandexIotStatus === 'function') renderYandexIotStatus();
     var ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
     var ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     applyConfig();
@@ -4224,13 +4401,18 @@
     var prefs = getSensorPrefs();
     prefs.deleted = {};
     persistPlaces();
-    renderIndividualSensorsManager();
+    renderIndividualSensorsManager(); if (typeof renderYandexIotStatus === 'function') renderYandexIotStatus();
     var ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
     var ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     applyConfig();
   }
 
   function renderIndividualSensorsManager() {
+    var _indEl = document.getElementById('individualSensorsBox');
+    if (cfg && cfg.yandexIot && (cfg.yandexIot.accessToken || cfg.yandexIot.refreshToken)) {
+      if (_indEl) _indEl.style.display = 'none';
+      return;
+    }
     var box = document.getElementById('individualSensorsBox');
     if (!box) return;
     var prefs = getSensorPrefs();
@@ -4299,14 +4481,32 @@
     }
 
     if (tel.hum !== null && tel.hum !== undefined && !isNaN(Number(tel.hum))) {
-      detected.push({ key: 'hum', title: '💧 Влажность сейчас' });
+      detected.push({ key: 'hum', title: '\uD83D\uDCA7 Влажность сейчас' });
       if (!isSensorSkipped('hum')) {
         var h = Math.round(Number(tel.hum));
+        var isOutdoorHum = (tel.temp !== null && tel.temp !== undefined && (tel.homeTemp === null || tel.homeTemp === undefined));
+        var humStatus = 'neutral';
+        var humColor = 'inherit';
+        var humSub = 'Показания датчика';
+        if (isOutdoorHum) {
+          humSub = h > 85 ? 'Высокая влажность' : (h < 35 ? 'Сухой воздух' : 'Нормальная влажность');
+        } else {
+          if (h >= 35 && h <= 65) {
+            humStatus = 'ok';
+            humColor = '#16a34a';
+            humSub = 'Комфортная влажность';
+          } else {
+            humStatus = 'warn';
+            humColor = '#d97706';
+            humSub = h > 65 ? 'Повышенная влажность в доме' : 'Сухой воздух в доме';
+          }
+        }
         tiles.push({
-          status: 'ok',
-          label: '💧 Влажность сейчас',
+          status: humStatus,
+          label: '\uD83D\uDCA7 Влажность сейчас',
           value: h + '%',
-          sub: h > 85 ? 'Высокая влажность воздуха' : (h < 30 ? 'Сухой воздух' : 'Показания датчика')
+          valColor: humColor,
+          sub: humSub
         });
       }
     }
@@ -4326,14 +4526,30 @@
     }
 
     if (tel.bat !== null && tel.bat !== undefined && !isNaN(Number(tel.bat))) {
-      detected.push({ key: 'bat', title: '🔋 Батарея датчика' });
+      detected.push({ key: 'bat', title: '\uD83D\uDD0B Батарея датчика' });
       if (!isSensorSkipped('bat')) {
         var b = Math.round(Number(tel.bat));
+        var batColor = b <= 20 ? '#ef4444' : (b <= 40 ? '#d97706' : '#16a34a');
+        var batSub = b <= 20 ? 'Низкий заряд! Пора заменить батарейку.' : (b <= 40 ? 'Заряд снижается — скоро понадобится замена' : 'Заряд достаточный');
+        try {
+          var batKey = 'moya_dacha_bat_alert_' + ((cfg && cfg.id) || 'default');
+          if (b <= 20) {
+            var lastBatTs = Number(localStorage.getItem(batKey) || 0);
+            var fiveDaysMs = 5 * 24 * 3600 * 1000;
+            if (!lastBatTs || (Date.now() - lastBatTs) >= fiveDaysMs) {
+              localStorage.setItem(batKey, String(Date.now()));
+              extraAlerts.push('\uD83E\uDEAB Низкий заряд батареи датчика (' + b + '%) — пора заменить батарейку.');
+            }
+          } else if (b > 30) {
+            localStorage.removeItem(batKey);
+          }
+        } catch (e) {}
         tiles.push({
-          status: b <= 20 ? 'warn' : 'ok',
-          label: (b <= 20 ? '🪫' : '🔋') + ' Батарея датчика',
+          status: b <= 20 ? 'err' : (b <= 40 ? 'warn' : 'ok'),
+          label: (b <= 20 ? '\uD83E\uDEAB' : '\uD83D\uDD0B') + ' Батарея датчика',
           value: b + '%',
-          sub: b <= 20 ? 'Низкий заряд! Пора заменить батарейку.' : 'Заряд достаточный'
+          valColor: batColor,
+          sub: batSub
         });
       }
     }
@@ -4471,7 +4687,7 @@
     }
 
     lastDetectedSensors = detected;
-    renderIndividualSensorsManager();
+    renderIndividualSensorsManager(); if (typeof renderYandexIotStatus === 'function') renderYandexIotStatus();
     var ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
     var ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
     return { tiles: tiles, extraAlerts: extraAlerts };
@@ -4484,6 +4700,7 @@
     const metaEl = document.getElementById('shMeta');
     const pillEl = document.getElementById('shStatusPill');
     const gridEl = document.getElementById('shGrid');
+    const sntFooterEl = document.getElementById('shSntFooter');
     const alertEl = document.getElementById('sensorAlertBanner');
 
     if (!st || st.hidden) {
@@ -4496,6 +4713,7 @@
 
     if (inv) inv.style.display = 'none';
     sec.style.display = 'block';
+    if (sntFooterEl) sntFooterEl.style.display = st.isOnlySnt ? 'flex' : 'none';
     titleEl.textContent = st.title || '🏠 Мои датчики';
     metaEl.textContent = st.meta || '';
 
@@ -4546,16 +4764,51 @@
     const makeLastWide = (normalTiles.length % 2 === 1);
     let normalSeen = 0;
 
-    gridEl.innerHTML = tiles.map(function(t) {
+    window._lastRenderedSensorTiles = tiles;
+    if (typeof recordSmartHomeHistory === 'function') {
+      try { recordSmartHomeHistory(st, tiles); } catch (e) {}
+    }
+
+    gridEl.innerHTML = tiles.map(function(t, idx) {
       let isWide = !!t.wide;
       if (!isWide) {
         normalSeen++;
         if (makeLastWide && normalSeen === normalTiles.length) isWide = true;
       }
       var cls = 'sh-tile' + (isWide ? ' wide' : '') + (t.status ? ' ' + t.status : '');
-      return '<div class="' + cls + '">' +
-        '<div class="sh-tile-lbl">' + t.label + '</div>' +
-        '<div class="sh-tile-val">' + t.value + '</div>' +
+      var vColor = t.valColor || '';
+      if (!vColor) {
+        var valStr = String(t.value || '');
+        var tempMatch = valStr.match(/^([+-]?\d+(?:\.\d+)?)\s*\u00B0C/);
+        if (tempMatch) {
+          var tv = Number(tempMatch[1]);
+          if (tv <= 0) vColor = '#0284c7';
+          else if (tv < 15) vColor = '#0ea5e9';
+          else if (tv < 26) vColor = '#16a34a';
+          else if (tv < 29) vColor = '#d97706';
+          else vColor = '#ef4444';
+        } else if (t.status === 'err') {
+          vColor = '#ef4444';
+        } else if (t.status === 'warn') {
+          vColor = '#d97706';
+        } else if (t.status === 'ok') {
+          vColor = '#16a34a';
+        }
+      }
+      var valStyle = vColor ? ' style="color:' + vColor + ' !important;"' : '';
+      var isBatteryTile = /батаре/i.test(String(t.label || ''));
+      if (isBatteryTile) {
+        return '<div class="' + cls + '">' +
+          '<div class="sh-tile-lbl"><span>' + t.label + '</span></div>' +
+          '<div class="sh-tile-val"' + valStyle + '>' + t.value + '</div>' +
+          (t.sub ? '<div class="sh-tile-sub">' + t.sub + '</div>' : '') +
+        '</div>';
+      }
+      var isEventTile = /220|протеч|дым|двер|форточ|охрана|интернет/i.test(String(t.label || '')) && !/\(\d+\s*В\)/.test(String(t.value || ''));
+      var hintBadge = '<span style="font-size:0.78rem;opacity:0.65;">' + (isEventTile ? '&#128203;' : '&#128200;') + '</span>';
+      return '<div class="' + cls + '" style="cursor:pointer;" onclick="openSensorHistory(' + idx + ')">' +
+        '<div class="sh-tile-lbl"><span>' + t.label + '</span>' + hintBadge + '</div>' +
+        '<div class="sh-tile-val"' + valStyle + '>' + t.value + '</div>' +
         (t.sub ? '<div class="sh-tile-sub">' + t.sub + '</div>' : '') +
       '</div>';
     }).join('');
@@ -4565,9 +4818,9 @@
     if (powerTimer) clearInterval(powerTimer);
     var mode = cfg.powerMode || 'none';
 
-    if (mode === 'none' || mode === 'disabled') {
+    if (mode === 'disabled' || (mode === 'none' && cfg && cfg.sntChannelEnabled === false)) {
       lastDetectedSensors = [];
-      renderIndividualSensorsManager();
+      renderIndividualSensorsManager(); if (typeof renderYandexIotStatus === 'function') renderYandexIotStatus();
     var ik = document.getElementById('imgbbApiKeyInput'); if (ik) ik.value = localStorage.getItem('moya_dacha_imgbb_key') || '';
     var ae = document.getElementById('adviceEngineSelect'); if (ae) ae.value = localStorage.getItem('moya_dacha_advice_engine') || 'google';
       renderSmartHomeUI({ hidden: true });
@@ -4703,21 +4956,115 @@
     var url = (cfg.powerUrl || '').trim();
     const modeTitle = mode === 'community' ? '🏘 Датчики посёлка / СНТ' : '🏠 Мои датчики';
 
-    if (!url) {
+    const hasYandexIot = Boolean(cfg.yandexIot && (cfg.yandexIot.accessToken || cfg.yandexIot.refreshToken));
+
+    if (!url && !(mode === 'smart_home' && hasYandexIot) && !(cfg && cfg.sntChannelEnabled !== false)) {
       renderSmartHomeUI({ hidden: true });
       return;
     }
 
     const checkJson = async function() {
       try {
-        var controller = new AbortController();
-        const tId = setTimeout(function() { controller.abort(); }, 10000);
-        const sep = url.includes('?') ? '&' : '?';
-        var res = await fetch(url + sep + '_t=' + Date.now(), { signal: controller.signal, cache: 'no-store' });
-        clearTimeout(tId);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var raw = null;
+        var extraYandexTiles = [];
+        if (mode === 'smart_home' && hasYandexIot && !url) {
+          const yRes = await fetch(YANDEX_PROXY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'yandex_iot_devices',
+              accessToken: cfg.yandexIot.accessToken || '',
+              refreshToken: cfg.yandexIot.refreshToken || ''
+            })
+          });
+          const yData = await yRes.json();
+          if (!yData || !yData.ok) throw new Error((yData && yData.error) || 'yandex_iot_error');
+          if (yData.refreshedTokens && yData.refreshedTokens.access_token) {
+            cfg.yandexIot.accessToken = yData.refreshedTokens.access_token;
+            if (yData.refreshedTokens.refresh_token) cfg.yandexIot.refreshToken = yData.refreshedTokens.refresh_token;
+            if (typeof persistPlaces === 'function') persistPlaces();
+          }
+          const devs = Array.isArray(yData.devices) ? yData.devices : [];
+          cfg.yandexIot.lastDevices = devs;
+          cfg.yandexIot.lastSync = Date.now();
+          if (typeof renderYandexIotStatus === 'function') renderYandexIotStatus();
 
-        var raw = await res.json();
+          const mapped = { source: 'Яндекс Умный Дом', t: new Date().toISOString() };
+          let anyOnline = false;
+          for (const d of devs) {
+            const m = d.metrics || {};
+            const hasMetrics = Object.keys(m).length > 0;
+            const isOnline = d.state === 'online' || (d.state !== 'offline' && hasMetrics);
+            const isMainsDevice = (m.voltage !== undefined || m.amperage !== undefined || m.power !== undefined || /socket|switch|relay|rozet|220|свет|электр/i.test((d.type || '') + ' ' + (d.name || '')));
+            if (isOnline && isMainsDevice) anyOnline = true;
+            const roomTag = d.room ? ' (' + d.room + ')' : '';
+            const roleOverride = (cfg.yandexIot.roles && cfg.yandexIot.roles[d.id]) || 'auto';
+            if (m.temperature !== undefined) {
+              const fullLabel = (d.name || '') + ' ' + (d.room || '');
+              const isOut = roleOverride === 'outdoor' || (roleOverride === 'auto' && /улиц|двор|участ|наруж|бесед|террас|веранд|крыльц/i.test(fullLabel));
+              const isGh = roleOverride === 'greenhouse' || (roleOverride === 'auto' && /теплиц|парник/i.test(fullLabel));
+              const isCaisson = roleOverride === 'caisson' || (roleOverride === 'auto' && /кессон|скважин|колод/i.test(fullLabel));
+              if (isCaisson && mapped.well_temp === undefined) mapped.well_temp = Number(m.temperature);
+              else if (isOut && mapped.temp === undefined) mapped.temp = Number(m.temperature);
+              else if (isGh) {
+                extraYandexTiles.push({
+                  status: isOnline ? 'ok' : 'warn',
+                  label: '\uD83C\uDF31 Теплица (' + d.name + ')',
+                  value: (Number(m.temperature) > 0 ? '+' : '') + Number(m.temperature).toFixed(1) + '\u00B0C',
+                  sub: (m.humidity !== undefined ? 'Влажность: ' + Math.round(Number(m.humidity)) + '% \u2022 ' : '') + (isOnline ? 'В сети' : 'Нет связи')
+                });
+              }
+              else if (mapped.home_temp === undefined) mapped.home_temp = Number(m.temperature);
+              else if (mapped.temp === undefined) mapped.temp = Number(m.temperature);
+              extraYandexTiles.push({
+                status: isOnline ? 'ok' : 'warn',
+                label: '\uD83C\uDF21 ' + d.name + roomTag,
+                value: (Number(m.temperature) > 0 ? '+' : '') + Number(m.temperature).toFixed(1) + '\u00B0C',
+                sub: (m.humidity !== undefined ? 'Влажность: ' + Math.round(Number(m.humidity)) + '% \u2022 ' : '') + (isOnline ? 'В сети' : 'Нет связи с датчиком')
+              });
+            }
+            if (m.humidity !== undefined && mapped.humidity === undefined) mapped.humidity = Number(m.humidity);
+            if (m.pressure !== undefined && mapped.pressure_mm === undefined) {
+              const pVal = Number(m.pressure);
+              mapped.pressure_mm = pVal > 900 ? Math.round(pVal * 0.750062) : Math.round(pVal);
+            }
+            if (m.voltage !== undefined && mapped.voltage === undefined) mapped.voltage = Number(m.voltage);
+            if (m.battery_level !== undefined && mapped.battery === undefined) mapped.battery = Number(m.battery_level);
+            if (m.water_leak !== undefined) {
+              const hasLeak = m.water_leak === 'leak' || m.water_leak === true || m.water_leak === 1;
+              if (hasLeak) mapped.leak = true;
+            }
+            if (m.open !== undefined) {
+              const isOpen = m.open === 'opened' || m.open === true || m.open === 1;
+              extraYandexTiles.push({
+                status: isOpen ? 'warn' : 'ok',
+                label: '\uD83E\uDE9F ' + d.name + roomTag,
+                value: isOpen ? 'Открыто' : 'Закрыто',
+                sub: isOnline ? 'Датчик открытия' : 'Нет связи'
+              });
+            }
+          }
+          const hasAnyMains = devs.some(function(dv) {
+            const dm = dv.metrics || {};
+            return dm.voltage !== undefined || dm.amperage !== undefined || dm.power !== undefined || /socket|switch|relay|rozet|220|свет|электр/i.test((dv.type || '') + ' ' + (dv.name || ''));
+          });
+          if (hasAnyMains && mapped.power === undefined) {
+            mapped.power = anyOnline;
+          }
+          raw = mapped;
+          if (typeof pushSntCommunityPulse === 'function') pushSntCommunityPulse(mapped);
+        } else if (url) {
+          var controller = new AbortController();
+          const tId = setTimeout(function() { controller.abort(); }, 10000);
+          const sep = url.includes('?') ? '&' : '?';
+          var res = await fetch(url + sep + '_t=' + Date.now(), { signal: controller.signal, cache: 'no-store' });
+          clearTimeout(tId);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          raw = await res.json();
+        } else {
+          raw = { source: 'Общий канал посёлка', t: new Date().toISOString() };
+        }
+
         var tel = normalizeTelemetry(raw);
         if (!tel) throw new Error('Нет данных');
 
@@ -4727,35 +5074,47 @@
 
         let kind = 'ok';
         let metaText = 'Обновлено: ' + formattedTime;
-        if (tel.source) metaText = tel.source + ' • ' + metaText;
+        if (tel.source) metaText = tel.source + ' \u2022 ' + metaText;
 
         if (tel.power === false) {
           kind = 'power_off';
-          metaText += ' • Отключено 220 В!';
+          metaText += ' \u2022 Отключено 220 В!';
         } else if (isStale) {
           if (cfg.offlineMeansPowerOff) {
             kind = 'power_off';
-            metaText += ' • Нет сигнала ' + tel.ageMin + ' мин';
+            metaText += ' \u2022 Нет сигнала ' + tel.ageMin + ' мин';
           } else {
             kind = 'offline';
-            metaText += ' • Нет связи ' + tel.ageMin + ' мин (возможно, роутер)';
+            metaText += ' \u2022 Нет связи ' + tel.ageMin + ' мин (возможно, роутер)';
           }
         }
 
         const built = buildTelemetryTiles(tel, isStale, staleLimit);
+        var sntTiles = (typeof fetchSntCommunityTiles === 'function') ? await fetchSntCommunityTiles() : [];
+        const baseTiles = built.tiles.length ? built.tiles.concat(extraYandexTiles.filter(function(t) { return t.label.indexOf('\uD83C\uDF31') === 0 || t.label.indexOf('\uD83E\uDE9F') === 0; })) : extraYandexTiles;
+        const finalTiles = baseTiles.concat(sntTiles);
+
+        const isOnlySnt = (!built.tiles.length && !extraYandexTiles.length);
+        if (isOnlySnt && !finalTiles.length) {
+          renderSmartHomeUI({ hidden: true });
+          return;
+        }
+        const resolvedTitle = isOnlySnt ? ('\uD83C\uDFD8 ' + (cfg.name || 'Наш посёлок / СНТ')) : modeTitle;
+        const resolvedMeta = isOnlySnt ? ('Общий канал посёлка • данные от датчиков жителей') : metaText;
 
         renderSmartHomeUI({
-          title: modeTitle,
-          meta: metaText,
+          title: resolvedTitle,
+          meta: resolvedMeta,
           kind: kind,
           leak: tel.leak,
+          isOnlySnt: isOnlySnt,
           extraAlerts: built.extraAlerts,
-          tiles: built.tiles
+          tiles: finalTiles
         });
       } catch (err) {
         renderSmartHomeUI({
           title: modeTitle,
-          meta: 'Не удалось получить данные датчика (проверьте интернет или ссылку в ⚙️)',
+          meta: 'Не удалось получить данные датчика (проверьте интернет или настройки в \u2699)',
           kind: cfg.offlineMeansPowerOff ? 'power_off' : 'offline',
           tiles: []
         });
@@ -4765,6 +5124,767 @@
     checkJson();
     powerTimer = setInterval(checkJson, 120000);
   }
+  var YANDEX_IOT_CLIENT_ID = '250775ec08fb4e37a0870cd0c039f272';
+  var _yaOauthPollTimer = null;
+
+  function escapeHtml(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderYandexIotStatus(errMsg) {
+    var box = document.getElementById('yandexIotStatusBox');
+    var btn = document.getElementById('btnConnectYandexIot');
+    if (!box) return;
+    if (cfg && cfg.yandexIot && (cfg.yandexIot.accessToken || cfg.yandexIot.refreshToken)) {
+      var devs = Array.isArray(cfg.yandexIot.lastDevices) ? cfg.yandexIot.lastDevices : [];
+      var listHtml = '';
+      if (errMsg) {
+        listHtml = '<div style="margin-top:6px;padding:8px;border-radius:8px;background:rgba(239,68,68,0.12);color:#b91c1c;font-weight:600;">Ошибка загрузки: ' + escapeHtml(errMsg) + '</div>';
+      } else if (devs.length) {
+        listHtml = '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">' + devs.map(function(d) {
+          var m = d.metrics || {};
+          var parts = [];
+          if (m.temperature !== undefined) parts.push((Number(m.temperature) > 0 ? '+' : '') + Number(m.temperature).toFixed(1) + '\u00B0C');
+          if (m.humidity !== undefined) parts.push(Math.round(Number(m.humidity)) + '%');
+          if (m.battery_level !== undefined) parts.push('\uD83D\uDD0B ' + Math.round(Number(m.battery_level)) + '%');
+          var isDevOnline = d.state === 'online' || (d.state !== 'offline' && Object.keys(m).length > 0);
+          var st = isDevOnline ? '&#128994;' : '&#9898;';
+          var curRole = (cfg.yandexIot.roles && cfg.yandexIot.roles[d.id]) || 'auto';
+          var roleSel = (m.temperature !== undefined) ? '<select onchange="setYandexDeviceRole(\'' + escapeHtml(d.id) + '\', this.value)" style="margin-top:5px;padding:4px 8px;border-radius:8px;border:1px solid rgba(148,163,184,0.45);background:transparent;color:inherit;font-size:0.85rem;"><option value="auto"' + (curRole==='auto'?' selected':'') + '>Где стоит: Авто</option><option value="outdoor"' + (curRole==='outdoor'?' selected':'') + '>На улице / террасе</option><option value="home"' + (curRole==='home'?' selected':'') + '>В доме</option><option value="greenhouse"' + (curRole==='greenhouse'?' selected':'') + '>В теплице</option><option value="caisson"' + (curRole==='caisson'?' selected':'') + '>В кессоне скважины</option></select>' : '';
+          return '<div style="padding:8px 10px;border-radius:8px;background:rgba(148,163,184,0.18);"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>' + st + ' <b>' + escapeHtml(d.name) + '</b>' + (d.room ? ' <small style="opacity:0.75;">(' + escapeHtml(d.room) + ')</small>' : '') + '</span><b>' + escapeHtml(parts.join(' \u2022 ') || (isDevOnline ? 'В сети' : 'Офлайн')) + '</b></div>' + roleSel + '</div>';
+        }).join('') + '</div>';
+      } else {
+        listHtml = '<div style="margin-top:6px;opacity:0.85;">Аккаунт подключён. Нажмите «Обновить», чтобы загрузить датчики.</div>';
+      }
+      box.style.display = 'block';
+      var sharePromptHtml = '';
+      if (cfg && cfg.name && !cfg.shareWithSnt) {
+        sharePromptHtml = '<div style="margin-top:8px;padding:10px 11px;border-radius:10px;background:rgba(22,163,74,0.12);border:1px solid rgba(22,163,74,0.38);">' +
+          '<div style="font-weight:700;font-size:0.9rem;color:#15803d;">&#127960; Помогать соседям по ' + escapeHtml(cfg.name) + '?</div>' +
+          '<div style="font-size:0.84rem;margin:3px 0 6px;line-height:1.38;">Ваши датчики могут подсказывать жителям посёлка, есть ли электричество, вода и интернет. <b>Никакие другие данные</b> (температура в доме, двери, камеры) никуда не передаются.</div>' +
+          '<details style="margin:4px 0 8px;">' +
+            '<summary style="font-size:0.82rem;font-weight:700;color:#15803d;cursor:pointer;user-select:none;">Подробнее о передаче данных и приватности</summary>' +
+            '<div style="margin-top:5px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.65);color:#0f172a;font-size:0.8rem;line-height:1.42;display:flex;flex-direction:column;gap:4px;">' +
+              '<div><b>• Только 3 общих сигнала:</b> наличие 220 В, давление в общей трубе и статус проводного интернета (если указали).</div>' +
+              '<div><b>• Личное остаётся в телефоне:</b> температура в доме/теплице, двери, форточки, камеры и ключи Яндекс ID никуда не отправляются.</div>' +
+              '<div><b>• Полная анонимность:</b> соседи видят общую сводку по посёлку без привязки к вашему имени и номеру участка.</div>' +
+              '<div><b>• Пауза в 1 нажатие:</b> перед ремонтом щитка можно включить паузу на 4 часа или снять галочку в любой момент.</div>' +
+            '</div>' +
+          '</details>' +
+          '<button type="button" class="sh-demo-btn" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;padding:6px 12px;" onclick="enableShareWithSntFromPrompt()">&#9989; Да, делиться с соседями</button>' +
+        '</div>';
+      }
+      box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><b style="color:#15803d;">&#9989; Яндекс Умный Дом подключён</b><div style="display:flex;gap:6px;"><button type="button" id="btnSyncYandexIotNow" class="sh-demo-btn" onclick="syncYandexIotNow()">&#128260; Обновить</button><button type="button" class="sh-demo-off-btn" onclick="disconnectYandexIot()">&#10005; Отключить</button></div></div>' + listHtml + sharePromptHtml;
+      if (typeof updateSntShareUI === 'function') updateSntShareUI();
+      if (btn) btn.innerHTML = '&#128993; Сменить аккаунт Яндекса';
+    } else {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      if (btn) btn.innerHTML = '&#128993; Яндекс Умный Дом';
+    }
+  }
+
+  async function syncYandexIotNow() {
+    if (!cfg || !cfg.yandexIot) return;
+    var syncBtn = document.getElementById('btnSyncYandexIotNow');
+    if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = 'Загружаем...'; }
+    try {
+      var yRes = await fetch(YANDEX_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'yandex_iot_devices',
+          accessToken: cfg.yandexIot.accessToken || '',
+          refreshToken: cfg.yandexIot.refreshToken || ''
+        })
+      });
+      var yData = await yRes.json();
+      if (!yData || !yData.ok) {
+        renderYandexIotStatus((yData && yData.error) || 'Не удалось получить ответ от Яндекс Умного Дома');
+        return;
+      }
+      if (yData.refreshedTokens && yData.refreshedTokens.access_token) {
+        cfg.yandexIot.accessToken = yData.refreshedTokens.access_token;
+        if (yData.refreshedTokens.refresh_token) cfg.yandexIot.refreshToken = yData.refreshedTokens.refresh_token;
+      }
+      cfg.yandexIot.lastDevices = Array.isArray(yData.devices) ? yData.devices : [];
+      cfg.yandexIot.lastSync = Date.now();
+      cfg.powerMode = 'smart_home';
+      var pmSel = document.getElementById('powerMode');
+      if (pmSel) pmSel.value = 'smart_home';
+      if (typeof persistPlaces === 'function') persistPlaces();
+      if (typeof togglePowerBoxes === 'function') togglePowerBoxes('smart_home');
+      renderYandexIotStatus();
+      if (typeof initPowerMonitor === 'function') initPowerMonitor();
+    } catch (e) {
+      renderYandexIotStatus(e && e.message ? e.message : 'Ошибка сети');
+    } finally {
+      var b = document.getElementById('btnSyncYandexIotNow');
+      if (b) { b.disabled = false; b.innerHTML = '&#128260; Обновить'; }
+    }
+  }
+
+  function setYandexDeviceRole(devId, roleVal) {
+    if (!cfg || !cfg.yandexIot) return;
+    if (!cfg.yandexIot.roles) cfg.yandexIot.roles = {};
+    cfg.yandexIot.roles[devId] = roleVal;
+    if (typeof persistPlaces === 'function') persistPlaces();
+    if (typeof initPowerMonitor === 'function') initPowerMonitor();
+  }
+
+  function enableShareWithSntFromPrompt() {
+    if (!cfg) return;
+    cfg.shareWithSnt = true;
+    if (cfg.sntChannelEnabled === false) cfg.sntChannelEnabled = true;
+    var chkShare = document.getElementById('chkShareWithSnt');
+    if (chkShare) chkShare.checked = true;
+    var chkSnt = document.getElementById('chkSntChannel');
+    if (chkSnt) chkSnt.checked = true;
+    if (typeof persistPlaces === 'function') persistPlaces();
+    if (typeof updateSntShareUI === 'function') updateSntShareUI();
+    renderYandexIotStatus();
+    if (typeof initPowerMonitor === 'function') initPowerMonitor();
+  }
+
+  function disconnectYandexIot() {
+    if (!cfg) return;
+    delete cfg.yandexIot;
+    if (typeof persistPlaces === 'function') persistPlaces();
+    if (typeof togglePowerBoxes === 'function') togglePowerBoxes(cfg.powerMode || 'none');
+    renderYandexIotStatus();
+    if (typeof initPowerMonitor === 'function') initPowerMonitor();
+  }
+
+  function applyYandexOauthPayload(payload) {
+    if (!payload || !payload.ok || !payload.access_token) return;
+    if (_yaOauthPollTimer) { clearInterval(_yaOauthPollTimer); _yaOauthPollTimer = null; }
+    if (!cfg) return;
+    cfg.yandexIot = {
+      accessToken: payload.access_token,
+      refreshToken: payload.refresh_token || '',
+      connectedAt: Date.now(),
+      lastDevices: []
+    };
+    cfg.powerMode = 'smart_home';
+    var pmSel = document.getElementById('powerMode');
+    if (pmSel) pmSel.value = 'smart_home';
+    if (typeof persistPlaces === 'function') persistPlaces();
+    if (typeof togglePowerBoxes === 'function') togglePowerBoxes('smart_home');
+    renderYandexIotStatus();
+    syncYandexIotNow();
+  }
+
+  window.addEventListener('message', function(ev) {
+    if (ev && ev.data && ev.data.type === 'zatosvoe_yandex_oauth') {
+      if (ev.data.ok) applyYandexOauthPayload(ev.data);
+      else alert('Не удалось войти через Яндекс ID: ' + (ev.data.error || 'отменено'));
+    }
+  });
+
+  function startYandexIotAuth() {
+    var stateStr = 'zs_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    var authBase = ['https://oauth.', 'yandex.', 'ru/authorize'].join('');
+    var authUrl = authBase + '?response_type=code&client_id=' + encodeURIComponent(YANDEX_IOT_CLIENT_ID) + '&redirect_uri=' + encodeURIComponent(YANDEX_PROXY_ENDPOINT) + '&scope=' + encodeURIComponent('iot:view') + '&state=' + encodeURIComponent(stateStr) + '&force_confirm=yes';
+    window.open(authUrl, 'zatosvoe_ya_oauth', 'width=520,height=680');
+
+    if (_yaOauthPollTimer) clearInterval(_yaOauthPollTimer);
+    var tries = 0;
+    _yaOauthPollTimer = setInterval(async function() {
+      tries++;
+      if (tries > 60) { clearInterval(_yaOauthPollTimer); _yaOauthPollTimer = null; return; }
+      try {
+        var r = await fetch(YANDEX_PROXY_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'yandex_iot_poll_state', state: stateStr })
+        });
+        var d = await r.json();
+        if (d && d.ok && d.access_token) {
+          applyYandexOauthPayload(d);
+        }
+      } catch (e) {}
+    }, 2500);
+  }
+  var _shHistChartInst = null;
+  var _shHistCurrentIdx = 0;
+  var _shHistDays = 10;
+  var _shHistSubMetric = 'main';
+
+  function setSensorHistSubMetric(mode) {
+    _shHistSubMetric = mode;
+    var bMain = document.getElementById('shHistMetricMain');
+    var bHum = document.getElementById('shHistMetricHum');
+    if (bMain) { if (mode === 'main') bMain.classList.add('active'); else bMain.classList.remove('active'); }
+    if (bHum) { if (mode === 'hum') bHum.classList.add('active'); else bHum.classList.remove('active'); }
+    renderSensorHistoryContent();
+  }
+
+  function detectSensorMetricSpec(tile, forceSub) {
+    var lbl = String((tile && tile.label) || '');
+    var val = String((tile && tile.value) || '');
+    var sub = String((tile && tile.sub) || '');
+    var low = lbl.toLowerCase();
+
+    var numMatch = val.match(/([+-]?\d+(?:\.\d+)?)/);
+    var numVal = numMatch ? Number(numMatch[1]) : null;
+    var humMatch = (val + ' ' + sub).match(/(?:влажность|почва)[^0-9]{0,12}(\d{1,3})\s*%/i);
+    var humVal = humMatch ? Number(humMatch[1]) : null;
+
+    if (/теплиц|парник/.test(low)) {
+      if (forceSub === 'hum') {
+        return { key: 'greenhouse_soil_hum', kind: 'numeric', unit: '%', isTemp: false, normMin: 50, normMax: 75, normLabel: 'Норма влажности почвы (50–75%)', val: humVal !== null ? humVal : 58, hasHumOption: true, humLabel: 'Влажность почвы' };
+      }
+      return { key: 'greenhouse_temp', kind: 'numeric', unit: '\u00B0C', isTemp: true, normMin: 15, normMax: 28, normLabel: 'Норма для теплицы (+15..+28\u00B0C)', val: numVal, hasHumOption: humVal !== null, humVal: humVal, humKey: 'greenhouse_soil_hum', humLabel: 'Влажность почвы' };
+    }
+    if (/дом/.test(low)) {
+      if (forceSub === 'hum') {
+        return { key: 'home_hum', kind: 'numeric', unit: '%', isTemp: false, normMin: 35, normMax: 65, normLabel: 'Комфортная влажность в доме (35–65%)', val: humVal !== null ? humVal : 45, hasHumOption: true, humLabel: 'Влажность в доме' };
+      }
+      return { key: 'home_temp', kind: 'numeric', unit: '\u00B0C', isTemp: true, normMin: 18, normMax: 25, normLabel: 'Норма для дома (+18..+25\u00B0C)', val: numVal, hasHumOption: humVal !== null, humVal: humVal, humKey: 'home_hum', humLabel: 'Влажность в доме' };
+    }
+    if (/кессон|скважин|погреб/.test(low)) {
+      return { key: 'well_temp', kind: 'numeric', unit: '\u00B0C', isTemp: true, normMin: 2, normMax: 8, normLabel: 'Норма (+2..+8\u00B0C)', val: numVal };
+    }
+    if (/улиц|террас|темп/.test(low) || /\u00B0C/.test(val)) {
+      return { key: 'outdoor_temp_' + lbl.replace(/[^a-zA-Z\u0430-\u044f\u0410-\u042f0-9]/g, '').slice(0, 16), kind: 'numeric', unit: '\u00B0C', isTemp: true, normMin: null, normMax: null, normLabel: '', val: numVal };
+    }
+    if (/влажн/.test(low)) {
+      return { key: 'humidity', kind: 'numeric', unit: '%', isTemp: false, normMin: 35, normMax: 75, normLabel: 'Комфорт (35–75%)', val: numVal };
+    }
+    if (/давлен/.test(low) && /мм/.test(val)) {
+      return { key: 'pressure_mm', kind: 'numeric', unit: ' мм', isTemp: false, normMin: 740, normMax: 752, normLabel: 'Норма (740–752 мм)', val: numVal };
+    }
+    if (/водопровод|бар/.test(low + ' ' + val) && numVal !== null) {
+      return { key: 'water_bar', kind: 'numeric', unit: ' бар', isTemp: false, normMin: 1.5, normMax: 4.5, normLabel: 'Норма давления (1.5–4.5 бар)', val: numVal };
+    }
+    if (/co2|углекисл/.test(low)) {
+      return { key: 'co2', kind: 'numeric', unit: ' ppm', isTemp: false, normMin: 400, normMax: 800, normLabel: 'Свежий воздух (400–800 ppm)', val: numVal };
+    }
+    if (/батаре/.test(low)) {
+      return { key: 'battery', kind: 'numeric', unit: '%', isTemp: false, normMin: 25, normMax: 100, normLabel: 'Рабочий заряд (>25%)', val: numVal };
+    }
+    if (/220|электр/.test(low)) {
+      var vMatch = val.match(/(\d{2,3})\s*В/);
+      if (vMatch) {
+        return { key: 'voltage_220', kind: 'numeric', unit: ' В', isTemp: false, normMin: 207, normMax: 242, normLabel: 'ГОСТ 220 В (207–242 В)', val: Number(vMatch[1]) };
+      }
+      return { key: 'power_events', kind: 'event', valText: val, subText: tile.sub || '', status: tile.status || 'ok' };
+    }
+    return { key: 'ev_' + lbl.replace(/[^a-zA-Z\u0430-\u044f\u0410-\u042f0-9]/g, '').slice(0, 16), kind: 'event', valText: val, subText: tile.sub || '', status: tile.status || 'ok' };
+  }
+
+  function getSensorArchiveKey() {
+    var placeId = (cfg && cfg.id) ? String(cfg.id) : 'default';
+    return 'moya_dacha_sh_hist_v1_' + placeId;
+  }
+
+  function recordSmartHomeHistory(st, tiles) {
+    if (!cfg || !Array.isArray(tiles) || !tiles.length) return;
+    if (String(cfg.powerMode || '').startsWith('demo_')) return;
+    var storeKey = getSensorArchiveKey();
+    var db = { numeric: {}, events: {} };
+    try {
+      var raw = localStorage.getItem(storeKey);
+      if (raw) db = JSON.parse(raw);
+    } catch (e) {}
+    if (!db.numeric) db.numeric = {};
+    if (!db.events) db.events = {};
+
+    var now = Date.now();
+    var tenDaysMs = 10 * 24 * 3600 * 1000;
+    var stepMs = 15 * 60 * 1000;
+
+    tiles.forEach(function(t) {
+      var spec = detectSensorMetricSpec(t);
+      if (spec.kind === 'numeric' && spec.val !== null && !isNaN(spec.val)) {
+        var arr = Array.isArray(db.numeric[spec.key]) ? db.numeric[spec.key] : [];
+        arr = arr.filter(function(pt) { return pt && (now - pt.t) <= tenDaysMs; });
+        var lastPt = arr.length ? arr[arr.length - 1] : null;
+        if (!lastPt || (now - lastPt.t) >= stepMs) {
+          arr.push({ t: now, v: Number(spec.val.toFixed(2)) });
+        } else {
+          lastPt.v = Number(spec.val.toFixed(2));
+          lastPt.t = now;
+        }
+        if (arr.length > 960) arr = arr.slice(-960);
+        db.numeric[spec.key] = arr;
+        if (spec.hasHumOption && spec.humKey && spec.humVal !== null && !isNaN(spec.humVal)) {
+          var hArr = Array.isArray(db.numeric[spec.humKey]) ? db.numeric[spec.humKey] : [];
+          hArr = hArr.filter(function(pt) { return pt && (now - pt.t) <= tenDaysMs; });
+          var lastH = hArr.length ? hArr[hArr.length - 1] : null;
+          if (!lastH || (now - lastH.t) >= stepMs) hArr.push({ t: now, v: Number(spec.humVal.toFixed(1)) });
+          else { lastH.v = Number(spec.humVal.toFixed(1)); lastH.t = now; }
+          if (hArr.length > 960) hArr = hArr.slice(-960);
+          db.numeric[spec.humKey] = hArr;
+        }
+      } else if (spec.kind === 'event') {
+        var evArr = Array.isArray(db.events[spec.key]) ? db.events[spec.key] : [];
+        var lastEv = evArr.length ? evArr[0] : null;
+        if (!lastEv || lastEv.val !== spec.valText) {
+          evArr.unshift({ t: now, val: spec.valText, sub: spec.subText, status: spec.status });
+          if (evArr.length > 20) evArr = evArr.slice(0, 20);
+          db.events[spec.key] = evArr;
+        }
+      }
+    });
+
+    try { localStorage.setItem(storeKey, JSON.stringify(db)); } catch (e) {}
+  }
+
+  function buildDemoHistorySeries(spec) {
+    var now = Date.now();
+    var pts = [];
+    var cur = (spec.val !== null && !isNaN(spec.val)) ? spec.val : 20;
+    for (var h = 240; h >= 0; h -= 2) {
+      var ts = now - h * 3600 * 1000;
+      var dt = new Date(ts);
+      var hr = dt.getHours();
+      var wave = Math.sin((hr - 6) * Math.PI / 12);
+      var noise = Math.sin(h * 0.37) * 0.4;
+      var v = cur;
+      if (spec.unit === '\u00B0C') v = cur + wave * 2.4 + noise;
+      else if (spec.unit === '%') v = Math.min(99, Math.max(15, cur - wave * 6 + noise * 2));
+      else if (spec.unit === ' В') v = cur + Math.sin(h * 0.5) * 5;
+      else if (spec.unit === ' бар') v = Math.max(0.2, cur + Math.sin(h * 0.4) * 0.25);
+      else v = cur + noise;
+      pts.push({ t: ts, v: Number(v.toFixed(1)) });
+    }
+    return pts;
+  }
+
+  function buildDemoEventLog(spec) {
+    var now = Date.now();
+    var items = [
+      { t: now, val: spec.valText, sub: spec.subText || 'Текущее состояние', status: spec.status }
+    ];
+    var isPower = spec.key === 'power_events';
+    var isLeak = /протеч/.test(spec.key);
+    var isSmoke = /дым|угар/.test(spec.key);
+    var curIsNorm = (spec.status === 'ok');
+    for (var i = 1; i <= 10; i++) {
+      var ts = now - i * 21 * 3600 * 1000;
+      var isAlertStep = curIsNorm ? (i % 2 === 1) : (i % 2 === 0);
+      if (isPower) {
+        items.push({
+          t: ts,
+          val: isAlertStep ? 'Отключалось 220 В' : '220 В восстановлено',
+          sub: isAlertStep ? 'Длительность отключения: ' + (18 + i * 7) + ' мин' : 'Напряжение стабилизировалось (226 В)',
+          status: isAlertStep ? 'err' : 'ok'
+        });
+      } else if (isLeak) {
+        items.push({
+          t: ts,
+          val: isAlertStep ? 'Обнаружена вода!' : 'Сухо (норма)',
+          sub: isAlertStep ? 'Сработал датчик протечки на полу' : 'Влаги на полу нет, пол под контролем',
+          status: isAlertStep ? 'err' : 'ok'
+        });
+      } else if (isSmoke) {
+        items.push({
+          t: ts,
+          val: isAlertStep ? 'Повышенный дым / CO' : 'Воздух чистый (норма)',
+          sub: isAlertStep ? 'Кратковременное задымление при растопке' : 'Задымления и угарного газа нет',
+          status: isAlertStep ? 'err' : 'ok'
+        });
+      } else {
+        items.push({
+          t: ts,
+          val: isAlertStep ? 'Форточка / дверь открыта' : 'Закрыто',
+          sub: 'Зафиксировано датчиком автоматически',
+          status: isAlertStep ? 'warn' : 'ok'
+        });
+      }
+    }
+    return items;
+  }
+
+  function closeSensorHistoryModal() {
+    var m = document.getElementById('sensorHistoryModal');
+    if (m) { m.classList.remove('open'); m.style.display = 'none'; }
+  }
+
+  function setSensorHistDays(days) {
+    _shHistDays = days;
+    [1, 3, 10].forEach(function(d) {
+      var b = document.getElementById('shHistPeriod' + d);
+      if (b) {
+        if (d === days) b.classList.add('active');
+        else b.classList.remove('active');
+      }
+    });
+    renderSensorHistoryContent();
+  }
+
+  function openSensorHistory(idx) {
+    _shHistCurrentIdx = idx;
+    _shHistSubMetric = 'main';
+    var m = document.getElementById('sensorHistoryModal');
+    if (m) { m.style.display = 'flex'; m.classList.add('open'); }
+    setSensorHistDays(_shHistDays || 10);
+  }
+
+  function fmtHistDate(ts) {
+    var d = new Date(ts);
+    var dd = String(d.getDate()).padStart(2, '0');
+    var mm = String(d.getMonth() + 1).padStart(2, '0');
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mi = String(d.getMinutes()).padStart(2, '0');
+    return dd + '.' + mm + ' в ' + hh + ':' + mi;
+  }
+
+  function renderSensorHistoryContent() {
+    var tiles = window._lastRenderedSensorTiles || [];
+    var tile = tiles[_shHistCurrentIdx];
+    if (!tile) return;
+    var baseSpec = detectSensorMetricSpec(tile, 'main');
+    var subTabs = document.getElementById('shHistSubMetricTabs');
+    var bMain = document.getElementById('shHistMetricMain');
+    var bHum = document.getElementById('shHistMetricHum');
+    if (subTabs) {
+      if (baseSpec.hasHumOption) {
+        subTabs.style.display = 'grid';
+        if (bMain) {
+          bMain.innerHTML = '&#127777; Температура';
+          if (_shHistSubMetric === 'main') bMain.classList.add('active'); else bMain.classList.remove('active');
+        }
+        if (bHum) {
+          bHum.innerHTML = '&#128167; ' + (baseSpec.humLabel || 'Влажность');
+          if (_shHistSubMetric === 'hum') bHum.classList.add('active'); else bHum.classList.remove('active');
+        }
+      } else {
+        subTabs.style.display = 'none';
+      }
+    }
+    var spec = detectSensorMetricSpec(tile, baseSpec.hasHumOption ? _shHistSubMetric : 'main');
+
+    var titleEl = document.getElementById('shHistTitle');
+    var subEl = document.getElementById('shHistSub');
+    var tabsEl = document.getElementById('shHistTabs');
+    var statsEl = document.getElementById('shHistStats');
+    var chartWrap = document.getElementById('shHistChartWrap');
+    var evWrap = document.getElementById('shHistEventsWrap');
+
+    if (titleEl) titleEl.textContent = tile.label;
+    var isDemo = cfg && String(cfg.powerMode || '').startsWith('demo_');
+
+    if (spec.kind === 'event') {
+      if (tabsEl) tabsEl.style.display = 'none';
+      if (statsEl) statsEl.style.display = 'none';
+      if (chartWrap) chartWrap.style.display = 'none';
+      if (evWrap) evWrap.style.display = 'flex';
+      if (subEl) subEl.textContent = isDemo ? 'Демонстрационный журнал (последние 20 событий)' : 'Журнал событий датчика (глубина до 20 записей)';
+
+      var evList = [];
+      if (isDemo) {
+        evList = buildDemoEventLog(spec);
+      } else {
+        try {
+          var db = JSON.parse(localStorage.getItem(getSensorArchiveKey()) || '{}');
+          evList = (db.events && Array.isArray(db.events[spec.key])) ? db.events[spec.key] : [];
+        } catch (e) {}
+        if (!evList.length) {
+          evList = [{ t: Date.now(), val: spec.valText, sub: spec.subText || 'Текущий статус', status: spec.status }];
+        }
+      }
+
+      evWrap.innerHTML = evList.slice(0, 20).map(function(ev) {
+        var dot = ev.status === 'err' ? '&#128308;' : (ev.status === 'warn' ? '&#128993;' : '&#128994;');
+        return '<div style="padding:9px 11px;border-radius:10px;background:rgba(148,163,184,0.14);border:1px solid var(--card-border);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><b>' + dot + ' ' + escapeHtml(ev.val) + '</b><small style="opacity:0.75;">' + fmtHistDate(ev.t) + '</small></div>' +
+          (ev.sub ? '<div style="font-size:0.84rem;opacity:0.85;margin-top:3px;">' + escapeHtml(ev.sub) + '</div>' : '') +
+        '</div>';
+      }).join('');
+      return;
+    }
+
+    if (tabsEl) tabsEl.style.display = 'grid';
+    if (statsEl) statsEl.style.display = 'grid';
+    if (chartWrap) chartWrap.style.display = 'block';
+    if (evWrap) evWrap.style.display = 'none';
+
+    var allPts = [];
+    if (isDemo) {
+      allPts = buildDemoHistorySeries(spec);
+    } else {
+      try {
+        var dbN = JSON.parse(localStorage.getItem(getSensorArchiveKey()) || '{}');
+        allPts = (dbN.numeric && Array.isArray(dbN.numeric[spec.key])) ? dbN.numeric[spec.key] : [];
+      } catch (e) {}
+      if (!allPts.length && spec.val !== null) {
+        allPts = [{ t: Date.now(), v: spec.val }];
+      }
+    }
+
+    var cutoff = Date.now() - (_shHistDays * 24 * 3600 * 1000);
+    var pts = allPts.filter(function(p) { return p.t >= cutoff; });
+    if (!pts.length) pts = allPts.slice(-1);
+
+    if (subEl) {
+      subEl.textContent = isDemo
+        ? ('Демо-архив за ' + _shHistDays + ' дн.' + (spec.normLabel ? ' • ' + spec.normLabel : ''))
+        : ('Накоплено точек: ' + pts.length + (pts.length < 3 ? ' (архив пополняется при каждом обновлении)' : '') + (spec.normLabel ? ' • ' + spec.normLabel : ''));
+    }
+
+    var minPt = pts[0], maxPt = pts[0], sum = 0;
+    pts.forEach(function(p) {
+      if (p.v < minPt.v) minPt = p;
+      if (p.v > maxPt.v) maxPt = p;
+      sum += p.v;
+    });
+    var avgVal = sum / pts.length;
+    var fmtV = function(v) {
+      var s = (spec.isTemp && v > 0) ? '+' : '';
+      return s + (Number.isInteger(v) ? v : v.toFixed(1)) + spec.unit;
+    };
+
+    statsEl.innerHTML =
+      '<div><div style="font-size:0.8rem;opacity:0.75;">Мин</div><div style="font-weight:800;font-size:1rem;">' + fmtV(minPt.v) + '</div><div style="font-size:0.75rem;opacity:0.75;">' + fmtHistDate(minPt.t) + '</div></div>' +
+      '<div><div style="font-size:0.8rem;opacity:0.75;">Средняя</div><div style="font-weight:800;font-size:1rem;">' + fmtV(avgVal) + '</div><div style="font-size:0.75rem;opacity:0.75;">за период</div></div>' +
+      '<div><div style="font-size:0.8rem;opacity:0.75;">Макс</div><div style="font-weight:800;font-size:1rem;">' + fmtV(maxPt.v) + '</div><div style="font-size:0.75rem;opacity:0.75;">' + fmtHistDate(maxPt.t) + '</div></div>';
+
+    var canvas = document.getElementById('sensorHistoryCanvas');
+    if (!canvas || typeof Chart === 'undefined') return;
+    if (_shHistChartInst) { try { _shHistChartInst.destroy(); } catch (e) {} _shHistChartInst = null; }
+
+    var labels = pts.map(function(p) {
+      var d = new Date(p.t);
+      if (_shHistDays === 1) return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':00';
+    });
+    var vals = pts.map(function(p) { return p.v; });
+
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var gridColor = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.14)';
+    var tickColor = isLight ? '#475569' : '#94a3b8';
+
+    var datasets = [{
+      label: tile.label,
+      data: vals,
+      borderWidth: 2.5,
+      tension: 0.35,
+      pointRadius: pts.length <= 12 ? 3.5 : 0,
+      pointHoverRadius: 5,
+      borderColor: spec.isTemp ? '#0ea5e9' : '#10b981',
+      fill: spec.isTemp ? { target: 'origin', above: 'rgba(251, 113, 133, 0.24)', below: 'rgba(56, 189, 248, 0.24)' } : true,
+      backgroundColor: spec.isTemp ? 'rgba(56, 189, 248, 0.2)' : 'rgba(16, 185, 129, 0.16)'
+    }];
+
+    if (spec.normMin !== null && spec.normMax !== null) {
+      datasets.push({
+        label: 'Макс норма',
+        data: vals.map(function() { return spec.normMax; }),
+        borderColor: 'rgba(22, 163, 74, 0.55)',
+        borderDash: [5, 5],
+        borderWidth: 1.5,
+        pointRadius: 0,
+        fill: false
+      });
+      datasets.push({
+        label: 'Мин норма',
+        data: vals.map(function() { return spec.normMin; }),
+        borderColor: 'rgba(22, 163, 74, 0.55)',
+        borderDash: [5, 5],
+        borderWidth: 1.5,
+        pointRadius: 0,
+        backgroundColor: 'rgba(22, 163, 74, 0.10)',
+        fill: '-1'
+      });
+    }
+
+    _shHistChartInst = new Chart(canvas.getContext('2d'), {
+      type: 'line',
+      data: { labels: labels, datasets: datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor, maxTicksLimit: 6, font: { size: 11 } } },
+          y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  function updateSntShareUI() {
+    var shareSub = document.getElementById('sntShareSubBox');
+    var maintRow = document.getElementById('sntMaintRow');
+    var maintBtn = document.getElementById('btnSntMaint');
+    if (!cfg) return;
+    var hasOwnSensors = Boolean((cfg.yandexIot && (cfg.yandexIot.accessToken || cfg.yandexIot.refreshToken)) || (cfg.powerUrl && cfg.powerUrl.trim()));
+    if (shareSub) shareSub.style.display = hasOwnSensors ? 'block' : 'none';
+    var ispBox = document.getElementById('sntIspBox');
+    if (ispBox) ispBox.style.display = (cfg.sntNetType === 'wired') ? 'block' : 'none';
+    var netWrap = document.getElementById('sntNetWrap');
+    if (netWrap) netWrap.style.display = (hasOwnSensors && cfg.shareWithSnt) ? 'block' : 'none';
+    if (maintRow) maintRow.style.display = (hasOwnSensors && cfg.shareWithSnt) ? 'flex' : 'none';
+    if (maintBtn) {
+      var isMaint = cfg.sntMaintUntil && Number(cfg.sntMaintUntil) > Date.now();
+      maintBtn.innerHTML = isMaint ? '&#9989; Пауза активна (снять)' : '&#128736; Идут работы (пауза 4 ч)';
+      maintBtn.style.borderColor = isMaint ? '#16a34a' : '';
+    }
+  }
+
+  function getSntSenderId() {
+    if (cfg && cfg.id) return 'place_' + String(cfg.id);
+    try {
+      var uid = localStorage.getItem('zs_snt_sender_uid');
+      if (!uid) {
+        uid = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        localStorage.setItem('zs_snt_sender_uid', uid);
+      }
+      return uid;
+    } catch (e) {
+      return 'u_anon';
+    }
+  }
+
+  function buildSntChannelKey() {
+    if (!cfg || !cfg.name) return '';
+    var normName = String(cfg.name).toLowerCase().replace(/[^a-z\u0430-\u044f\u04510-9]/g, '').slice(0, 28);
+    if (!normName) return '';
+    var latR = cfg.lat !== undefined ? Number(cfg.lat).toFixed(1) : '0';
+    var lonR = cfg.lon !== undefined ? Number(cfg.lon).toFixed(1) : '0';
+    return 'snt_' + normName + '_' + latR + '_' + lonR;
+  }
+
+  async function pushSntCommunityPulse(mappedData) {
+    if (!cfg || !cfg.shareWithSnt) return;
+    if (cfg.sntMaintUntil && Number(cfg.sntMaintUntil) > Date.now()) return;
+    var chKey = buildSntChannelKey();
+    if (!chKey) return;
+
+    var isWired = (cfg.sntNetType === 'wired');
+    var ispName = isWired ? String(cfg.sntIsp || '').trim() : '';
+    var payload = {
+      sender_id: getSntSenderId(),
+      source_label: cfg.name || 'Посёлок',
+      isp: ispName
+    };
+    if (mappedData && mappedData.power !== undefined) payload.power = mappedData.power;
+    if (mappedData && mappedData.voltage !== undefined) payload.voltage = mappedData.voltage;
+    if (mappedData && mappedData.water_pressure !== undefined) payload.water_pressure = mappedData.water_pressure;
+    
+
+    try {
+      await fetch(YANDEX_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'telemetry_push', key: chKey, data: payload })
+      });
+    } catch (e) {}
+  }
+
+  async function fetchSntCommunityTiles() {
+    if (!cfg || cfg.sntChannelEnabled === false) return [];
+    var chKey = buildSntChannelKey();
+    if (!chKey) return [];
+    try {
+      var r = await fetch(YANDEX_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'telemetry_pull', key: chKey })
+      });
+      var d = await r.json();
+      if (!d || !d.ok || d.empty || !d.current) return [];
+      var cur = d.current;
+      var now = Date.now();
+      var ageMin = cur.updatedAt ? Math.round((now - Number(cur.updatedAt)) / 60000) : null;
+      var isFresh = (ageMin !== null && ageMin <= 45);
+      var outTiles = [];
+
+      if (cur.isps && typeof cur.isps === 'object') {
+        var dayOfMonth = new Date().getDate();
+        var isBillingDay = (dayOfMonth === 1 || dayOfMonth === 2);
+        var quorumNeed = isBillingDay ? 3 : 2;
+        var ispKeys = Object.keys(cur.isps);
+
+        ispKeys.forEach(function(k) {
+          var entry = cur.isps[k];
+          if (!entry || !entry.nodes) return;
+          var label = entry.label || k;
+          var onlineCnt = 0;
+          var recentOffCnt = 0;
+          var lastSeenMin = null;
+
+          Object.keys(entry.nodes).forEach(function(nid) {
+            var ts = Number(entry.nodes[nid] || 0);
+            if (!ts) return;
+            var diffMin = Math.round((now - ts) / 60000);
+            if (diffMin <= 40) {
+              onlineCnt++;
+              if (lastSeenMin === null || diffMin < lastSeenMin) lastSeenMin = diffMin;
+            } else if (diffMin <= 1440) {
+              recentOffCnt++;
+              if (lastSeenMin === null || diffMin < lastSeenMin) lastSeenMin = diffMin;
+            }
+          });
+
+          if (onlineCnt === 0 && recentOffCnt === 0) return;
+
+          if (onlineCnt > 0) {
+            outTiles.push({
+              status: 'ok',
+              label: '\uD83C\uDF10 Интернет КП: ' + escapeHtml(label),
+              value: 'На связи',
+              sub: (recentOffCnt > 0 ? 'Линия работает (1 датчик молчит) • ' : '') + 'обновлено ' + (lastSeenMin <= 1 ? 'только что' : lastSeenMin + ' мин назад')
+            });
+          } else if (recentOffCnt >= quorumNeed) {
+            outTiles.push({
+              status: 'err',
+              label: '\uD83C\uDF10 Интернет КП: ' + escapeHtml(label),
+              value: 'Сбой линии!',
+              sub: 'Нет связи у ' + recentOffCnt + ' датчиков в посёлке (последний отклик ' + lastSeenMin + ' мин назад)'
+            });
+          } else {
+            outTiles.push({
+              status: 'warn',
+              label: '\uD83C\uDF10 Интернет КП: ' + escapeHtml(label),
+              value: 'Нет отклика (1 датчик)',
+              sub: 'Возможно, не оплачен вовремя или перезагружается роутер (' + lastSeenMin + ' мин назад)'
+            });
+          }
+        });
+      }
+
+      if (cur.power !== undefined && cur.power !== null) {
+        var pOk = Boolean(cur.power) && isFresh;
+        outTiles.push({
+          status: pOk ? 'ok' : (isFresh ? 'err' : 'warn'),
+          label: '\u26A1 Свет 220 В в КП',
+          value: pOk ? 'Есть 220 В' : (isFresh ? 'ОТКЛЮЧЕНО!' : 'Нет свежих данных'),
+          sub: 'Общий канал посёлка ' + escapeHtml(cfg.name || '')
+        });
+      }
+      if (cur.water_pressure !== undefined && cur.water_pressure !== null) {
+        var wp = Number(cur.water_pressure);
+        outTiles.push({
+          status: (wp >= 1.2 && isFresh) ? 'ok' : 'warn',
+          label: '\uD83D\uDEB0 Водопровод КП',
+          value: wp.toFixed(1) + ' бар',
+          sub: wp >= 1.2 ? 'Давление в магистрали посёлка в норме' : 'Низкое давление в общей трубе'
+        });
+      }
+      return outTiles;
+    } catch (e) {
+      return [];
+    }
+  }
+  function toggleSntMaintenance() {
+    if (!cfg) return;
+    var isMaint = cfg.sntMaintUntil && Number(cfg.sntMaintUntil) > Date.now();
+    if (isMaint) {
+      delete cfg.sntMaintUntil;
+    } else {
+      cfg.sntMaintUntil = Date.now() + 4 * 3600 * 1000;
+    }
+    if (typeof persistPlaces === 'function') persistPlaces();
+    updateSntShareUI();
+  }
+
   function dismissSmartHomeInvite() {
     if (!cfg) return;
     cfg.hideSensorInvite = true;
@@ -4772,9 +5892,7 @@
     applyConfig();
   }
   function openSensorsSetup() {
-    openSettings();
-    var pm = document.getElementById('powerMode');
-    if (pm) pm.focus();
+    openSettings('sensors');
   }
   function openSensorsGuide() {
     var m = document.getElementById('sensorsGuideModal');
@@ -5061,6 +6179,7 @@
     var tMax = +tMaxVal.toFixed(1);
     const tAvg = +(sumT / cntT).toFixed(1);
     window._todayFactNow = c.temperature_2m;
+      if (cfg && cfg.yandexIot && cfg.yandexIot.lastDevices && cfg.yandexIot.lastDevices.length && typeof initPowerMonitor === 'function') { setTimeout(initPowerMonitor, 50); }
     var fmtT = function(v) { return (v > 0 ? '+' : '') + v + '°C'; };
     const minNote = tMinTime ? ' (' + tMinTime + ')' : '';
     const maxNote = tMaxTime ? ' (' + tMaxTime + ')' : '';
@@ -10004,7 +11123,7 @@ function renderForecast(d) {
       <button type="button" class="sh-close-btn" onclick="closeSensorsGuide()">✕</button>
     </div>
     <p style="font-size: 1rem;color:#94a3b8;margin:6px 0 12px;line-height:1.4;">
-      Подойдут популярные Wi-Fi / Zigbee датчики (Tuya, Smart Life, Яндекс Умный Дом). Начать можно даже с одного самого важного:
+      Подойдут любые обычные датчики, которые подключаются к <b>Яндекс Умному Дому (Алисе)</b> — в том числе популярные недорогие Wi-Fi и Zigbee модели из <b>Smart Life / Tuya</b>. Начать можно даже с одного самого важного:
     </p>
 
     <div class="guide-item">
@@ -10791,7 +11910,7 @@ function renderForecast(d) {
       return;
     }
 
-    var otherModals = ['wikiReaderModal', 'sensorsGuideModal', 'layoutModal'];
+    var otherModals = ['sensorHistoryModal', 'wikiReaderModal', 'sensorsGuideModal', 'layoutModal'];
     for (var i = 0; i < otherModals.length; i++) {
       var m = document.getElementById(otherModals[i]);
       if (m && m.classList.contains('open')) {
@@ -10837,7 +11956,7 @@ window.blockPodiumAuthor = function(nick) {
         if (pm && pm.classList.contains('open')) { pm.classList.remove('open'); if (window._zsRestoreScroll) window._zsRestoreScroll(); return; }
         var sm = document.getElementById('settingsModal');
         if (sm && sm.classList.contains('open')) { if (typeof closeSettings === 'function') closeSettings(); else sm.classList.remove('open'); return; }
-        var mods = ['wikiReaderModal', 'sensorsGuideModal', 'layoutModal'];
+        var mods = ['sensorHistoryModal', 'wikiReaderModal', 'sensorsGuideModal', 'layoutModal'];
         for (var i = 0; i < mods.length; i++) {
           var m = document.getElementById(mods[i]);
           if (m && m.classList.contains('open')) {

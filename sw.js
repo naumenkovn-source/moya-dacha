@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moya-dacha-shell-v395';
+const CACHE_NAME = 'moya-dacha-shell-v425';
 const SHELL_ASSETS = [
   './',
   './index.html',
