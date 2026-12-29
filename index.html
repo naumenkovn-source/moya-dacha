@@ -10255,7 +10255,7 @@ function renderForecast(d) {
 
       const lines = rawAnswer.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let titleLine = lines[0].replace(/^[\*\-\d\.\)\s]+/, '').replace(/\*\*/g, '');
-      const cleanSubject = titleLine
+      let cleanSubject = titleLine
         .replace(/^⚠️.*?Похоже на:\s*/i, '')
         .replace(/^⚠️[^:]+:\s*/i, '')
         .replace(/\.$/, '')
@@ -10270,7 +10270,7 @@ function renderForecast(d) {
       if ((isFishResult || isForagingResult) && cleanSubject) {
         titleLine = cleanSubject;
       }
-      const isAnyFishSpecies = /(голавл|язь|язя|плотва|плотв|красноп[её]рк|жерех|подкаменщик|щука|щук|окун|судак|лещ|подлещик|густер|карась|карас|карп|сазан|лин[ья]|хариус|налим|сом|форел|стерляд|ос[её]тр|рыб|улов|cottus|squalius|leuciscus|rutilus|scardinius|abramis)/i.test(titleLine + ' ' + bodyLines);
+      const isAnyFishSpecies = /(голавл|язь|язя|плотва|плотв|красноп[её]рк|жерех|подкаменщик|щука|щук|окун|судак|лещ|подлещик|густер|карась|карас|карп|сазан|лин[ья]|хариус|налим|сом|форел|стерляд|ос[её]тр|рыб|улов|cottus|squalius|leuciscus|rutilus|scardinius|abramis)/i.test(String(titleLine || '') + ' ' + String(typeof rawText !== 'undefined' ? rawText : ''));
 
       if (/leuciscus\s+idus/i.test(titleLine)) { titleLine = 'Язь (Leuciscus idus)'; }
       const hasNegation = /не\s+(занес[её]н[аоы]?|входит|включен[аоы]?)\s+в\s+красную\s+книгу|обычный\s+вид|вылов\s+разреш[её]н|сбор\s+разреш[её]н/i.test(rawAnswer);
@@ -10365,13 +10365,13 @@ function renderForecast(d) {
             '<b>☠️ ОПАСНО ДЛЯ ЖИЗНИ — ядовитый или несъедобный вид!</b><br>' +
             'Ни в коем случае <b>не берите в корзину и не пробуйте на вкус</b>. После прикосновения тщательно вымойте руки.' +
           '</div>';
-      } else if (isRedBookHit && (isFishResult || isFishCatHit)) {
+      } else if (isRedBookHit && (isFishResult || isFishCatHit || isAnyFishSpecies)) {
         redBookBannerHtml =
           '<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size: 1rem;line-height:1.45;color:#fee2e2;">' +
             '<b>📕 Красная книга — вылов запрещён законом!</b><br>' +
             'При случайной поимке максимально аккуратно снимите рыбу с крючка <b>мокрыми руками</b> (не берите за жабры и не кладите на землю) и <b>сразу отпустите обратно в водоём</b>.' +
           '</div>';
-      } else if (isRedBookHit && !isFishResult && !isFishCatHit) {
+      } else if (isRedBookHit && !isFishResult && !isFishCatHit && !isAnyFishSpecies) {
         redBookBannerHtml = (isFishResult || isAnyFishSpecies)
           ? ('<div style="background:rgba(127,29,29,0.55);border:1px solid rgba(248,113,113,0.75);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size: 1rem;line-height:1.45;color:#fee2e2;">' +
               '<b>📕 Красная книга — вылов запрещён законом!</b><br>' +
@@ -10384,7 +10384,7 @@ function renderForecast(d) {
       }
 
       var safeTitle = (cleanSubject || titleLine).slice(0, 120).replace(/'/g, "\\'");
-      const titleIcon = isFishResult ? '🐟' : (isForagingResult ? (isToxicHit ? '⚠️' : '🍄') : '🌿');
+      const titleIcon = (isFishResult || isAnyFishSpecies) ? '🐟' : (isForagingResult ? (isToxicHit ? '⚠️' : '🍄') : '🌿');
       const titleColor = isToxicHit ? '#fca5a5' : '#4ade80';
       const askPromptText = isForagingResult
         ? ('Подробнее про находку: ' + safeTitle + ' — отличия от двойников, правила сбора и способы приготовления')
@@ -10423,7 +10423,7 @@ function renderForecast(d) {
           )) +
         '</div>';
     } catch (e) {
-      statusEl.innerHTML = 'Не удалось связаться со службой распознавания. <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти совпадения в интернете</a>';
+      statusEl.innerHTML = 'Не удалось связаться со службой распознавания' + (e && e.message ? ' (' + e.message + ')' : '') + '. <a href="javascript:void(0)" onclick="fallbackWebImageSearch()" style="color:#38bdf8;">Найти совпадения в интернете</a>';
     }
   }
   function askAboutIdentified(questionText) {
@@ -11624,37 +11624,42 @@ function renderForecast(d) {
     var nick = 'Дачник';
     var best = 0;
     var posts = 0;
+    var votes = 0;
     try {
       nick = localStorage.getItem('zs_podium_nick_v1') || 'Дачник';
       best = Number(localStorage.getItem('zs_podium_best_score_v1') || 0);
       posts = Number(localStorage.getItem('zs_podium_posts_cnt_v1') || 0);
+      votes = Number(localStorage.getItem('zs_podium_votes_cnt_v1') || 0);
     } catch (_) {}
     var tiers = [
-      { minPosts: 0,   minBest: 0,  title: '🌱 Новичок' },
-      { minPosts: 1,   minBest: 0,  title: '🌿 Дачник-любитель' },
-      { minPosts: 3,   minBest: 0,  title: '🧺 Опытный собиратель' },
-      { minPosts: 7,   minBest: 0,  title: '🌻 Знаток природы и сада' },
-      { minPosts: 15,  minBest: 88, title: '🏅 Мастер урожая' },
-      { minPosts: 30,  minBest: 92, title: '🎖️ Заслуженный селекционер' },
-      { minPosts: 60,  minBest: 95, title: '💎 Хранитель традиций СНТ' },
-      { minPosts: 100, minBest: 97, title: '👑 Легенда региона' }
+      { minPosts: 0,  minBest: 0,  minVotes: 0,  title: '🌱 Новичок' },
+      { minPosts: 1,  minBest: 0,  minVotes: 0,  title: '🌿 Любитель природы' },
+      { minPosts: 3,  minBest: 0,  minVotes: 0,  title: '🧺 Опытный добытчик' },
+      { minPosts: 7,  minBest: 0,  minVotes: 0,  title: '🌻 Знаток природы и сада' },
+      { minPosts: 12, minBest: 84, minVotes: 0,  title: '🏅 Мастер своего дела' },
+      { minPosts: 25, minBest: 88, minVotes: 10, title: '🎖️ Виртуоз природы' },
+      { minPosts: 45, minBest: 91, minVotes: 25, title: '💎 Чемпион СНТ' },
+      { minPosts: 75, minBest: 94, minVotes: 50, title: '👑 Легенда региона' }
     ];
     var curIdx = 0;
     for (var ti = 0; ti < tiers.length; ti++) {
-      if (posts >= tiers[ti].minPosts && best >= tiers[ti].minBest) curIdx = ti;
+      if (posts >= tiers[ti].minPosts && best >= tiers[ti].minBest && votes >= tiers[ti].minVotes) curIdx = ti;
     }
     var rank = tiers[curIdx].title;
     var nextHint = '';
     if (curIdx + 1 < tiers.length) {
-      var needP = Math.max(0, tiers[curIdx + 1].minPosts - posts);
-      if (needP > 0) nextHint = ' • ещё ' + needP + ' до нового звания';
-      else if (best < tiers[curIdx + 1].minBest) nextHint = ' • нужен рекорд ' + tiers[curIdx + 1].minBest + '+';
+      var nxt = tiers[curIdx + 1];
+      var needP = Math.max(0, nxt.minPosts - posts);
+      var needV = Math.max(0, nxt.minVotes - votes);
+      if (needP > 0) nextHint = ' • ещё ' + needP + ' фото до звания';
+      else if (best < nxt.minBest) nextHint = ' • нужен рекорд ' + nxt.minBest + '+';
+      else if (needV > 0) nextHint = ' • ещё ' + needV + ' 👏 от соседей';
     }
     var nEl = document.getElementById('podiumProfNick');
     var rEl = document.getElementById('podiumProfRank');
     var bEl = document.getElementById('podiumProfBest');
     if (nEl) nEl.textContent = nick;
-    if (rEl) rEl.textContent = rank + (posts > 0 ? (' • ' + posts + ' фото' + nextHint) : '');
+    if (rEl) rEl.textContent = rank + (posts > 0 ? (' • ' + posts + ' фото' + (votes > 0 ? ' • ' + votes + ' 👏' : '') + nextHint) : '');
     if (bEl) bEl.textContent = best > 0 ? (best + '/100') : '—';
   }
 
@@ -11898,6 +11903,23 @@ function renderForecast(d) {
     var crownsEl = document.getElementById('podiumCrownsArea');
     var listEl = document.getElementById('podiumFeedList');
     if (!listEl || !podiumState.data) return;
+    try {
+      var myNick = (localStorage.getItem('zs_podium_nick_v1') || '').trim();
+      var allFeedItems = Array.isArray(podiumState.data.items) ? podiumState.data.items : [];
+      if (myNick && allFeedItems.length) {
+        var myVotesSum = 0;
+        var myBestFound = Number(localStorage.getItem('zs_podium_best_score_v1') || 0);
+        allFeedItems.forEach(function(it) {
+          if (it && String(it.nick || '').trim() === myNick) {
+            myVotesSum += Number(it.votes || 0);
+            if (Number(it.score || 0) > myBestFound) myBestFound = Number(it.score || 0);
+          }
+        });
+        localStorage.setItem('zs_podium_votes_cnt_v1', String(myVotesSum));
+        if (myBestFound > 0) localStorage.setItem('zs_podium_best_score_v1', String(myBestFound));
+        updateRankBanner();
+      }
+    } catch (_) {}
 
     var ch = podiumState.data.champion;
     var rec = podiumState.data.recordHolder;
