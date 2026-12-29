@@ -2742,7 +2742,7 @@
 </div>
 
 <div class="modal-backdrop" id="sensorHistoryModal" style="align-items:center;padding:14px;" onclick="if(event.target===this) closeSensorHistoryModal()">
-  <div class="modal" style="max-width:520px;width:100%;min-height:0 !important;height:auto !important;max-height:86vh;overflow-y:auto;flex:none;margin:auto;">
+  <div class="modal" style="max-width:520px;width:100%;min-height:unset !important;height:fit-content !important;max-height:86vh;overflow-y:auto;flex:none;margin:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <h2 id="shHistTitle" style="margin:0;font-size:1.15rem;">История датчика</h2>
       <button type="button" class="sh-demo-off-btn" onclick="closeSensorHistoryModal()">&#10005; Закрыть</button>
@@ -2762,6 +2762,7 @@
 
     <div id="shHistStats" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:9px 8px;border-radius:12px;background:rgba(148,163,184,0.14);border:1px solid var(--card-border);text-align:center;margin-bottom:10px;"></div>
 
+    <div id="shHistSingleNote" style="display:none;padding:14px 12px;border-radius:12px;background:rgba(148,163,184,0.12);border:1px dashed var(--card-border);text-align:center;font-size:0.88rem;line-height:1.45;"></div>
     <div id="shHistChartWrap" style="position:relative;height:220px;width:100%;">
       <canvas id="sensorHistoryCanvas"></canvas>
     </div>
@@ -5052,6 +5053,7 @@
             mapped.power = anyOnline;
           }
           raw = mapped;
+          if (typeof registerYandexBgPoll === 'function') registerYandexBgPoll();
           if (typeof pushSntCommunityPulse === 'function') pushSntCommunityPulse(mapped);
         } else if (url) {
           var controller = new AbortController();
@@ -5252,7 +5254,7 @@
 
   function disconnectYandexIot() {
     if (!cfg) return;
-    delete cfg.yandexIot;
+    var _unregSub = getSntSenderId(); delete cfg.yandexIot; fetch(YANDEX_PROXY_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'yandex_iot_unregister_bg', subId: _unregSub }) }).catch(function(){});
     if (typeof persistPlaces === 'function') persistPlaces();
     if (typeof togglePowerBoxes === 'function') togglePowerBoxes(cfg.powerMode || 'none');
     renderYandexIotStatus();
@@ -5396,7 +5398,7 @@
 
     var now = Date.now();
     var tenDaysMs = 10 * 24 * 3600 * 1000;
-    var stepMs = 15 * 60 * 1000;
+    var stepMs = 10 * 60 * 1000;
 
     tiles.forEach(function(t) {
       var spec = detectSensorMetricSpec(t);
@@ -5408,9 +5410,8 @@
           arr.push({ t: now, v: Number(spec.val.toFixed(2)) });
         } else {
           lastPt.v = Number(spec.val.toFixed(2));
-          lastPt.t = now;
         }
-        if (arr.length > 960) arr = arr.slice(-960);
+        if (arr.length > 1440) arr = arr.slice(-1440);
         db.numeric[spec.key] = arr;
         if (spec.hasHumOption && spec.humKey && spec.humVal !== null && !isNaN(spec.humVal)) {
           var hArr = Array.isArray(db.numeric[spec.humKey]) ? db.numeric[spec.humKey] : [];
@@ -5518,12 +5519,88 @@
     renderSensorHistoryContent();
   }
 
+  async function registerYandexBgPoll() {
+    if (!cfg || !cfg.yandexIot || (!cfg.yandexIot.accessToken && !cfg.yandexIot.refreshToken)) return;
+    var subId = getSntSenderId();
+    try {
+      await fetch(YANDEX_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'yandex_iot_register_bg',
+          subId: subId,
+          accessToken: cfg.yandexIot.accessToken || '',
+          refreshToken: cfg.yandexIot.refreshToken || '',
+          roles: cfg.yandexIot.roles || {},
+          sntKey: buildSntChannelKey(),
+          sntName: cfg.name || '',
+          shareWithSnt: Boolean(cfg.shareWithSnt),
+          sntNetType: cfg.sntNetType || 'mobile',
+          sntIsp: cfg.sntIsp || '',
+          sntMaintUntil: Number(cfg.sntMaintUntil || 0)
+        })
+      });
+    } catch (e) {}
+  }
+
+  async function pullCloudSensorHistory() {
+    if (!cfg || !cfg.yandexIot || (!cfg.yandexIot.accessToken && !cfg.yandexIot.refreshToken)) return;
+    var subId = getSntSenderId();
+    try {
+      var r = await fetch(YANDEX_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'yandex_iot_history', subId: subId })
+      });
+      var d = await r.json();
+      if (!d || !d.ok) return;
+      var storeKey = getSensorArchiveKey();
+      var db = { numeric: {}, events: {} };
+      try { db = JSON.parse(localStorage.getItem(storeKey) || '{"numeric":{},"events":{}}'); } catch (e) {}
+      if (!db.numeric) db.numeric = {};
+      if (!db.events) db.events = {};
+
+      var now = Date.now();
+      var tenDaysMs = 10 * 24 * 3600 * 1000;
+
+      if (d.numeric && typeof d.numeric === 'object') {
+        Object.keys(d.numeric).forEach(function(k) {
+          var cloudArr = Array.isArray(d.numeric[k]) ? d.numeric[k] : [];
+          var localArr = Array.isArray(db.numeric[k]) ? db.numeric[k] : [];
+          var merged = cloudArr.concat(localArr).filter(function(p) { return p && (now - p.t) <= tenDaysMs; });
+          merged.sort(function(a, b) { return a.t - b.t; });
+          var dedup = [];
+          merged.forEach(function(pt) {
+            if (!dedup.length || (pt.t - dedup[dedup.length - 1].t) >= 4 * 60 * 1000) dedup.push(pt);
+          });
+          db.numeric[k] = dedup.slice(-1440);
+        });
+      }
+      if (d.events && typeof d.events === 'object') {
+        Object.keys(d.events).forEach(function(k) {
+          var cEv = Array.isArray(d.events[k]) ? d.events[k] : [];
+          var lEv = Array.isArray(db.events[k]) ? db.events[k] : [];
+          var allEv = cEv.concat(lEv);
+          allEv.sort(function(a, b) { return b.t - a.t; });
+          var uniqEv = [];
+          allEv.forEach(function(ev) {
+            if (!uniqEv.length || uniqEv[uniqEv.length - 1].val !== ev.val) uniqEv.push(ev);
+          });
+          db.events[k] = uniqEv.slice(0, 20);
+        });
+      }
+      localStorage.setItem(storeKey, JSON.stringify(db));
+    } catch (e) {}
+  }
   function openSensorHistory(idx) {
     _shHistCurrentIdx = idx;
     _shHistSubMetric = 'main';
     var m = document.getElementById('sensorHistoryModal');
     if (m) { m.style.display = 'flex'; m.classList.add('open'); }
     setSensorHistDays(_shHistDays || 10);
+    if (typeof pullCloudSensorHistory === 'function') {
+      pullCloudSensorHistory().then(function() { renderSensorHistoryContent(); });
+    }
   }
 
   function fmtHistDate(ts) {
@@ -5574,6 +5651,7 @@
       if (tabsEl) tabsEl.style.display = 'none';
       if (statsEl) statsEl.style.display = 'none';
       if (chartWrap) chartWrap.style.display = 'none';
+      var sn = document.getElementById('shHistSingleNote'); if (sn) sn.style.display = 'none';
       if (evWrap) evWrap.style.display = 'flex';
       if (subEl) subEl.textContent = isDemo ? 'Демонстрационный журнал (последние 20 событий)' : 'Журнал событий датчика (глубина до 20 записей)';
 
@@ -5645,6 +5723,17 @@
       '<div><div style="font-size:0.8rem;opacity:0.75;">Средняя</div><div style="font-weight:800;font-size:1rem;">' + fmtV(avgVal) + '</div><div style="font-size:0.75rem;opacity:0.75;">за период</div></div>' +
       '<div><div style="font-size:0.8rem;opacity:0.75;">Макс</div><div style="font-weight:800;font-size:1rem;">' + fmtV(maxPt.v) + '</div><div style="font-size:0.75rem;opacity:0.75;">' + fmtHistDate(maxPt.t) + '</div></div>';
 
+    var singleNoteEl = document.getElementById('shHistSingleNote');
+    if (pts.length < 2) {
+      if (chartWrap) chartWrap.style.display = 'none';
+      if (singleNoteEl) {
+        singleNoteEl.style.display = 'block';
+        singleNoteEl.innerHTML = '<b>Первый замер (' + fmtV(pts[0].v) + ') записан в ' + fmtHistDate(pts[0].t) + '.</b><br><span style="opacity:0.85;">Линия графика появится автоматически после следующего замера (через 10 минут).</span>';
+      }
+      return;
+    }
+    if (singleNoteEl) singleNoteEl.style.display = 'none';
+    if (chartWrap) chartWrap.style.display = 'block';
     var canvas = document.getElementById('sensorHistoryCanvas');
     if (!canvas || typeof Chart === 'undefined') return;
     if (_shHistChartInst) { try { _shHistChartInst.destroy(); } catch (e) {} _shHistChartInst = null; }
