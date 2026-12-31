@@ -8727,14 +8727,21 @@ function renderForecast(d) {
 
   const RED_BOOK_FISH_KEYS = [
     'стерлядь', 'осётр', 'осетр', 'белуга', 'севрюга', 'шип', 'калуга',
-    'таймень', 'нельма', 'белорыбица', 'кумжа', 'форель', 'хариус', 'муксун', 'чир',
+    'таймень', 'нельма', 'белорыбица', 'муксун', 'чир',
     'подкаменщик', 'быстрянка', 'вырезуб', 'шемая', 'рыбец', 'усач', 'подуст', 'синец',
-    'acipenser', 'huso', 'hucho', 'stenodus', 'salmo trutta', 'thymallus', 'cottus gobio', 'alburnoides', 'rutilus frisii', 'chalcalburnus', 'vimba', 'barbus'
+    'acipenser', 'huso', 'hucho', 'stenodus', 'salmo trutta', 'cottus gobio', 'alburnoides', 'rutilus frisii', 'chalcalburnus', 'vimba', 'barbus'
   ];
 
   function isRedBookFish(ruName, latName) {
     var low = ((ruName || '') + ' ' + (latName || '')).toLowerCase();
-    return RED_BOOK_FISH_KEYS.some(k => low.includes(k));
+    if (RED_BOOK_FISH_KEYS.some(k => low.includes(k))) return true;
+    if (low.includes('хариус') || low.includes('thymallus')) {
+      if (low.includes('сибирск') || low.includes('arcticus')) return false;
+      var regStr = '';
+      try { regStr = ((typeof getDjRegionName === 'function' ? getDjRegionName() : '') + ' ' + ((cfg && (cfg.region || cfg.city || cfg.name)) || '')).toLowerCase(); } catch (_) {}
+      return /(моск|твер|ярослав|костром|иванов|владимир|смолен|калуж|нижегород|тульск|рязан)/i.test(regStr);
+    }
+    return false;
   }
 
   let fishCatchMirrorMode = false;
@@ -10319,7 +10326,7 @@ function renderForecast(d) {
           '</div>';
           detailLines.splice(scoreIdx, 1);
           var subjLow = (cleanSubject + ' ' + titleLine).toLowerCase();
-          var isFishCatHit = isFishResult || /щук|окун|судак|лещ|карас|карп|форел|хариус|рыб|esox|perca|sander/i.test(subjLow);
+          var isFishCatHit = isFishResult || isAnyFishSpecies || /щук|окун|судак|лещ|карас|карп|форел|хариус|рыб|esox|perca|sander/i.test(subjLow);
           var isForageCatHit = !isFishCatHit && (isForagingResult || /боровик|белый гриб|подосинов|подбер[её]зов|масл[её]н|лисичк|оп[её]н|грузд|рыжик|гриб|ягод|морошк|брусник|черник|голубик|boletus|leccinum|suillus/i.test(subjLow));
           var isWindowHit = /аглаонем|спатифилл|замиокульк|диффенбах|драцен|кактус|суккулент|бегони|калате|орхиде|фаленопсис|фиалк|сенпол|геран|пеларгон|фикус|монстер|горшок|комнатн/i.test(subjLow);
           var isFlowerHit = !isWindowHit && /роза|пион|гортенз|тюльпан|лили|хризантем|георгин|клематис|флокс|астр/i.test(subjLow);
